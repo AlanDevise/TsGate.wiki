@@ -4,7 +4,7 @@
 
 ## Maven 引入
 
-`2.0.0` 已上传 Central Portal 并通过校验，目前等待正式发布，暂不能从 Maven Central 下载。现在使用当前源码时，请先在仓库根目录执行 `mvn install`，再引入下方依赖。
+TsGate `2.0.0` 已正式发布到 Maven Central。按下方示例引入所需后端的依赖，即可直接从 Maven Central 下载使用。
 
 IoTDB starter：
 
@@ -115,7 +115,9 @@ Spring Boot 2.7.18 是兼容目标，并不代表它仍处于上游开源维护�
 
 不要把 TsGate 根构建 POM 当作消费者 BOM，它还管理构建和测试依赖。运行时 BOM 不设置 Java 启动参数。规则依据见 [Maven 依赖管理](https://maven.apache.org/guides/introduction/introduction-to-dependency-mechanism.html#dependency-management)。
 
-所有模块的 Maven groupId 为 `io.github.alandevise`。安装到本地 Maven 仓库：
+### 可选的本地源码安装
+
+本地开发或测试源码修改时，可在 TsGate 源码仓库根目录执行以下命令，将模块安装到本地 Maven 仓库：
 
 ```bash
 mvn clean install -DskipTests

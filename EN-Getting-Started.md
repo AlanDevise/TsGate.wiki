@@ -4,7 +4,7 @@
 
 ## Maven dependencies
 
-Version `2.0.0` has been uploaded to Central Portal and passed validation; it is awaiting publication and is not yet downloadable from Maven Central. To use this checkout now, run `mvn install` at the repository root before adding the dependencies below.
+TsGate `2.0.0` is published to Maven Central. Add the dependency for your chosen backend below to download and use it directly from Maven Central.
 
 IoTDB starter:
 
@@ -110,7 +110,9 @@ To select an IoTDB SDK version, declare `org.apache.iotdb:iotdb-session` directl
 
 Do not import the TsGate root build POM as a consumer BOM: it also manages build and test dependencies. The runtime BOM does not set Java launcher options. See [Maven dependency management](https://maven.apache.org/guides/introduction/introduction-to-dependency-mechanism.html#dependency-management).
 
-All modules use Maven groupId `io.github.alandevise`. Install them into the local Maven repository:
+### Optional local source installation
+
+For local development or testing source changes, run the following command at the TsGate repository root to install the modules into your local Maven repository:
 
 ```bash
 mvn clean install -DskipTests
