@@ -1,0 +1,57 @@
+[Home](https://github.com/AlanDevise/TsGate/wiki/Home) · [GitHub](https://github.com/AlanDevise/TsGate)
+
+[English](https://github.com/AlanDevise/TsGate/wiki/EN-Mapping-and-Backend-Limits) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Mapping-and-Backend-Limits)
+
+## Backend capabilities and boundaries
+
+| Capability | IoTDB table model | InfluxDB 3 Core | InfluxDB OSS 1.x |
+|---|---|---|---|
+| POJO / batch writes, ordinary reads, tag/field predicates | Supported | Supported | Supported |
+| Native query language | SQL | SQL | InfluxQL |
+| Time-cursor / offset pagination | Supported | Supported | Supported, subject to time-cursor limitations when multiple rows share a timestamp |
+| FIELD sorting / strict composite cursors | Supported | Supported | Explicit `UNSUPPORTED_OPERATION` |
+| Aggregation / tag grouping / UTC or fixed-offset windows | Supported | Supported | Supported; window aggregation requires explicit start and end times |
+| Regional calendar-day windows / DST | Bounded calendar-day CASE bucketing | Bounded calendar-day CASE bucketing | Unsupported; explicitly rejected |
+| Pagination totals | Server-side COUNT / subqueries | Server-side COUNT / subqueries | Streaming count of logical result rows, bounded by the response byte limit |
+| Native client bean | `ITableSessionPool` | `com.influxdb.v3.client.InfluxDBClient` | `org.influxdb.InfluxDB` |
+
+InfluxDB 3 strict-cursor compatibility depends on the server and configured SQL strategy: `tsdb.influxdb.strict-cursor-sql` defaults to `or`; `union-all` is an explicit alternative for structured continuation queries. Use the exact combinations in [compatibility and validation](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation), rather than assuming every 3.x release supports both query shapes. The switch does not rewrite native SQL or add strict cursors to InfluxDB 1.x. Strict cursors combined with aggregation fail with `UNSUPPORTED_OPERATION` in `union-all` mode, including on the first page.
+
+With `m` final cursor keys, the UNION strategy emits at most `m` mutually exclusive branches with repeated business predicates and time bounds, followed by global ordering and pagination. It preserves mixed ASC/DESC ordering, the template's completed time/tag keys and response row/byte protection. It may increase server scans and sorting; these response limits do not limit database scan work or CPU. Neither strategy provides a snapshot spanning multiple pages, makes incomplete/null cursors valid, or increases timestamp precision. See [pagination](https://github.com/AlanDevise/TsGate/wiki/EN-Pagination-and-Native-Queries#influxdb-3-cursor-sql-strategies).
+
+InfluxDB 1.x maps the shared `AVG` operation to `MEAN` and translates `IN/BETWEEN` into equivalent predicates. It does not receive InfluxDB 3 SQL unchanged.
+
+InfluxQL applies LIMIT/OFFSET per series. Tag-grouped queries therefore read the bounded set of grouped results before applying global sorting and pagination. They fail when the grouped result exceeds `max-query-rows` or the response byte limit, even if the requested page is small. Ordinary counts scan rows without retaining the full result, avoiding incorrect total-row counts caused by `COUNT(*)` counting non-null values per field.
+
+Explicit projections in InfluxDB 1.x require an annotated entity and at least one `@TGField`. Tag-only projections are rejected instead of returning misleading empty results. A raw `TSDBQuery` without entity metadata may leave `selectColumns` empty to use `SELECT *`, or use native InfluxQL instead. Window queries must not use `window_start` as an aggregate alias or group tag. The InfluxDB 1.x physical time column is always `time`; custom time columns are unsupported. Native queries cannot return multiple statement results, and partial server results are rejected explicitly.
+
+## Result mapping
+
+Results map to application objects with an accessible no-argument constructor. Ordinary Java records cannot directly serve as query DTOs.
+
+- Annotated fields match annotation-defined physical column names. A missing physical column does not fall back to the Java field name.
+- Unannotated fields first match exact returned column names, followed by case-insensitive and snake_case-to-camelCase matching.
+- Unannotated DTO fields named `time` / `timestamp` can also match returned time aliases `time`, `Time`, `_time` and `timestamp`. Annotated fields continue to follow physical-column rules.
+- Extra result columns are ignored. Object fields without matching columns retain their values after construction.
+- Conversion to `long/int/short/byte/BigInteger` requires an exactly representable integer. Invalid text, fractional truncation and overflow throw `METADATA_ERROR`, rather than substituting 0 or null.
+- Boolean text accepts only `true` / `false`, ignoring case and surrounding whitespace. Other text, including `1` and `yes`, fails instead of silently becoming false.
+- Float / double reject NaN, infinity, overflow and nonzero underflow to zero. Ordinary IEEE 754 rounding still applies. Both InfluxDB adapters parse JSON decimals as BigDecimal instead of first converting them to Double. Mapping to BigDecimal preserves the decimal digits present in the response, but cannot restore precision already lost before database storage. Values already obtained from other sources as Float / Double retain only that binary value; their original precision cannot be recovered.
+- Text conversion to `Instant` retains nanoseconds; long / Date time values use milliseconds. A source null remains null for reference types and leaves the constructed field value unchanged for primitives.
+- Mapping errors include the field, source type and target type, retaining the underlying conversion exception as their cause.
+
+### Map result types
+
+`Map.class` and `LinkedHashMap.class` return LinkedHashMap and preserve result-column order. `HashMap.class` returns HashMap; `TreeMap.class` returns a key-sorted TreeMap. Other Map interfaces or subclasses are rejected with `ARGUMENT_ERROR` before database I/O, including queries that would return no rows. No arbitrary reflective Map constructor is invoked. These rules apply to template query/result APIs and leave normal POJO mapping unchanged.
+
+## General limitations
+
+Portable tests and reusable Docker configuration are version controlled under module `src/test/` directories. Local fixtures, credentials and execution reports under `.local-test/` remain ignored. The shared runner and GitHub workflow provide reproducible checks; see [testing and publishing](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing).
+
+- Only IoTDB's table model is supported; there is no tree-model conversion adapter.
+- `TGTemplate` targets the single enabled adapter. Multiple starter dependencies may coexist, but simultaneous active backends and dual writes are unsupported.
+- Fluent-query support follows the [backend capability table](https://github.com/AlanDevise/TsGate/wiki/EN-Mapping-and-Backend-Limits#backend-capabilities-and-boundaries). Use `executeQuery(...)` or an official client for complex joins, subqueries or database-specific functions, subject to native-query restrictions.
+- Keep each field's type stable within a database/table to avoid IoTDB type conflicts or InfluxDB field-type inconsistencies.
+
+---
+
+← [Pagination and native queries](https://github.com/AlanDevise/TsGate/wiki/EN-Pagination-and-Native-Queries) · [Compatibility, validation and readiness](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation) →

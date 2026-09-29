@@ -1,0 +1,307 @@
+[Home](https://github.com/AlanDevise/TsGate/wiki/Home) · [GitHub](https://github.com/AlanDevise/TsGate)
+
+[English](https://github.com/AlanDevise/TsGate/wiki/EN-Configuration) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Configuration)
+
+## 在 YAML 中配置业务数据库
+
+可以。业务侧在 `application.yml` 或 `application.yaml` 中配置当前后端的数据库名即可，无需修改适配层代码。
+
+| 后端 | YAML 配置项 | 未配置时的值 |
+|---|---|---|
+| IoTDB 表模型 | `tsdb.iotdb.database` | `tsdb` |
+| InfluxDB 3 Core | `tsdb.influxdb.database` | `tsdb` |
+| InfluxDB OSS 1.x | `tsdb.influxdb1.database` | `tsdb` |
+
+下面仅演示 IoTDB 的数据库选择片段，连接参数请结合后面的完整示例填写。未配置的后端即使引入了对应 starter 也不会启用，仅需为所选后端填写 `enable: true`。
+
+```yaml
+tsdb:
+  iotdb:
+    enable: true
+    database: business_metrics
+```
+
+数据库选择优先级为：非空的单次调用参数，例如 `write("another_database", record)` 或链式 `.database("another_database")`，其次是后端配置的默认库，最后是配置项省略时的 `tsdb`。单次调用参数为 null 或空白时回退到配置的默认库；**YAML 配置项**显式为空时，启用的后端会在启动校验阶段报错。禁用后端的配置不会被校验。这几种情况应区分使用。
+
+starter 只选择显式配置 `enable: true` 的后端。未引入的后端不参与启用判断或冲突检查；同一 Spring 上下文最多启用一个后端。默认库设置只负责选择数据库，不负责建库或迁移数据：IoTDB / InfluxDB 1.x 的目标数据库需要提前创建。原生 `executeQuery(...)` 没有单次调用的数据库参数，具体规则见本页的“默认数据库规则”。
+
+## 配置方式
+
+三个后端默认关闭。业务直接在 `application.yml` 中填写连接参数，并将所需后端的 `enable` 显式设为 `true`；无需配置 `spring.profiles.active`，也无需为其他后端填写 `enable: false`。省略 `enable` 或设置为 `false` 均不启用，即使保留了连接参数。
+
+### 后端启用规则
+
+| 开关 | 行为 |
+|---|---|
+| 省略 `enable` | 不启用，即使存在连接参数 |
+| `enable: false` | 不启用，不绑定或校验其连接参数 |
+| `enable: true` | 启用，并校验必填连接参数 |
+| 显式空值或非法 `enable` | 配置错误 |
+
+同一 Spring 上下文最多启用一个后端。多个开关同时为 true 时，在客户端初始化前返回 `CONFIGURATION_ERROR`。没有启用的后端时，不创建 adapter、`TGTemplate` 或官方客户端 Bean。未引入的 adapter 不参与启用判断。这些开关控制 starter 自动装配；业务直接构造 adapter 时仍自行调用 `init()`。
+
+YAML、properties、环境变量、命令行和自定义属性源仍遵循 Spring 配置优先级，例如 `TSDB_INFLUXDB1_ENABLE=true` 也可以提供显式开关。自定义属性源无需枚举全部连接参数。Spring profile 可按需选择应用配置文件，但不能替代后端的 enable 开关。
+
+下面保留了未启用的 InfluxDB 3 配置，同时显式启用 InfluxDB 1.x：
+
+```yaml
+tsdb:
+  influxdb1:
+    enable: true
+    url: http://127.0.0.1:8086
+    database: business_metrics
+  influxdb:
+    enable: false
+    url: http://127.0.0.1:8181
+```
+
+这里的 false 可以省略，省略后 InfluxDB 3 仍保持关闭。只校验已启用后端的必填连接参数。
+
+### 完整示例
+
+IoTDB、InfluxDB 3 和 InfluxDB 1.x 的 `database` 在未配置时均默认使用 `tsdb`；显式配置为空仍会校验失败。已有数据库名称可通过对应的 `tsdb.iotdb.database`、`tsdb.influxdb.database` 或 `tsdb.influxdb1.database` 保留，显式配置的其他库名不会被覆盖。
+
+IoTDB 表模型示例：
+
+```yaml
+tsdb:
+  query-log-enabled: true
+  iotdb:
+    enable: true
+    fail-fast: true
+    discovery-mode: AUTO
+    username: root
+    password: root
+    database: tsdb
+    max-batch-records: 10000
+    max-query-rows: 10000
+    pool:
+      enabled: true
+      node-urls:
+        - 127.0.0.1:16669
+      max-size: 8
+      wait-to-get-session-timeout-in-ms: 3000
+      connection-timeout-in-ms: 3000
+      query-timeout-in-ms: 60000
+      max-retry-count: 3
+      retry-interval-in-ms: 1000
+      fetch-size: 10000
+    table:
+      tablet-max-row-size: 1024
+```
+
+InfluxDB 3 Core 示例：
+
+```yaml
+tsdb:
+  query-log-enabled: true
+  influxdb:
+    enable: true
+    fail-fast: true
+    url: http://127.0.0.1:8181
+    token: ""
+    database: tsdb
+    strict-cursor-sql: or
+    max-batch-records: 10000
+    max-query-rows: 10000
+    max-query-response-bytes: 16777216
+    http-client:
+      max-idle-connections: 8
+      keep-alive-duration-ms: 300000
+      connect-timeout-ms: 3000
+      read-timeout-ms: 60000
+      write-timeout-ms: 60000
+      call-timeout-ms: 0
+      retry-on-connection-failure: true
+```
+
+InfluxDB OSS 1.x 示例（HTTP 8086、用户名密码，与 3.x 的 token 配置独立）：
+
+```yaml
+tsdb:
+  query-log-enabled: true
+  influxdb1:
+    enable: true
+    fail-fast: true
+    url: http://127.0.0.1:8086
+    username: ""
+    password: ""
+    database: tsdb
+    retention-policy: ""
+    max-batch-records: 10000
+    max-query-rows: 10000
+    max-query-response-bytes: 16777216
+    http-client:
+      max-idle-connections: 8
+      keep-alive-duration-ms: 300000
+      connect-timeout-ms: 3000
+      read-timeout-ms: 60000
+      write-timeout-ms: 60000
+      call-timeout-ms: 0
+      retry-on-connection-failure: true
+```
+
+1.x 空凭据用于无鉴权环境；启用服务端鉴权时填写用户名/密码，适配层使用 HTTP Basic Auth。`retention-policy` 为空时使用数据库默认策略；此配置只选择已有策略，不负责创建或修改策略。
+IoTDB 和 InfluxDB 1.x 的 database 需预先创建；1.x 可先执行 `CREATE DATABASE tsdb`。
+适配层不发送建库请求；InfluxDB 3 Core 可在首次 line protocol 写入时由服务端原生创建 database，是否允许创建取决于服务端权限。
+
+关键配置说明：
+
+| 配置项                                       | 说明                                                                                                      |
+|----------------------------------------------|-----------------------------------------------------------------------------------------------------------|
+| `tsdb.iotdb.enable` / `tsdb.influxdb.enable` / `tsdb.influxdb1.enable` | 默认 false；只有显式 true 才启用。省略/false 不校验连接参数；空值/非法值属于配置错误，同一上下文最多启用一个后端 |
+| `tsdb.query-log-enabled`                     | 是否以 DEBUG 级别输出适配器实际执行的查询 SQL，默认 `true`；设置为 `false` 时不输出                       |
+| `tsdb.iotdb.fail-fast`                       | 客户端资源初始化失败时是否终止启动，默认 `true`；初始化阶段不访问默认数据库                               |
+| `tsdb.iotdb.discovery-mode`                  | 节点自动发现和重定向策略，支持 `AUTO`、`ENABLED`、`DISABLED`，默认 `AUTO`                                 |
+| `tsdb.iotdb.username`                        | IoTDB 登录用户名，必填且无默认值                                                                          |
+| `tsdb.iotdb.password`                        | IoTDB 登录密码，必填且无默认值                                                                            |
+| `tsdb.iotdb.database`                        | IoTDB 连接池默认 database，未配置时为 `tsdb`；必须预先创建且运行期间不可删除，普通读写直接使用，显式访问其他库时才执行 `USE` |
+| `tsdb.iotdb.pool.enabled`                    | 必须为 `true`；单 `ITableSession` 模式已禁用，为 `false` 时启动失败                                       |
+| `tsdb.iotdb.pool.node-urls`                  | IoTDB 节点地址，IoTDB 配置下必填                                                                          |
+| `tsdb.iotdb.table.tablet-max-row-size`       | IoTDB 单个 Tablet 最大行数，默认 `1024`                                                                   |
+| `tsdb.iotdb.table.rpc-compression-enabled` | 是否允许 Tablet RPC 紧凑编码/压缩，默认 `true`；不兼容的旧服务端显式设为 `false`，与 Thrift 传输及磁盘压缩无关 |
+| `tsdb.iotdb.max-batch-records`               | 单次业务批量写入最大记录数，默认 `10000`；超限时写入前直接失败                                            |
+| `tsdb.influxdb.fail-fast`                    | 客户端资源初始化失败时是否终止启动，默认 `true`；初始化阶段不访问默认数据库                               |
+| `tsdb.influxdb.url`                          | InfluxDB 3 Core 地址                                                                                      |
+| `tsdb.influxdb.token`                        | InfluxDB token；无鉴权环境可为空                                                                          |
+| `tsdb.influxdb.database`                     | InfluxDB 写入和查询 API 使用的 database，默认 `tsdb`                                            |
+| `tsdb.influxdb.strict-cursor-sql` | 结构化严格复合游标续页的 SQL 策略：`or`（省略或空白时的默认值）或 `union-all`；不改写原生 SQL，也不影响 InfluxDB 1.x |
+| `tsdb.influxdb.max-batch-records`            | 单次业务批量写入最大记录数，默认 `10000`；超限时发出 HTTP 请求前直接失败                                  |
+| `tsdb.iotdb.max-query-rows` / `tsdb.influxdb.max-query-rows` / `tsdb.influxdb1.max-query-rows` | 普通链式与原生查询结果上限，默认 `10000`；范围 `1..2147483646`；时间游标 / 复合游标分页最多允许额外读取一条探测记录 |
+| `tsdb.influxdb.max-query-response-bytes` | 解压后的查询响应体字节上限，默认 `16777216`（16 MiB），必须为正数 |
+| `tsdb.influxdb1.username` / `password` | 1.x HTTP Basic Auth 凭据，空值用于无鉴权环境 |
+| `tsdb.influxdb1.fail-fast` | 1.x 客户端资源初始化失败时是否终止启动，默认 `true`；不探测数据库可用性 |
+| `tsdb.influxdb1.database` | 1.x 写入和查询使用的 database，未配置时默认为 `tsdb`；必须预先创建 |
+| `tsdb.influxdb1.retention-policy` | 已有 retention policy 名称，空值使用库默认策略 |
+| `tsdb.influxdb1.max-batch-records` / `max-query-rows` / `max-query-response-bytes` | 默认 10000 / 10000 / 16 MiB，含义同 3.x；count 扫描也受响应字节上限约束 |
+| `tsdb.influxdb1.http-client.*` | 1.x 独立 HTTP 连接池与超时，默认值同 3.x |
+| `tsdb.influxdb.http-client.*`                | InfluxDB HTTP 客户端连接池和超时参数                                                                      |
+
+`tsdb.query-log-enabled=true` 仅表示允许记录查询 SQL；还需要把 `com.alandevise.tsdb.adapter.impl` 的日志级别设置为 `DEBUG`
+才能看到该日志。
+
+部署模式说明：
+
+- `discovery-mode=AUTO` 时，一个 endpoint 会关闭自动发现和重定向，适用于单机或 VIP；多个 endpoint 会开启两者，适用于直接连接多个
+  DataNode 的集群。
+- `discovery-mode=ENABLED` 强制开启自动发现和重定向，适用于只配置一个种子节点但仍需发现其他 DataNode 的集群。
+- `discovery-mode=DISABLED` 强制关闭自动发现和重定向，始终使用配置的固定入口。
+- InfluxDB 客户端没有 IoTDB 风格的节点自动发现。3.x 的 REST 和 Arrow Flight 客户端从 `tsdb.influxdb.url` 建立连接；1.x 的 HTTP 客户端使用 `tsdb.influxdb1.url`。
+
+不再支持 `required-adapters`、`default-type`、`default-database`、`table.enabled`、自动创建 retention 的配置、IoTDB 树模型配置和点位模型配置。
+
+### InfluxDB 3 严格游标 SQL 策略
+
+`tsdb.influxdb.strict-cursor-sql` 省略或空白时默认 `or`，保持现有的字典序 OR 条件。对于已验证但无法执行该查询形态的旧服务端 Core 3.0.0 / 3.0.3，在已有连接配置中显式选择 `union-all`：
+
+```yaml
+tsdb:
+  influxdb:
+    enable: true
+    strict-cursor-sql: union-all
+```
+
+此片段补充上面的地址、token 和数据库配置。该开关仅作用于具有非空后续游标的结构化严格复合游标查询，例如 `strictCursorPage()` 的第二页及后续页。普通严格游标的第一页、普通 list、仅时间游标、offset 分页、计数、普通聚合、原生 SQL 和其他后端仍使用原来的查询生成方式。`union-all` 模式不支持严格游标与聚合组合，即使第一页也会报 `UNSUPPORTED_OPERATION`。
+
+策略在构造 adapter 时确定，之后修改配置对象不会改变现有 adapter。YAML 中非空白的未知值（如 `auto` 或 `unsupported-mode`）会导致 Spring 属性绑定失败；省略或空白值按 Spring 绑定行为保留字段默认值 `or`；以编程方式传入 null 策略会在构造 adapter 时报 `CONFIGURATION_ERROR`。
+
+`union-all` 为最终游标中的每个键最多生成一个互斥分支，再对合并结果执行完整排序和分页限制。它只发送一次 SQL 请求，但可能增加服务端扫描和排序开销。响应行数与解压后字节上限继续生效。混合排序示例见[分页](https://github.com/AlanDevise/TsGate/wiki/ZH-Pagination-and-Native-Queries#influxdb-3-游标-sql-策略)，准确的服务端/策略实测组合见[兼容性与验证](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation)。TsGate 不探测服务端版本，不自动切换策略，也不在 HTTP 500 后换 SQL 重试。
+
+### IoTDB Tablet RPC 编码
+
+`tsdb.iotdb.table.rpc-compression-enabled` 默认 `true`，业务侧无需填写。它允许官方 SDK 对 Tablet RPC 载荷采用紧凑编码/压缩，具体 Tablet 是否采用该格式仍由 SDK 判断。它与 Thrift 传输压缩、磁盘 TsFile 压缩是不同设置。
+
+对于 IoTDB 2.0.2 等无法解码新版 Tablet 表示的旧表模型服务端，在已有 IoTDB 连接配置中显式关闭：
+
+```yaml
+tsdb:
+  iotdb:
+    enable: true
+    table:
+      rpc-compression-enabled: false
+```
+
+这个片段需要与前面的地址、账号和密码配置合并。参数在物理 SessionPool 构建时生效，故障恢复时创建的替换池也使用同一设置；适配器不会自动猜测服务端版本，也不会在写入失败后换一种编码自动重试。
+
+兼容验证必须让**一个实际 Tablet 至少包含 10 行，并写入后回查**。业务 batch 总量达到 10 条，但按 measurement 分组或按 `tablet-max-row-size` 拆分后各 Tablet 都不足 10 行，仍不能覆盖 SDK 的编码阈值；小批量通过可能掩盖兼容问题。设为 `false` 只改变传输表示，不改变 TsGate 的前置校验、行数限制或批次提交状态契约。已完成的证据见[兼容性与验证](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation)；这个开关和 SDK 升级都不构成旧版全覆盖或未来版本必然兼容的承诺。
+
+### 自动装配和启动语义
+
+启用的 starter 会自动注册 `com.alandevise.tsdb.core.TGTemplate`，默认 Bean 名为 `tgTemplate`；业务已提供自己的 `TGTemplate` 时不重复注册。优先按类型注入，需要按名称注入时使用 `@Qualifier("tgTemplate")` 或 `@Resource(name = "tgTemplate")`；自定义 Bean 名应与业务注入点一致。`TGQueryBuilder<T>` 由 `tgTemplate.query(...)` 为每次查询创建，不是 starter 共享的 Bean。从早期本地构建升级时，参见[API 名称迁移](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration#tg-api-名称迁移)。
+
+- 各 starter 默认关闭，必须显式配置 `enable: true`。省略或 false 均保持关闭；空值或非法值属于配置错误，不再依据连接配置自动启用。
+- 多种依赖可以同时存在，但最多启用一种；冲突检查基于当前 Spring 上下文配置，不使用静态全局状态，并在客户端初始化前执行。
+- 未配置或显式关闭的 adapter 不校验连接配置、不创建客户端；只填写部分配置的后端仍然启用并执行完整配置校验，不会因缺少必填项而忽略。没有启用的后端时不自动装配 adapter 或 `TGTemplate`。
+- 未启用的官方客户端 Bean 不存在。业务代码同时引用多个客户端时，应使用 `ObjectProvider` 或可选注入；
+  也可用 `@Conditional(TSDBAdapterEnabledCondition.IoTDB.class)` / `InfluxDB.class` / `InfluxDB1.class` 控制对应业务组件。
+  没有启用的后端时，依赖 `TGTemplate` 的业务组件也应禁用（可用 `@Conditional(TSDBAdapterEnabledCondition.class)`）。
+- 必填配置缺失、批量上限非法或 IoTDB pool 被关闭属于配置错误，无论 `fail-fast` 取值如何都会终止启动。
+- adapter 初始化只创建客户端资源并把默认 database 绑定到 IoTDB 连接池，不建立物理 Session；默认库在首次借出 Session 时由
+  IoTDB 校验。 部署流程必须预先创建默认库并保证运行期间不被删除，否则首次借出 Session 会失败。
+- `fail-fast` 只控制 `adapter.init()` 发生资源初始化异常时是否立即重新抛出，不负责库表可用性检测，也不改变运行期写入和查询的异常语义。
+- starter 不提供 `HealthIndicator`，不会探测 TSDB 宕机或恢复，也不会因为运行期 TSDB 不可用而主动停止应用。运行状态应使用
+  TSDB 自身指标或业务系统统一的监控体系。
+
+## 默认数据库规则
+
+- 三个后端的 `database` 未配置时均使用 `tsdb`，显式空值无效；显式指定的其他库名仍按原值使用。更改默认值不会自动创建、重命名或迁移已有数据库。
+- `write(record)`、`batchWrite(records)`、链式查询未调用 `database(...)` 时，adapter 使用 YAML 中配置的默认 database。
+- IoTDB 连接池绑定配置的默认 database；未指定 database 或显式指定默认库时直接执行，只有显式访问其他库时才执行 `USE`。
+- 跨库操作关闭 Session 时，IoTDB 客户端会先恢复连接池默认 database，再把物理 Session 放回池中。
+- InfluxDB 3 写入会把目标 database 放入 `/api/v3/write_lp` 请求的 `db` 参数；InfluxDB 1.x 使用 `/write` 的 `db` 参数。
+- 原生查询 `executeQuery(...)` 不提供 database 参数，也不改写 SQL。IoTDB 不主动执行 `USE`，但借出的 Session
+  已具有默认库上下文；InfluxDB 3 / 1.x 的查询 API 需要请求库，分别使用配置中的 `tsdb.influxdb.database` / `tsdb.influxdb1.database`，查询文本不被改写。
+- IoTDB 原生 SQL 可直接访问默认库中的表；跨库 SQL 建议显式使用 `database.table`。
+
+## 官方 client 注入
+
+starter 会把当前 adapter 持有的官方 client 暴露为 Spring Bean：
+
+```java
+
+@Autowired
+private ITableSessionPool tableSessionPool;
+```
+
+```java
+
+@Autowired
+private InfluxDBClient influxDBClient;
+```
+
+IoTDB 仅支持 pool 模式，业务侧可以直接注入 `ITableSessionPool`。应用中只存在当前启用后端的 client Bean；可同时引入三个 starter，显式将一个后端设为 `enable: true`；其他保留的配置块在未显式启用时仍保持关闭。
+
+这些官方 client 来自 adapter 内部维护的连接资源，生命周期由 Spring 容器和 adapter 统一关闭。业务方法不要主动关闭注入的
+InfluxDB client 或 IoTDB 连接池；从 `ITableSessionPool` 借出的 session 使用完应关闭以归还连接池。
+原生 client 是借用引用：直接调用不受适配层的查询数量/字节上限和生命周期读锁保护，业务侧需协调应用关闭期间的原生操作。
+
+三个后端 adapter 的生命周期统一为 `NEW → READY → CLOSED`：重复 `init()` 不创建或覆盖资源，初始化失败释放已创建资源并允许重试；
+`close()` 幂等、清除引用并永久关闭该实例，随后 init / 写入 / 查询 / 获取原生 client 会报 `ADAPTER_STATE_ERROR`。
+关闭会等待已经进入适配层的读写操作和整个批次结束，再释放客户端。InfluxDB 若需要限制停机等待，应配置 `http-client.call-timeout-ms`；
+其默认值 0 表示无总调用时限，持续传输的慢响应可能使关闭等待较长。
+
+IoTDB 重复初始化保留相同的对外 `ITableSessionPool` 代理，断线恢复仅替换内部物理池。手动 `close() -> init()` 不再支持，需创建新的 adapter/上下文。生命周期锁保护完整适配层操作与终态关闭，业务自行借用的原生 session 仍需协调使用与关闭。IoTDB 使用自身连接、借用和查询超时设置；InfluxDB 的 `http-client` 设置不适用于 IoTDB。
+
+InfluxDB 1.x 官方客户端可直接注入：
+
+```java
+@Autowired
+private org.influxdb.InfluxDB influxDB1Client;
+```
+
+1.x 在 `fail-fast=false` 且客户端资源初始化失败时可保留 adapter / template，原生 client 暂不可用；需要可选注入。
+手动重试 `adapter.init()` 成功后可通过 `adapter.getNativeClient()` 获取客户端，Spring 不会自动重建先前不可用的 client Bean。
+
+## 库表和保留策略
+
+starter 不主动发送创建 database、table、measurement 的请求，也不创建或修改 retention/TTL。库表不存在时，由后端按其原生写入规则创建或返回错误；查询不会代为建库建表。
+
+- IoTDB：业务侧或运维流程提前创建 database 和 table。表没有 TTL/retention 时沿用数据库级策略。
+- InfluxDB 1.x：需提前创建 database；measurement 在首次 line protocol 写入时由服务端创建。
+- InfluxDB 3 Core：首次 line protocol 写入可由服务端创建 database 和 table；需要预先管理权限、库名或保留策略时，仍应在部署流程中显式创建。
+
+需要建库建表时，建议业务系统在初始化流程中直接使用官方 client 或运维脚本处理。
+
+---
+
+← [开始使用](https://github.com/AlanDevise/TsGate/wiki/ZH-Getting-Started) · [写入、模型与错误处理](https://github.com/AlanDevise/TsGate/wiki/ZH-Writes-and-Errors) →

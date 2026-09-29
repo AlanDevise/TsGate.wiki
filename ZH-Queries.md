@@ -1,0 +1,127 @@
+[Home](https://github.com/AlanDevise/TsGate/wiki/Home) · [GitHub](https://github.com/AlanDevise/TsGate)
+
+[English](https://github.com/AlanDevise/TsGate/wiki/EN-Queries) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Queries)
+
+## 简单链式查询
+
+`TGTemplate.query(Class<T>)` 返回 `com.alandevise.tsdb.core.TGQueryBuilder<T>`。示例使用已注入的 `TGTemplate` 变量 `tgTemplate`；每次查询创建新的 builder，该对象可变，不应跨线程共享。
+
+```java
+import com.alandevise.tsdb.core.TGQueryBuilder;
+
+TGQueryBuilder<AccrueRecord> query = tgTemplate.query(AccrueRecord.class);
+```
+
+```java
+List<AccrueRecord> rows = tgTemplate.query(AccrueRecord.class)
+        .database("tsdb")
+        .whereTag("device_code", "device_001")
+        .timeRange(startTime, endTime)
+        .orderByTimeDesc()
+        .limit(20)
+        .list();
+```
+
+## 字段子集查询
+
+```java
+public class ValueStatusResult {
+    private Double value;
+    private Long status;
+}
+
+List<ValueStatusResult> rows = tgTemplate.query(AccrueRecord.class)
+        .database("tsdb")
+        .select("value", "status")
+        .whereTag("source", "annotation-pojo")
+        .timeRange(startTime, endTime)
+        .orderByTimeAsc()
+        .limit(100)
+        .list(ValueStatusResult.class);
+```
+
+## FIELD 与多字段排序
+
+以下 FIELD 排序功能适用于 IoTDB 和 InfluxDB 3；InfluxDB 1.x 只支持按时间排序。FIELD 可以作为第一排序列，也可以追加在时间列之后组成多字段排序。排序声明按调用顺序生成 SQL `ORDER BY`
+；后一个排序列只在前面的排序列值相同时参与比较。
+
+```java
+List<AccrueRecord> rows = tgTemplate.query(AccrueRecord.class)
+        .database("tsdb")
+        .timeRange(startTime, endTime)
+        .orderByTimeAsc()
+        .thenByFieldDesc("value")
+        .thenByFieldAsc("status")
+        .limit(100)
+        .list();
+```
+
+上述查询会生成 `ORDER BY time ASC, value DESC, status ASC`。如果 FIELD 需要作为第一排序列，使用
+`orderByFieldAsc(field)` 或 `orderByFieldDesc(field)`；`orderBy...` 会替换已有排序，`thenByField...`
+会追加或更新次级排序。
+
+FIELD 排序支持普通 `list()`、`page(pageNum, pageSize)` 的 limit/offset 分页和 `strictCursorPage()`； 单字段时间游标
+`page()` 以及聚合查询不支持 FIELD 排序，并会明确抛出不支持操作异常。 严格游标会按照每个 `SortSpec` 的方向生成对应的字典序条件，因此支持诸如
+`ORDER BY time DESC, device_code ASC` 的混合排序。严格分页会自动在自定义排序末尾补齐缺失的 `time + 全部 @TGTag` 列，
+补充列沿用第一项排序的方向；已经指定的列保留其方向。POJO 必须声明该表完整的 tag 键，排序与游标列当前仍要求非空。
+
+## 聚合查询
+
+```java
+public class AccrueAggregateResult {
+    private Long windowStart;
+    private String deviceCode;
+    private Double avgValue;
+    private Double maxValue;
+    private Long sampleCount;
+}
+
+List<AccrueAggregateResult> rows = tgTemplate.query(AccrueRecord.class)
+        .database("tsdb")
+        .whereTagIn("device_code", List.of("device_001", "device_002"))
+        .where("value", OperatorEnum.GE, 0)
+        .timeRange(startTime, endTime)
+        .groupByTime("5m")
+        .groupByTag("device_code")
+        .aggregate("value", AggregationFunctionEnum.AVG, "avg_value")
+        .aggregate("value", AggregationFunctionEnum.MAX, "max_value")
+        .aggregate("value", AggregationFunctionEnum.COUNT, "sample_count")
+        .timeZone("+08:00")
+        .orderByTimeAsc()
+        .limit(100)
+        .list(AccrueAggregateResult.class);
+```
+
+`groupByTime` 只接受正整数及 `ms/s/m/h/d` 单位（例如 `5m`），纯数字按毫秒解释；小数、负数、零、复合表达式和超出 long 毫秒范围的窗口会在生成 SQL 前拒绝。
+
+链式窗口聚合返回的 `window_start` 统一为毫秒时间戳，可使用 `Long`、`Instant` 或 `Date` 承接。
+InfluxDB 返回不带时区后缀的窗口时间时，适配器按 UTC 解析，不受应用 JVM 默认时区影响。
+
+IoTDB / InfluxDB 3 窗口时区遵循以下规则（InfluxDB 1.x 的限制见[后端能力表](https://github.com/AlanDevise/TsGate/wiki/ZH-Mapping-and-Backend-Limits#后端能力与边界)）：
+
+- 默认 UTC。`UTC`、`+08:00` 等固定偏移使用固定时长窗口，可不设置时间范围。
+- `America/New_York`、`Asia/Shanghai` 等地区时区需要显式且有界的 `timeRange(start, end)`。
+- 地区时区的 `1d` 按查询日期的本地午夜切分；跨夏令时的一天可以是 23 或 25 小时。`Nd` 从本地 1970-01-01 日期按 N 天对齐，边界使用各自日期的真实偏移。
+- 为兼容两种后端，适配层按日历计算边界并生成有界 CASE 分组；不修改借出的 IoTDB Session 时区，也不依赖某个新版数据库特有函数。最多生成 10000 个窗口，超出时报 `ARGUMENT_ERROR`。
+- 地区时区的 `ms/s/m/h` 窗口使用查询开始时的偏移；若时间范围跨越偏移变化则明确报 `UNSUPPORTED_OPERATION`。需要这类跨越查询时，可使用 UTC / 固定偏移，或改用自然日窗口。
+- 查询范围仍按 `start <= time <= end` 过滤，窗口边界采用左闭右开。若不希望包含下一日午夜，应将结束值设为下一日午夜前 1 毫秒。
+
+例如 `.timeRange(start, end).groupByTime("1d").timeZone("America/New_York")` 在 2026-03-08 和 2026-11-01 分别使用 23 小时和 25 小时自然日，不再套用 1970 年的固定偏移。
+
+## 链式查询注意事项
+
+- 链式方法主要是收集查询条件，整体没有严格顺序限制；`list()`、`page()`、`page(pageNum, pageSize)` 会真正执行查询，应放在最后调用。
+- `database`、`select`、`timeRange`、`limit`、`orderByTimeAsc/Desc` 等配置类方法后调用会覆盖前调用。
+- `where`、`whereTag`、`whereTagIn`、`groupByTag`、`aggregate` 等条件类方法会累加；当前普通条件之间是 `AND` 关系。
+- 时间游标分页使用 `page()`，页大小来自 `limit()`；传统 offset 分页使用 `page(pageNum, pageSize)`，不建议再混用 `limit()`、
+  `offset()`。
+- 每次查询建议重新调用 `tgTemplate.query(...)` 创建 builder，不跨线程或跨请求复用。
+
+
+### 稳定的默认聚合别名
+
+省略聚合别名时，使用字段名、下划线和经 `Locale.ROOT` 转小写的函数名，例如 `MIN(value)` 默认别名始终为 `value_min`，不随 JVM 默认语言环境变化。业务显式指定的别名保持不变。
+
+---
+
+← [写入、模型与错误处理](https://github.com/AlanDevise/TsGate/wiki/ZH-Writes-and-Errors) · [分页与原生查询](https://github.com/AlanDevise/TsGate/wiki/ZH-Pagination-and-Native-Queries) →
