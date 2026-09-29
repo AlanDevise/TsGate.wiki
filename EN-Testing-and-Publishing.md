@@ -16,19 +16,27 @@ Select the JDK with `JAVA_HOME`. Use `--offline --maven-repo /path/to/cache` wit
 
 ### GitHub Actions
 
-[The CI workflow](https://github.com/AlanDevise/TsGate/actions/workflows/ci.yml) runs JDK 17 / Boot 2.7.18, JDK 21 / Boot 3.5.14 and JDK 25 / Boot 4.1.0 unit combinations on matching source changes and pull requests. Java 17 also builds and inspects unsigned release artifacts. The workflow uses read-only repository permissions, pinned action revisions and seven-day report retention. Run representative Docker regression manually with `workflow_dispatch` and `run_docker=true`.
+[The CI workflow](https://github.com/AlanDevise/TsGate/actions/workflows/ci.yml) runs JDK 17 / Boot 2.7.18, JDK 21 / Boot 3.5.14 and JDK 25 / Boot 4.1.0 unit combinations on matching source changes and pull requests. All jobs select the `temurin` distribution. The Java 17 release job verifies that the runtime reports `java.vendor = Eclipse Adoptium` and `java.specification.version = 17`, runs the artifact verifier's regression tests, and builds and inspects unsigned release artifacts, including generated third-party license materials. The workflow uses read-only repository permissions, pinned action revisions and seven-day report retention. Run representative Docker regression manually with `workflow_dispatch` and `run_docker=true`.
 
-The [validated source snapshot](https://github.com/AlanDevise/TsGate/commit/fa09048b2858d270279eef35acee489d590adb35) passed all three combinations and the Java 17 unsigned artifact audit in [GitHub Actions](https://github.com/AlanDevise/TsGate/actions/runs/36565383568). Local validation passed **638 unit cases per combination and 111 Docker integration cases**, with zero failures, errors or skips. That remote run did not request Docker; its database evidence comes from local execution. Test success does not establish that an artifact has been published to Central.
+The [source snapshot `636e33b`](https://github.com/AlanDevise/TsGate/commit/636e33b4bf8ddb2de563509f89e7d97c9ea8a949) passed all three JDK / Spring Boot combinations in [GitHub Actions](https://github.com/AlanDevise/TsGate/actions/runs/36571265243), including the Temurin 17 toolchain check, 14 artifact-verifier regression tests and unsigned release artifact audit. This run did not request Docker; database regression evidence remains in the [compatibility guide](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation).
 
 ## Building release artifacts
 
-Run with JDK 17 and Maven 3.9+:
+Use Eclipse Temurin **17.0.14+7**, Maven 3.9+ and Python 3 for release builds. Select the Temurin installation explicitly so Maven and Javadoc use the same toolchain:
 
 ```bash
+export JAVA_HOME=/path/to/temurin-17.0.14+7
+export PATH="$JAVA_HOME/bin:$PATH"
+java -version
+mvn -version
 mvn -Prelease-artifacts clean verify
+python3 scripts/verify-release-artifacts.py --project-root . \
+  --output .local-test/release-artifacts.json
 ```
 
-The unsigned build generates seven binary JARs, seven source JARs and seven Javadoc JARs, including LICENSE/NOTICE materials, plus the parent and standalone BOM POMs. Javadoc uses delomboked sources so generated public members have working links. Ordinary JARs and source attachments contain production material and exclude test classes, fixture credentials and local reports.
+This selects the distribution used to produce release attachments; the library's Java 17 baseline remains unchanged. The unsigned build generates seven binary JARs, seven source JARs and seven Javadoc JARs, including LICENSE/NOTICE materials, plus the parent and standalone BOM POMs. Javadoc uses delomboked sources so generated public members have working links. Ordinary JARs and source attachments contain production material and exclude test classes, fixture credentials and local reports.
+
+Keep the Javadoc generator's `legal/` directory and the copyright/license headers on generated JavaScript and stylesheet resources. Those third-party materials retain their own licenses; TsGate's Apache-2.0 `LICENSE` and `NOTICE` cover project-owned code. The artifact verifier checks all 21 JARs, including required third-party Javadoc license files, and rejects Oracle proprietary/confidential or OTN license markers. Do not remove notices or rewrite license headers to make a failing artifact pass; rebuild it with the selected Temurin toolchain.
 
 ## Publishing to Maven Central
 
@@ -41,17 +49,25 @@ Before uploading, configure:
 - A maintainer-controlled PGP signing key and retrievable public key. Keep private key material and passphrases in secure local storage or CI secrets. [Signing requirements](https://central.sonatype.org/publish/requirements/gpg/)
 - Final coordinates/version, developer and SCM metadata, the complete parent/BOM/module artifacts, source/Javadoc attachments, signatures and checksums. [Central requirements](https://central.sonatype.org/publish/requirements/)
 
-With those prerequisites configured, upload the signed build using the selected Maven settings file:
+With those prerequisites configured and the same Temurin 17 toolchain selected, build and inspect the signed release before uploading. The first command retains the default `central.skipPublishing=true`:
 
 ```bash
-mvn -s /path/to/settings.xml -Pcentral-release clean deploy \
+mvn -s /path/to/settings.xml -Pcentral-release clean verify
+python3 scripts/verify-release-artifacts.py --project-root . \
+  --output .local-test/signed-release-artifacts.json
+
+mvn -s /path/to/settings.xml -Pcentral-release deploy \
   -Dcentral.skipPublishing=false
 ```
 
-`autoPublish=false` leaves a validated deployment in the Portal for manual publication. Record the source commit and deployment outcome for the release; do not overwrite an already published version. An offline invocation or `skipPublishing=true` does not upload, and unsigned diagnostic builds do not satisfy Central's signing requirements. See [the Central Maven plugin](https://central.sonatype.org/publish/publish-portal-maven/).
+`autoPublish=false` uses a user-managed deployment and leaves a validated deployment in the Portal for manual publication. Record the source commit and deployment outcome for the release. When replacing an unpublished deployment, retain its identifier in local records, upload and validate the rebuilt and re-signed bundle, then remove the superseded pending deployment from the Portal. Do not overwrite an already published version. An offline invocation or `skipPublishing=true` does not upload, and unsigned diagnostic builds do not satisfy Central's signing requirements. See [the Central Maven plugin](https://central.sonatype.org/publish/publish-portal-maven/).
 
 ### TsGate 2.0.0 upload verification
 
-The signed `2.0.0` upload passed Central Portal validation on September 29, 2026 and is in `VALIDATED` state, awaiting publication. The release build passed 638 unit tests. The uploaded bundle contains nine modules (the parent, BOM and seven JAR modules); all 30 artifact signatures and four checksum types were independently verified. No credentials or private keys are included.
+The replacement `2.0.0` bundle was rebuilt and signed with Eclipse Temurin **17.0.14+7** on September 29, 2026. The clean release build passed **638 unit tests**, with zero failures, errors or skips. All **21 JARs** passed the project-license and generated-resource audit. Each Javadoc JAR retains all five generator-provided notice files under `legal/`: `LICENSE`, `ADDITIONAL_LICENSE_INFO`, `ASSEMBLY_EXCEPTION`, `jquery.md` and `jqueryUI.md`. These preserve the OpenJDK GPLv2 with Classpath Exception and the applicable third-party MIT notices. All 28 Oracle proprietary/OTN markers present in the original artifacts are absent from the replacement bundle.
+
+The bundle contains nine modules (the parent, BOM and seven JAR modules). All **30 PGP signatures** and **four checksum types** were independently verified. Its 78 compiled classes, 45 Java source files and nine POMs are byte-for-byte identical to the preceding upload; the rebuild does not change adapter behavior or dependencies.
+
+Central deployment `8e8970f0-14c9-4e5c-97af-3ed9270bce57` passed validation with no reported errors and is in **`VALIDATED`** state. The previous unpublished deployment was removed after the replacement passed validation. The new deployment uses **`USER_MANAGED`** publication (`autoPublish=false`) and awaits manual publication; this validation is not a published Maven Central release.
 
 Public signing-key fingerprint: `D7FB5E1158537706FB2023D62DCFFB6B26BE7EB5`. The RSA4096 signing key expires on September 28, 2028 UTC. Retrieve the [public key from Ubuntu keyserver](https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xD7FB5E1158537706FB2023D62DCFFB6B26BE7EB5) to verify release signatures.
