@@ -68,6 +68,6 @@ mvn -s /path/to/settings.xml -Pcentral-release deploy \
 
 上传包包含九个模块（父 POM、BOM 和七个 JAR 模块），全部 **30 份 PGP 签名**及**四种校验和**已独立验证。其中 78 个编译类、45 个 Java 源文件和九份 POM 与前次上传逐字节一致；本次重新构建未改变适配层行为或依赖。
 
-Central 部署 `8e8970f0-14c9-4e5c-97af-3ed9270bce57` 已通过校验，未报告错误，状态为 **`VALIDATED`**。替换包通过校验后，旧的未发布部署已移除。新部署采用 **`USER_MANAGED`** 发布方式（`autoPublish=false`），等待手动正式发布；校验通过不代表该版本已经发布到 Maven Central。
+TsGate **2.0.0 已正式发布到 Maven Central**。部署 `8e8970f0-14c9-4e5c-97af-3ed9270bce57` 于 2026 年 9 月 29 日经手动发布后进入 **`PUBLISHED`** 状态。九个 POM 和核心 JAR 均已从公共仓库下载，其 SHA-256 与签名上传包一致。[已发布的 BOM](https://repo.maven.apache.org/maven2/io/github/alandevise/tsgate-bom/2.0.0/tsgate-bom-2.0.0.pom)。
 
 公钥指纹：`D7FB5E1158537706FB2023D62DCFFB6B26BE7EB5`。RSA4096 签名密钥有效至 2028 年 9 月 28 日 UTC，可从 [Ubuntu keyserver 获取公钥](https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xD7FB5E1158537706FB2023D62DCFFB6B26BE7EB5)验证发行签名。

@@ -20,7 +20,7 @@ The Docker run also repeated all 638 unit cases. Cached images were reused and a
 
 ## Approved fixes: current validation (September 29, 2026)
 
-The GitHub namespace change and approved correctness fixes were validated against the final production sources and POMs. Java packages remain `com.alandevise.tsdb.*`; Maven artifacts use `io.github.alandevise`.
+The correctness fixes and Maven coordinates were validated against the production sources and POMs. Java packages use `com.alandevise.tsdb.*`; Maven artifacts use `io.github.alandevise`.
 
 | Run | Actual scope | Result |
 |---|---|---|
@@ -29,7 +29,7 @@ The GitHub namespace change and approved correctness fixes were validated agains
 | JDK 25.0.2 / Boot 4.1.0 | Complete unit suite | 634 passed |
 | Representative Docker regression | IoTDB 2.0.10 / SDK 2.0.11, InfluxDB OSS 1.13.1, Core 3.11.5 | 103 backend tests + 8 starter tests passed |
 | Older Core 3.0.3 | UNION-only fluent case-distinct column and physical `_time` / `TIME` regression | 5 passed |
-| Independent consumers | Five new-GAV projects, single-BOM imports, Boot parent and IoTDB SDK 2.0.10 override | Dependency resolution and compilation passed; 5 Docker scenarios / 7 Spring contexts passed |
+| Independent consumers | Five projects using the published coordinates, single-BOM imports, Boot parent and IoTDB SDK 2.0.10 override | Dependency resolution and compilation passed; 5 Docker scenarios / 7 Spring contexts passed |
 | Unsigned release artifacts | Seven binary, seven sources and seven Javadoc JARs | Coordinates, licenses/notices, source contents, generated API docs and Java 17 bytecode passed; tests excluded |
 
 This earlier validation combines 103 successful backend cases and eight starter cases from separate phases. All final successful results had zero failures, errors or skips. The current 638-unit / 111-integration run above subsequently exercised the complete suite with explicit backend activation.
@@ -124,4 +124,4 @@ The approved strict-cursor, IoTDB numeric/lifecycle and result-type fixes now ha
 
 ---
 
-← [Mapping and backend limits](https://github.com/AlanDevise/TsGate/wiki/EN-Mapping-and-Backend-Limits) · [Upgrades, migration and licensing](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration) →
+← [Mapping and backend limits](https://github.com/AlanDevise/TsGate/wiki/EN-Mapping-and-Backend-Limits) · [Upgrades, APIs and licensing](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration) →

@@ -20,7 +20,7 @@ Docker 运行同时复验了 638 项单测。全程复用缓存镜像，测试�
 
 ## 已确认修复的本轮验证（2026-09-29）
 
-GitHub 命名空间迁移与已确认的正确性修复已按最终生产源码和 POM 验证。Java 包继续使用 `com.alandevise.tsdb.*`，Maven 制品使用 `io.github.alandevise`。
+正确性修复与 Maven 坐标已按生产源码和 POM 验证。Java 包使用 `com.alandevise.tsdb.*`，Maven 制品使用 `io.github.alandevise`。
 
 | 运行组合 | 实际范围 | 结果 |
 |---|---|---|
@@ -29,7 +29,7 @@ GitHub 命名空间迁移与已确认的正确性修复已按最终生产源码�
 | JDK 25.0.2 / Boot 4.1.0 | 完整单元测试 | 634 项通过 |
 | 代表版本 Docker 回归 | IoTDB 2.0.10 / SDK 2.0.11、InfluxDB OSS 1.13.1、Core 3.11.5 | 103 项后端测试 + 8 项 starter 测试通过 |
 | 较旧 Core 3.0.3 | 仅 UNION 策略的链式大小写列及真实 `_time` / `TIME` 回归 | 5 项通过 |
-| 独立消费者 | 五个新 GAV 工程，单 BOM 导入、Boot parent、IoTDB SDK 2.0.10 覆盖 | 依赖解析与编译通过；5 个 Docker 场景 / 7 个 Spring 上下文通过 |
+| 独立消费者 | 五个使用发布坐标的工程，单 BOM 导入、Boot parent、IoTDB SDK 2.0.10 覆盖 | 依赖解析与编译通过；5 个 Docker 场景 / 7 个 Spring 上下文通过 |
 | 无签名发行制品 | 二进制、源码、Javadoc 各七个 JAR | 坐标、许可证/版权声明、源码内容、生成 API 文档、Java 17 字节码检查通过；排除测试材料 |
 
 此较早结果合并不同阶段通过的 103 项后端用例和 8 项 starter 用例，最终成功结果的失败、错误和跳过均为零。上方当前 638 项单测 / 111 项集成测试随后以显式启用规则完整执行了套件。
@@ -129,4 +129,4 @@ IoTDB 表模型 2.0.2 现已作为更早的明确目标完成验证，条件为 
 
 ---
 
-← [结果映射与后端边界](https://github.com/AlanDevise/TsGate/wiki/ZH-Mapping-and-Backend-Limits) · [升级、迁移与许可证](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration) →
+← [结果映射与后端边界](https://github.com/AlanDevise/TsGate/wiki/ZH-Mapping-and-Backend-Limits) · [升级、API 与许可证](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration) →

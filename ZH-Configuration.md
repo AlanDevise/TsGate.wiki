@@ -227,7 +227,7 @@ tsdb:
 
 ### 自动装配和启动语义
 
-启用的 starter 会自动注册 `com.alandevise.tsdb.core.TGTemplate`，默认 Bean 名为 `tgTemplate`；业务已提供自己的 `TGTemplate` 时不重复注册。优先按类型注入，需要按名称注入时使用 `@Qualifier("tgTemplate")` 或 `@Resource(name = "tgTemplate")`；自定义 Bean 名应与业务注入点一致。`TGQueryBuilder<T>` 由 `tgTemplate.query(...)` 为每次查询创建，不是 starter 共享的 Bean。从早期本地构建升级时，参见[API 名称迁移](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration#tg-api-名称迁移)。
+启用的 starter 会自动注册 `com.alandevise.tsdb.core.TGTemplate`，默认 Bean 名为 `tgTemplate`；业务已提供自己的 `TGTemplate` 时不重复注册。优先按类型注入，需要按名称注入时使用 `@Qualifier("tgTemplate")` 或 `@Resource(name = "tgTemplate")`；自定义 Bean 名应与业务注入点一致。`TGQueryBuilder<T>` 由 `tgTemplate.query(...)` 为每次查询创建，不是 starter 共享的 Bean。公共类型及自定义 Bean 示例见[TG API 与模板配置](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration#tg-api-与模板配置)。
 
 - 各 starter 默认关闭，必须显式配置 `enable: true`。省略或 false 均保持关闭；空值或非法值属于配置错误，不再依据连接配置自动启用。
 - 多种依赖可以同时存在，但最多启用一种；冲突检查基于当前 Spring 上下文配置，不使用静态全局状态，并在客户端初始化前执行。

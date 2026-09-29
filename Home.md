@@ -18,7 +18,7 @@ TsGate 是面向 Spring Boot 的 Java 17 时序数据库适配组件，提供 `T
 | [Pagination and native queries](https://github.com/AlanDevise/TsGate/wiki/EN-Pagination-and-Native-Queries) | [分页与原生查询](https://github.com/AlanDevise/TsGate/wiki/ZH-Pagination-and-Native-Queries) |
 | [Mapping and backend limits](https://github.com/AlanDevise/TsGate/wiki/EN-Mapping-and-Backend-Limits) | [结果映射与后端边界](https://github.com/AlanDevise/TsGate/wiki/ZH-Mapping-and-Backend-Limits) |
 | [Compatibility, validation and readiness](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation) | [兼容性、验证与成熟度](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation) |
-| [Upgrades, migration and licensing](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration) | [升级、迁移与许可证](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration) |
+| [Upgrades, APIs and licensing](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration) | [升级、API 与许可证](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration) |
 | [Testing and publishing](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing) | [测试与发布](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing) |
 
 ## Choose a database · 配置业务数据库

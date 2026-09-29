@@ -68,6 +68,6 @@ The replacement `2.0.0` bundle was rebuilt and signed with Eclipse Temurin **17.
 
 The bundle contains nine modules (the parent, BOM and seven JAR modules). All **30 PGP signatures** and **four checksum types** were independently verified. Its 78 compiled classes, 45 Java source files and nine POMs are byte-for-byte identical to the preceding upload; the rebuild does not change adapter behavior or dependencies.
 
-Central deployment `8e8970f0-14c9-4e5c-97af-3ed9270bce57` passed validation with no reported errors and is in **`VALIDATED`** state. The previous unpublished deployment was removed after the replacement passed validation. The new deployment uses **`USER_MANAGED`** publication (`autoPublish=false`) and awaits manual publication; this validation is not a published Maven Central release.
+TsGate **2.0.0 is published to Maven Central**. Deployment `8e8970f0-14c9-4e5c-97af-3ed9270bce57` reached **`PUBLISHED`** after manual publication on September 29, 2026. All nine POMs and the core JAR were downloaded from the public repository and their SHA-256 hashes matched the signed upload. [Published BOM](https://repo.maven.apache.org/maven2/io/github/alandevise/tsgate-bom/2.0.0/tsgate-bom-2.0.0.pom).
 
 Public signing-key fingerprint: `D7FB5E1158537706FB2023D62DCFFB6B26BE7EB5`. The RSA4096 signing key expires on September 28, 2028 UTC. Retrieve the [public key from Ubuntu keyserver](https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xD7FB5E1158537706FB2023D62DCFFB6B26BE7EB5) to verify release signatures.

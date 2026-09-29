@@ -38,7 +38,7 @@ InfluxDB OSS 1.x starter：
 </dependency>
 ```
 
-业务 API 为 `com.alandevise.tsdb.core` 下的 `TGTemplate`、`TGQueryBuilder<T>`，以及 `com.alandevise.tsdb.annotation` 下的 `TGMeasurement`、`TGTime`、`TGTag`、`TGField`。启用的 starter 默认模板 Bean 名为 `tgTemplate`。完整 POJO 与注入示例见[写入说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Writes-and-Errors)，从早期构建升级时参见[迁移指南](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration#tg-api-名称迁移)；不保留旧类型或旧 Bean 名别名。
+业务 API 为 `com.alandevise.tsdb.core` 下的 `TGTemplate`、`TGQueryBuilder<T>`，以及 `com.alandevise.tsdb.annotation` 下的 `TGMeasurement`、`TGTime`、`TGTag`、`TGField`。启用的 starter 默认模板 Bean 名为 `tgTemplate`。完整 POJO 与注入示例见[写入说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Writes-and-Errors)，模板配置见[TG API 与模板配置](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration#tg-api-与模板配置)。
 
 ### 最低要求与兼容范围
 
@@ -46,7 +46,7 @@ InfluxDB OSS 1.x starter：
 |---|---|---|
 | Java | **JDK 17** | 编译目标 `--release 17`，不使用预览特性；可运行于更新 JDK，实际验证组合见[兼容性与验证](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation) |
 | Spring Boot starter | **2.7.18** | 使用 2.7 起支持的自动配置 imports 机制；3.x / 4.x 需按下面的依赖配置对齐客户端 |
-| 构建工具 | Maven 3.9+ | 七个模块独立于原业务项目构建，使用统一版本 2.0.0 |
+| 构建工具 | Maven 3.9+ | 七个 JAR 模块与独立 BOM 使用统一版本 2.0.0 |
 | IoTDB server | **2.0.2 表模型，须关闭 RPC 压缩** | 默认 `iotdb-session:2.0.11`；2.0.2 须显式设置 `tsdb.iotdb.table.rpc-compression-enabled=false`。准确 SDK/服务端/配置组合见验证矩阵；不支持树模型 |
 | InfluxDB 3 server | **Core 3.0.0，须使用 `union-all`** | 固定 `influxdb3-java:1.10.0`；Core 3.0.0 / 3.0.3 的严格游标须显式设置 `tsdb.influxdb.strict-cursor-sql=union-all`。Core 3.10.0 / 3.11.5 支持默认 `or`，准确组合见验证矩阵 |
 | InfluxDB 1 server | **1.13.1 OSS** | 固定 `org.influxdb:influxdb-java:2.25`；基于 1.x HTTP / InfluxQL，未声明旧补丁版兼容 |
@@ -54,7 +54,7 @@ InfluxDB OSS 1.x starter：
 IoTDB RPC 开关默认 `true`，通常无需填写 YAML；它控制 Tablet 载荷编码，与 Thrift 传输、磁盘压缩不同。2.0.2 应显式设为 `false`，并验证一个实际 Tablet 至少 10 行的写入。业务侧覆盖默认 SDK 应使用[实际依赖坐标的 dependencyManagement 示例](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration#选择-iotdb-java-sdk-版本)；仅在应用 POM 定义 `iotdb.version` 属性，不会覆盖 starter 的传递 SDK。
 
 `record` 在 [Java 16 正式引入](https://openjdk.org/jeps/395)，但本项目与 InfluxDB Java 客户端的最低基线为 Java 17，不能运行于 Java 8 / 11。
-已经移除要求 Java 21 的模式 switch、新集合方法等用法。公共模型继续保留 record，避免为了兼容旧 JDK 破坏 API。
+公共模型使用 record，源码遵循 Java 17 的语法与 API 基线。
 这里的“最低支持”是经过回归的支持承诺，不是推测数据库理论上最早能运行的版本；更新数据库版本仍须执行升级验证。
 InfluxDB 3 的支持范围与配置绑定：Core 3.0.0 / 3.0.3 在显式 `union-all` 下已通过更新后的 Docker 回归，默认 OR 严格游标仍不兼容；这不代表其中所有 3.x 版本均得到支持。
 Spring Boot 2.7.18 是兼容目标，并不代表它仍处于上游开源维护期。模块不强制业务应用继承本项目的父 POM。

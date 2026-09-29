@@ -2,9 +2,9 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration)
 
-## 显式启用迁移
+## 显式启用后端
 
-三个后端默认关闭。业务直接在 `application.yml` 中填写连接参数，并将所需后端的 `enable` 显式设为 `true`；无需配置 `spring.profiles.active`，也无需为其他后端填写 `enable: false`。省略 `enable` 或设置为 `false` 均不启用，即使保留了连接参数。 之前依赖“仅有连接配置即可启用”的应用，升级时须补充 enable 开关。
+三个后端默认关闭。业务直接在 `application.yml` 中填写连接参数，并将所需后端的 `enable` 显式设为 `true`；无需配置 `spring.profiles.active`，也无需为其他后端填写 `enable: false`。省略 `enable` 或设置为 `false` 均不启用，即使保留了连接参数。Spring profile 是业务可选的配置组织方式，不是 TsGate 的要求。
 
 ## 数据库与组件升级
 
@@ -24,37 +24,37 @@
 
 上游客户端即使只升 PATCH，也可能影响 SQL、内存或运行时依赖；组件版本按实际兼容性决定，不机械照搬上游版本。
 
-## GitHub 命名空间迁移
+## Maven 坐标
 
-Maven groupId 改为 `io.github.alandevise`，对应维护者 `AlanDevise` 的 GitHub 身份。业务将 parent、`tsgate-bom` 导入和 TsGate 依赖的 groupId 从 `com.alandevise.tsdb` 改为 `io.github.alandevise`；artifact 名和工作版本 `2.0.0` 保持不变。父 POM、BOM 与七个 JAR 模块，共九个 POM 均采用新坐标。Java 包仍是 `com.alandevise.tsdb.*`，这次 Maven 迁移无需修改 Java import。已有私有消费者需调整 POM 后重新构建；旧 groupId 下不发布 relocation 制品。
+TsGate 制品使用 Maven groupId `io.github.alandevise`，对应维护者 `AlanDevise` 的 GitHub 身份。父 POM、`tsgate-bom` 与七个 JAR 模块统一使用版本 `2.0.0`。Java 包名为 `com.alandevise.tsdb.*`；Maven 坐标与 Java 包名分别承担不同用途。
 
-## 已确认的正确性与生命周期调整
+## 查询与生命周期契约
 
-- 严格游标统一使用后端物理列身份。InfluxDB 3 保留大小写，IoTDB 非引号列名规范为小写；将 `nextCursor` 原样传回。结果缺少游标列报 `QUERY_ERROR`，输入游标键/排序不合法报 `ARGUMENT_ERROR`；不要继续复用手动修改大小写的旧游标，应从第一页重新开始。
-- IoTDB 在发送 SQL 前拒绝有小数部分、非有限或超界的时间数值；`1.0` 等精确整数值仍可用。原先依赖静默截断的输入需要修正。
-- IoTDB 统一采用 `NEW -> READY -> CLOSED`：重复 init 保留原生池代理，初始化失败可重试，close 为终态且等待适配层操作结束。将原来的 `close() -> init()` 改为创建新 adapter/上下文。原生 session 的直接调用仍需业务协调关闭。
-- 默认聚合别名使用 `Locale.ROOT`，显式别名不变；Map 结果类型限定为 Map、LinkedHashMap、HashMap、TreeMap，其他 Map 类型在查询前即拒绝，空结果也校验。TreeMap 提供键排序，不承诺原结果列顺序。
+- 严格游标统一使用后端物理列身份。InfluxDB 3 保留大小写，IoTDB 非引号列名规范为小写；将 `nextCursor` 原样传回。结果缺少游标列报 `QUERY_ERROR`，输入游标键/排序不合法报 `ARGUMENT_ERROR`。
+- IoTDB 在发送 SQL 前拒绝有小数部分、非有限或超界的时间数值；`1.0` 等精确整数值可以使用。
+- IoTDB 采用 `NEW -> READY -> CLOSED`：重复 init 保留原生池代理，初始化失败可重试，close 为终态且等待适配层操作结束。关闭后须创建新的 adapter/上下文；原生 session 的直接调用由业务协调关闭。
+- 默认聚合别名使用 `Locale.ROOT`，显式别名按原值使用；Map 结果类型限定为 Map、LinkedHashMap、HashMap、TreeMap，其他 Map 类型在查询前即拒绝，空结果也校验。TreeMap 提供键排序，不承诺原结果列顺序。
 
-这些正确性修复会收紧原先宽松的行为。SPI 默认方法 `normalizeColumnIdentifier` 保留大小写，有列名折叠规则的后端可以覆盖；Java 和客户端基线不提高。实际验证范围以本轮记录为准，不套用下方历史测试计数。
+SPI 默认方法 `normalizeColumnIdentifier` 保留大小写，有列名折叠规则的后端可以覆盖。准确的已验证组合见[兼容性与验证](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation)。
 
-## TG API 名称迁移
+## TG API 与模板配置
 
-面向业务的注解和查询入口统一采用 TsGate 的 `TG` 前缀。以下六个公共类型直接更名，不保留废弃别名或兼容包装：
+面向业务的注解和查询入口采用 TsGate 的 `TG` 前缀：
 
-| 原类型 | 新类型 | 保持不变的包路径 |
+| 公共类型 | 用途 | 包路径 |
 |---|---|---|
-| `TSDBMeasurement` | `TGMeasurement` | `com.alandevise.tsdb.annotation` |
-| `TSDBTime` | `TGTime` | `com.alandevise.tsdb.annotation` |
-| `TSDBTag` | `TGTag` | `com.alandevise.tsdb.annotation` |
-| `TSDBField` | `TGField` | `com.alandevise.tsdb.annotation` |
-| `TSDBTemplate` | `TGTemplate` | `com.alandevise.tsdb.core` |
-| `TSDBQueryBuilder<T>` | `TGQueryBuilder<T>` | `com.alandevise.tsdb.core` |
+| `TGMeasurement` | 将 POJO 映射到 measurement/表 | `com.alandevise.tsdb.annotation` |
+| `TGTime` | 标识时间戳字段 | `com.alandevise.tsdb.annotation` |
+| `TGTag` | 映射 tag 字段 | `com.alandevise.tsdb.annotation` |
+| `TGField` | 映射数值或其他业务字段 | `com.alandevise.tsdb.annotation` |
+| `TGTemplate` | 提供写入与查询操作 | `com.alandevise.tsdb.core` |
+| `TGQueryBuilder<T>` | 为实体类型构建查询 | `com.alandevise.tsdb.core` |
 
-业务须更新注解使用、import、字段/参数/返回类型、构造调用、泛型声明和 class 引用。例如 `import com.alandevise.tsdb.annotation.TSDBMeasurement` 改为 `import com.alandevise.tsdb.annotation.TGMeasurement`，`@TSDBMeasurement("telemetry")` 改为 `@TGMeasurement("telemetry")`。注解参数和查询操作含义保持不变。`TGTemplate.query(...)` 返回 `TGQueryBuilder<T>`，包路径没有改成 `com.alandevise.tg`。
+`TGTemplate.query(...)` 为每次查询创建 `TGQueryBuilder<T>`。实体使用 `@TGMeasurement("telemetry")`，并按字段用途配置 `TGTime`、`TGTag`、`TGField`；完整 [POJO 与注入示例](https://github.com/AlanDevise/TsGate/wiki/ZH-Writes-and-Errors)见写入说明。
 
-starter 默认模板 Bean 名从 **`tsdbTemplate` 改为 `tgTemplate`**，不提供旧名称别名。同步修改 `@Resource(name = "tsdbTemplate")`、`@Qualifier("tsdbTemplate")`、按名称取 Bean 及相关配置引用。未显式指定名称的 `@Resource` 可能按字段/属性名选择 Bean，因此这类注入点也应更名为 `tgTemplate` 或显式指定新名称。普通按类型 `@Autowired` 注入须改用 `TGTemplate`，示例变量统一为 `tgTemplate`。`Resource` 的 import 继续按业务 Spring 版本选择 `javax.annotation.Resource` 或 `jakarta.annotation.Resource`，本次 API 更名不改变该命名空间。
+启用的 starter 默认模板 Bean 名为 `tgTemplate`。优先按类型注入 `TGTemplate`；按名称注入时使用 `@Qualifier("tgTemplate")` 或 `@Resource(name = "tgTemplate")`。未指定名称的 `@Resource` 可能按字段/属性名选择 Bean。根据业务所用 Spring 版本选择 `javax.annotation.Resource` 或 `jakarta.annotation.Resource`。
 
-业务自定义模板 Bean 须把工厂返回类型和构造调用改为 `TGTemplate`。若原工厂方法名为 `tsdbTemplate`，并希望沿用 starter 的默认名称，应改为 `tgTemplate`；也可以保留业务显式自定义的名称，并让所有注入点与之保持一致。业务提供自己的 `TGTemplate` 后，starter 仍按类型退让，不会再创建一个模板。标准工厂形态如下：
+业务提供自己的 `TGTemplate` 后，starter 按类型退让，不再创建模板。自定义模板的 Bean 名应与注入点一致。例如，可在业务配置类中声明以下 Bean 工厂方法：
 
 ```java
 import com.alandevise.tsdb.core.TGTemplate;
@@ -68,9 +68,7 @@ TGTemplate tgTemplate(TSDBAdapter adapter, TSDBMetadataResolver metadataResolver
 }
 ```
 
-这是**源码和二进制不兼容的 API 更名**。所有受影响的消费者模块、带注解 POJO 的公共库及业务封装都须对照新类型重新编译，不能只替换 TsGate JAR 而继续使用旧版已编译代码。反射字符串中的类名及打包的旧实体类也须检查。不要同时保留新旧 TsGate 制品来模拟兼容别名；更新本地制品缓存时，应清理构建产物并重新构建、安装版本一致的模块。
-
-API 更名本身保留了 Maven 坐标和七个模块版本；后续命名空间迁移另见上文。YAML `tsdb.*` 前缀及其他公共模型/SPI 名称均保持不变，包括 `TSDBAdapter`、`TSDBRecord`、`TSDBQuery`、`TSDBException`。更名后的 API 属于 **2.0.0** 版本。若旧 API 已经正式发布（包括通过私有制品库发布），后续发布应按破坏性变更提升 MAJOR，不能只升 PATCH。历史测试报告保留原名称、计数与源码快照，当前回归结果见[兼容性与验证](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation)。
+YAML 配置使用 `tsdb.*` 前缀。公共模型与适配器 SPI 包括 `TSDBAdapter`、`TSDBRecord`、`TSDBQuery`、`TSDBException`。
 
 ## 选择 IoTDB Java SDK 版本
 
@@ -134,29 +132,21 @@ mvn help:effective-pom
 
 UNION 各分支携带相同业务条件，使用互斥的字典序比较，再统一做外层排序和分页。能够由游标时间与显式 `timeRange` / `startTime` / `endTime` 边界证明为空的分支会被省略，但不分析任意过滤表达式或改写原生 SQL。补齐后的每个游标键最多产生一个分支，可能增加扫描和排序；在已经支持 `or` 的新版服务端上启用前，应评估真实数据量与时间范围。切换 SQL 策略不要求升级客户端依赖。某个服务端/策略组合通过，不代表其他版本、Enterprise 等其他产品或所有原生 SQL 都得到认证。
 
-## 2.0.0 变更与迁移注意
+## 2.0.0 首次公开发布
 
-- 新增独立 `tsgate-bom`、已入库测试源码及 CI 配置；补充无签名发行制品 profile、带保护的 Central 发布 profile、开发者/SCM 元数据、源码/Javadoc 包和许可证材料。Javadoc 构建使用 delombok 并修正标题层级；游标、生命周期与结果类型修复见上文。
+`2.0.0` 是 TsGate 的首次公开发布版本，提供以下能力：
 
-- 四个 POJO 注解更名为 `TGMeasurement`、`TGTime`、`TGTag`、`TGField`，业务 API 更名为 `TGTemplate` / `TGQueryBuilder`，Spring 模板默认 Bean 名为 `tgTemplate`。不保留旧名称别名，须更新 import、消费者代码和按名称注入后重新编译。包路径、Maven 坐标、YAML 前缀及其他模型/SPI 名称不变，详见[TG API 名称迁移](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration#tg-api-名称迁移)。
-
-- 默认 IoTDB Java SDK 从 2.0.10 升级为 2.0.11，并新增 `tsdb.iotdb.table.rpc-compression-enabled`，默认 `true`。一般应用可省略该设置；2.0.2 等不兼容旧服务端须显式设为 `false`。该参数控制 Tablet RPC 载荷编码，不是 Thrift 传输或磁盘压缩，初始池和替换池均使用它。SDK/服务端/开关组合仅以兼容指南列出的具体已完成测试认证。
-
-- 新增 `tsdb.influxdb.strict-cursor-sql: or|union-all`，默认 `or`。显式 `union-all` 仅改变结构化严格游标续页 SQL，保留键补齐、排序、单行探测与行数/字节上限。明细第一页和其他查询 API 保持原有行为；UNION 模式拒绝严格游标与聚合组合。不增加版本探测或自动查询重试，Core 3.0.0 / 3.0.3 显式 UNION 分别通过 39 项 Docker 测试；Core 3.10.0 / 3.11.5 两种策略各合计通过 67 项。其中包含预期的旧 OR 错误，详见兼容指南，不能认证所有 3.x 版本。旧 OR 失败证据与新验证分别保留。
-
-- 补充 `tsgate-influxdb1` 的简明英文 Javadoc，覆盖构造方法、生命周期、借用原生客户端、写入结果、查询限制及配置默认值/单位。本次文档补充不改变运行行为或已验证兼容矩阵。
-
-- 品牌、仓库名、启动 banner 统一为 TsGate；Maven 模块采用 `tsgate-*` 命名。新增独立 InfluxDB 1.13.1 adapter / starter，IoTDB 服务端兼容扩展到 2.0.11。
-- Java 编译/运行基线从 25 降为 17，Spring Boot 构建基线从 4.1.0 降为 2.7.18，保留跨版本消费者验证；无预览语法。
-- 修复非法数字、整数越界和非法 boolean 的静默转换；之前依赖错误默认值的业务现在会收到明确异常，应修复数据或承接类型。
-- 新增原生 SQL 行数保护和 InfluxDB 流式响应字节保护；以前依赖无界大结果的调用需要分页或显式调整限额。
-- InfluxDB 初始化幂等、失败可重试、关闭终态并等待适配层在途操作；关闭后应创建新实例。
-- IoTDB / InfluxDB 3 的地区时区日窗口遵循实际本地日历；地区时区要求时间范围，跨偏移变化的小时等窗口明确拒绝。InfluxDB 1.x 暂不支持地区自然日窗口，且所有窗口查询都要求显式起止时间。
-- 三个后端在未配置 `database` 时统一使用 `tsdb`；IoTDB 新增此默认值，两个 InfluxDB 后端的原默认值 `cloud_platform` 改为 `tsdb`。继续使用原数据库的应用须显式配置对应的 `database`；本变更不会自动迁移数据。IoTDB / InfluxDB 1.x 仍须提前创建目标数据库，显式空值仍会校验失败。
-- starter 改为仅在显式 `enable: true` 时启用；省略开关或只配置连接信息均保持关闭，替代此前的隐式启用规则。升级时在 `application.yml` 中为所选后端补充 true；其他后端无需填写 false。多个 true 或非法开关仍报配置错误。
-- 所有生产代码 Javadoc / 注释为英文。仓库中的英文 `README.md` 和中文 `README.zh-CN.md` 保留同步的项目介绍与架构概览；完整使用说明放在中英文 Wiki 页面，各主题提供对应语言跳转。源码仓库仍只发布这两份 Markdown；Wiki 在独立文档仓库中维护。可移植测试源码已入库；本地运行产物、凭据、评估报告和 AGENTS.md 继续忽略。
-- 项目自有代码采用 Apache License 2.0，版权归属保留于 `NOTICE`；Logo 保留主图标和 TsGate 字标，移除下方的两个辅助图标。
-- 关闭终态、查询上限和地区窗口前提会改变既有调用行为，因此本初始化快照版本为 2.0.0（原实现为 1.0.0）；使用前须按上述变化回归业务调用。
+- 独立 `tsgate-bom`、IoTDB / InfluxDB 3 / InfluxDB 1.x 适配器与 Spring Boot starter，以及上文所述的 `TG*` API。
+- 不使用预览特性的 Java 17 编译/运行基线，以及 Spring Boot 2.7.18 构建基线。准确运行时与数据库组合见[兼容性与验证](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation)。
+- 默认 IoTDB Java SDK 2.0.11，以及默认 `true` 的 `tsdb.iotdb.table.rpc-compression-enabled`。2.0.2 等不兼容旧服务端须显式设为 `false`。该参数控制 Tablet RPC 载荷编码，不是 Thrift 传输或磁盘压缩，适用于初始池和替换池。
+- InfluxDB 3 `tsdb.influxdb.strict-cursor-sql: or|union-all`，默认 `or`。显式 `union-all` 支持已验证 Core 3.0.0 / 3.0.3 组合的结构化严格游标续页，保留键补齐、排序、单行探测与查询限额，拒绝严格游标与聚合组合，不改写原生 SQL 或自动重试查询。
+- 对非法数字文本、整数越界和非法 boolean 文本明确报转换错误；原生查询行数保护和 InfluxDB 流式响应字节保护。大结果应分页查询或配置合适限额。
+- InfluxDB 初始化幂等、失败可重试、关闭为终态并等待适配层在途操作；关闭后须创建新实例。
+- IoTDB / InfluxDB 3 地区时区日窗口遵循实际本地日历。地区时区要求时间范围，跨偏移变化的小时等窗口明确拒绝。InfluxDB 1.x 不支持地区自然日窗口，且所有窗口查询都要求显式起止时间。
+- 三个后端的默认数据库均为 `tsdb`，可通过所选后端的 `database` 属性修改。IoTDB / InfluxDB 1.x 要求目标数据库已存在，显式空值会校验失败；配置不会创建或迁移数据库。
+- 显式 `enable: true` 启用后端。省略开关或只配置连接信息均保持关闭；其他后端无需填写 false。多个启用后端或非法开关会报配置错误。
+- 英文 Javadoc 与源码注释、中英文 Wiki 使用说明、简明的中英文 README 概览、可移植测试源码和 CI 配置。源码/Javadoc 制品包含许可证材料，发行命令见[测试与发布](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing)。
+- 项目自有代码采用 Apache License 2.0，版权归属保留在 `NOTICE`；第三方组件保留各自的许可证。
 
 ## 许可证
 

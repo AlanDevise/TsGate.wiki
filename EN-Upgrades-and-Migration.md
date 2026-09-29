@@ -2,9 +2,9 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration)
 
-## Explicit backend activation migration
+## Explicit backend activation
 
-All three backends are disabled by default. Configure the chosen backend directly in `application.yml` and explicitly set its `enable` flag to `true`. No `spring.profiles.active` option or `enable: false` entries for other backends are required. Missing or false flags keep a backend inactive even when connection settings are present. Applications that previously relied on connection-only activation must add the enable flag before upgrading. Spring profiles are optional application configuration tools, not a TsGate requirement.
+All three backends are disabled by default. Configure the chosen backend directly in `application.yml` and explicitly set its `enable` flag to `true`. No `spring.profiles.active` option or `enable: false` entries for other backends are required. Missing or false flags keep a backend inactive even when connection settings are present. Spring profiles are optional application configuration tools, not a TsGate requirement.
 
 ## Database and component upgrades
 
@@ -24,37 +24,37 @@ Database servers, official Java clients and TsGate have independent versions. Do
 
 Even an upstream client PATCH release can affect SQL, memory or runtime dependencies. Select the TsGate version according to actual compatibility rather than mechanically copying upstream versioning.
 
-## GitHub namespace migration
+## Maven coordinates
 
-The Maven groupId is now `io.github.alandevise`, selected for the maintainer's `AlanDevise` GitHub identity. Update the parent, `tsgate-bom` import and TsGate dependency groupIds from `com.alandevise.tsdb` to `io.github.alandevise`; artifact names and the working version `2.0.0` are unchanged. All nine POMs (parent, BOM and seven JAR modules) use the new coordinates. Java packages remain `com.alandevise.tsdb.*`, so this Maven change does not require Java import changes. Existing private consumers must update their POMs and rebuild; no relocation artifact is published under the old groupId.
+TsGate artifacts use the Maven groupId `io.github.alandevise`, associated with the maintainer's `AlanDevise` GitHub identity. The parent, `tsgate-bom` and seven JAR modules use version `2.0.0`. Java packages use `com.alandevise.tsdb.*`; Maven coordinates and Java package names serve different purposes.
 
-## Approved correctness and lifecycle changes
+## Query and lifecycle contracts
 
-- Strict cursors use backend physical-column identity consistently. InfluxDB 3 preserves case; IoTDB unquoted columns normalize to lowercase. Pass `nextCursor` unchanged. Missing result cursor columns fail with `QUERY_ERROR`; invalid input cursor keys/order fail with `ARGUMENT_ERROR`. Restart pagination instead of reusing manually altered legacy cursor keys.
-- IoTDB cursor time conversion rejects fractional, non-finite and out-of-range numbers before SQL execution. Exact integral values such as `1.0` remain accepted. Correct any input that previously depended on silent truncation.
-- IoTDB now follows `NEW -> READY -> CLOSED`: repeated init preserves the exposed pool proxy; failed init can be retried; close is terminal and waits for adapter operations. Replace the former `close() -> init()` pattern with a new adapter/context. Native session callers still coordinate their own operations with shutdown.
-- Default aggregate aliases use `Locale.ROOT`; explicit aliases are unchanged. Map result classes are limited to Map, LinkedHashMap, HashMap and TreeMap; unsupported Map types fail before querying, including empty results. TreeMap provides key ordering rather than result-column ordering.
+- Strict cursors use backend physical-column identity consistently. InfluxDB 3 preserves case; IoTDB unquoted columns normalize to lowercase. Pass `nextCursor` unchanged. Missing result cursor columns fail with `QUERY_ERROR`; invalid input cursor keys/order fail with `ARGUMENT_ERROR`.
+- IoTDB cursor time conversion rejects fractional, non-finite and out-of-range numbers before SQL execution. Exact integral values such as `1.0` are accepted.
+- IoTDB follows `NEW -> READY -> CLOSED`: repeated init preserves the exposed pool proxy; failed init can be retried; close is terminal and waits for adapter operations. Create a new adapter/context after closure. Native session callers coordinate their own operations with shutdown.
+- Default aggregate aliases use `Locale.ROOT`; explicit aliases are preserved. Map result classes are limited to Map, LinkedHashMap, HashMap and TreeMap; unsupported Map types fail before querying, including empty results. TreeMap provides key ordering rather than result-column ordering.
 
-These correctness fixes tighten previously permissive behavior. The default SPI method `normalizeColumnIdentifier` preserves case; backend implementations with folding rules can override it. It does not raise the Java or client baseline. See the current verification entry for actual tested combinations, not the historical counts below.
+The default SPI method `normalizeColumnIdentifier` preserves case; backend implementations with folding rules can override it. See [compatibility and validation](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation) for the exact tested combinations.
 
-## TG API name migration
+## TG API and template configuration
 
-The application-facing annotations and query entry points now use the TsGate `TG` prefix. The following six public types are renamed without deprecated aliases or compatibility wrappers:
+Application-facing annotations and query entry points use the TsGate `TG` prefix:
 
-| Previous type | Current type | Unchanged package |
+| Public type | Purpose | Package |
 |---|---|---|
-| `TSDBMeasurement` | `TGMeasurement` | `com.alandevise.tsdb.annotation` |
-| `TSDBTime` | `TGTime` | `com.alandevise.tsdb.annotation` |
-| `TSDBTag` | `TGTag` | `com.alandevise.tsdb.annotation` |
-| `TSDBField` | `TGField` | `com.alandevise.tsdb.annotation` |
-| `TSDBTemplate` | `TGTemplate` | `com.alandevise.tsdb.core` |
-| `TSDBQueryBuilder<T>` | `TGQueryBuilder<T>` | `com.alandevise.tsdb.core` |
+| `TGMeasurement` | Maps a POJO to a measurement/table | `com.alandevise.tsdb.annotation` |
+| `TGTime` | Identifies the timestamp field | `com.alandevise.tsdb.annotation` |
+| `TGTag` | Maps a tag field | `com.alandevise.tsdb.annotation` |
+| `TGField` | Maps a value field | `com.alandevise.tsdb.annotation` |
+| `TGTemplate` | Provides write and query operations | `com.alandevise.tsdb.core` |
+| `TGQueryBuilder<T>` | Builds a query for an entity type | `com.alandevise.tsdb.core` |
 
-Update annotation usages, imports, field/parameter/return types, constructors, generic declarations and class literals. For example, `import com.alandevise.tsdb.annotation.TSDBMeasurement` becomes `import com.alandevise.tsdb.annotation.TGMeasurement`; `@TSDBMeasurement("telemetry")` becomes `@TGMeasurement("telemetry")`. The annotation attributes and query operations retain their existing meaning. `TGTemplate.query(...)` returns a `TGQueryBuilder<T>`; the new types are not available under a new `com.alandevise.tg` package.
+`TGTemplate.query(...)` creates a `TGQueryBuilder<T>` for each query. Annotate entities with `@TGMeasurement("telemetry")` and the appropriate `TGTime`, `TGTag` and `TGField` annotations; see the complete [POJO and injection example](https://github.com/AlanDevise/TsGate/wiki/EN-Writes-and-Errors).
 
-The starters' default template bean name changes from **`tsdbTemplate` to `tgTemplate`**, with no old-name alias. Update `@Resource(name = "tsdbTemplate")`, `@Qualifier("tsdbTemplate")`, bean-name lookups and configuration references. A bare `@Resource` may select by field/property name, so rename such injection points to `tgTemplate` or specify the new name explicitly. Ordinary type-based `@Autowired` injection must use `TGTemplate`; the examples also use `tgTemplate` as the variable name. Keep the `javax.annotation.Resource` or `jakarta.annotation.Resource` import appropriate for the application's Spring generation; this API rename does not change that namespace.
+The active starter's default template bean is `tgTemplate`. Prefer type-based injection of `TGTemplate`; for name-based injection, use `@Qualifier("tgTemplate")` or `@Resource(name = "tgTemplate")`. A bare `@Resource` may select by field/property name. Select `javax.annotation.Resource` or `jakarta.annotation.Resource` according to the application's Spring generation.
 
-For application-owned template configuration, change the factory return type and constructor to `TGTemplate`. Rename a factory previously named `tsdbTemplate` to `tgTemplate` if it should follow the starter's default name, or retain an explicitly chosen application name and update its injection points consistently. An application-provided `TGTemplate` still makes the starter back off by type. The standard factory shape is:
+An application-provided `TGTemplate` makes the starter back off by type. For an application-owned template, keep the chosen bean name and injection points consistent. For example, place this bean factory in an application configuration class:
 
 ```java
 import com.alandevise.tsdb.core.TGTemplate;
@@ -68,9 +68,7 @@ TGTemplate tgTemplate(TSDBAdapter adapter, TSDBMetadataResolver metadataResolver
 }
 ```
 
-This is a **source- and binary-incompatible API rename**. Recompile all affected consumer modules, annotated POJO libraries and wrappers against the new types; replacing the TsGate JAR beneath already compiled consumers is insufficient. Review reflective class-name references and any packaged old entity classes as well. Do not keep old and new TsGate artifacts together to emulate an alias. Cleanly rebuild and reinstall the aligned modules when refreshing a local artifact cache.
-
-The API rename itself preserved Maven coordinates and the seven module versions; the later namespace migration is documented above. YAML `tsdb.*` prefixes and other public models/SPI retain their existing names, including `TSDBAdapter`, `TSDBRecord`, `TSDBQuery` and `TSDBException`. The renamed API is part of version **2.0.0**. If the old API has already been formally released, including through a private artifact repository, a subsequent release must treat this as a breaking change and raise the MAJOR version rather than only PATCH. Historical test reports retain their original names, counts and source snapshots; see the [validation page](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation) for current regression results.
+YAML configuration uses the `tsdb.*` prefix. Public models and the adapter SPI include `TSDBAdapter`, `TSDBRecord`, `TSDBQuery` and `TSDBException`.
 
 ## Selecting the IoTDB Java SDK version
 
@@ -134,29 +132,21 @@ Before changing strategies or upgrading a server, regress both first and subsequ
 
 UNION branches use the same business filters and mutually exclusive lexicographic comparisons, followed by one outer sort and page limit. Branches proven empty by the cursor time and explicit `timeRange` / `startTime` / `endTime` bounds are omitted; this does not analyze arbitrary filter expressions or rewrite native SQL. Up to one branch per completed cursor key can increase scans and sorting; assess realistic data volumes and time ranges before selecting this mode for newer servers that already support `or`. A client dependency upgrade is not required to select the SQL strategy. Passing one server/strategy combination does not certify other releases, other products such as Enterprise, or all native SQL.
 
-## 2.0.0 changes and migration
+## 2.0.0 initial release
 
-- Added standalone `tsgate-bom` dependency management, committed test sources and CI configuration. Added unsigned release-artifact and guarded Central release profiles, developer/SCM metadata, source/Javadoc packaging and bundled license notices. Javadoc generation uses delombok and corrected heading nesting. The cursor, lifecycle and result-type fixes are described above.
+`2.0.0` is TsGate's first public release. It provides:
 
-- Renamed the four POJO annotations to `TGMeasurement`, `TGTime`, `TGTag` and `TGField`, and the application API to `TGTemplate` / `TGQueryBuilder`. The default Spring template bean is `tgTemplate`. There are no old-name aliases: update imports, consumers and name-based injection, then recompile. Packages, Maven coordinates, YAML prefixes and other models/SPI retain their names. See [TG API name migration](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration#tg-api-name-migration).
-
-- Updated the default IoTDB Java SDK from 2.0.10 to 2.0.11 and added `tsdb.iotdb.table.rpc-compression-enabled`, defaulting to `true`. Existing applications may omit the setting; older incompatible servers such as 2.0.2 require explicit `false`. It controls Tablet RPC payload encoding, not Thrift transport or disk compression, and applies to both initial and replacement pools. SDK/server/compression combinations are certified only by the specific completed tests listed in the compatibility guide.
-
-- Added `tsdb.influxdb.strict-cursor-sql: or|union-all`, defaulting to `or`. Explicit `union-all` changes only structured strict-cursor continuation SQL, preserving key completion, ordering, one-row probing and row/byte limits. The first detail page and other query APIs retain existing behavior; strict cursors combined with aggregation are rejected in UNION mode. No version detection or automatic query retry is added. Core 3.0.0 / 3.0.3 passed 39 Docker cases each with the explicit UNION strategy; Core 3.10.0 / 3.11.5 passed 67 each across both strategies. Those counts include expected legacy-OR errors, as detailed in the compatibility guide; they do not certify all 3.x releases. Historical OR failures remain documented separately from the new validation.
-
-- Expanded the English Javadoc in `tsgate-influxdb1` for constructors, lifecycle, borrowed native clients, write outcomes, query limits and configuration defaults/units. This documentation update does not change runtime behavior or the validated compatibility matrix.
-
-- The brand, repository and startup banner are now TsGate; Maven modules use `tsgate-*`. Added an independent InfluxDB 1.13.1 adapter/starter and extended verified IoTDB server compatibility to 2.0.11.
-- Lowered the Java compile/runtime baseline from 25 to 17 and the Spring Boot build baseline from 4.1.0 to 2.7.18, retaining cross-version consumer validation and using no preview syntax.
-- Invalid numeric text, integer overflow and invalid boolean text no longer convert silently. Applications relying on erroneous default values now receive explicit exceptions and must correct their data or result types.
-- Added native-query row limits and streaming InfluxDB response-byte limits. Calls relying on unbounded results must paginate or explicitly adjust limits.
-- InfluxDB initialization is idempotent and retryable after failure. Closure is terminal and waits for operations already inside the adapter; create a new instance after close.
-- IoTDB / InfluxDB 3 regional day windows follow the actual local calendar. Regional zones require a time range; sub-day windows crossing offset changes are explicitly rejected. InfluxDB 1.x does not support regional calendar-day windows, and all its window queries require explicit start and end times.
-- All three backends now use `tsdb` when `database` is omitted. IoTDB gains this default, and both InfluxDB backends replace the former `cloud_platform` default. Applications retaining their existing database must explicitly configure the relevant `database` property; this change does not migrate data. IoTDB / InfluxDB 1.x still require the target database to exist, and explicitly blank settings still fail validation.
-- Starter activation now requires explicit `enable: true`; missing flags and connection-only configuration remain inactive. This replaces the earlier implicit activation rule. When upgrading, add the true flag to the selected backend in `application.yml`. Other backends need no false flags. Multiple true flags and invalid flag values still fail configuration.
-- Production Javadoc and comments are in English. The repository keeps English `README.md` and Chinese `README.zh-CN.md` as synchronized project overviews and architecture introductions. Complete usage documentation is maintained in the English and Chinese Wiki pages, with counterpart links on every topic. These remain the only Markdown files in the source repository. The Wiki is maintained in its separate documentation repository. Portable test sources are committed; local execution artifacts, credentials, assessment reports and AGENTS.md remain ignored.
-- Project-owned code uses Apache License 2.0, with the copyright attribution retained in `NOTICE`. The logo keeps the main icon and TsGate wordmark and removes the two secondary icons beneath them.
-- Terminal closure, query limits and regional-window prerequisites change existing call behavior, so this initial snapshot uses version 2.0.0 (the original implementation was 1.0.0). Regress application calls against these changes before use.
+- A standalone `tsgate-bom`, independent IoTDB / InfluxDB 3 / InfluxDB 1.x adapters and Spring Boot starters, and the `TG*` API described above.
+- A Java 17 compile/runtime baseline without preview features and a Spring Boot 2.7.18 build baseline. Exact runtime and database combinations are listed in [compatibility and validation](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation).
+- IoTDB Java SDK 2.0.11 and `tsdb.iotdb.table.rpc-compression-enabled`, defaulting to `true`. Older incompatible servers such as 2.0.2 require explicit `false`. The setting controls Tablet RPC payload encoding, not Thrift transport or disk compression, and applies to initial and replacement pools.
+- InfluxDB 3 `tsdb.influxdb.strict-cursor-sql: or|union-all`, defaulting to `or`. Explicit `union-all` supports structured strict-cursor continuation on the verified Core 3.0.0 / 3.0.3 combinations. It preserves key completion, ordering, one-row probing and query limits, rejects strict cursors combined with aggregation, and does not rewrite native SQL or retry queries automatically.
+- Explicit conversion errors for invalid numeric text, integer overflow and invalid boolean text; native-query row limits and streaming InfluxDB response-byte limits. Paginate large results or configure suitable limits.
+- Idempotent InfluxDB initialization, retryable initialization failure and terminal closure that waits for adapter operations. Create a new instance after close.
+- Local-calendar day windows for IoTDB / InfluxDB 3 regional time zones. Regional zones require a time range; sub-day windows crossing offset changes are rejected. InfluxDB 1.x does not support regional calendar-day windows, and all its window queries require explicit start and end times.
+- A default database of `tsdb` for all three backends, configurable through the chosen backend's `database` property. IoTDB / InfluxDB 1.x require the target database to exist; explicitly blank values fail validation. Configuration does not create or migrate databases.
+- Explicit backend activation with `enable: true`. Missing flags and connection-only configuration leave the backend inactive; other backends need no false flags. Multiple active backends or invalid flags fail configuration.
+- English Javadoc and source comments, bilingual Wiki usage documentation, concise English and Chinese README overviews, portable test sources and CI configuration. Source/Javadoc artifacts include license materials; release commands are documented in [testing and publishing](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing).
+- Apache License 2.0 for project-owned code, with copyright attribution in `NOTICE`. Third-party components retain their own licenses.
 
 ## License
 

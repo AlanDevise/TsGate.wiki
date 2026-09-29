@@ -38,7 +38,7 @@ InfluxDB OSS 1.x starter:
 </dependency>
 ```
 
-The business-facing API uses `TGTemplate` and `TGQueryBuilder<T>` in `com.alandevise.tsdb.core`, plus `TGMeasurement`, `TGTime`, `TGTag` and `TGField` in `com.alandevise.tsdb.annotation`. The active starter's default template bean is `tgTemplate`. See [the complete POJO and injection example](https://github.com/AlanDevise/TsGate/wiki/EN-Writes-and-Errors) and the [migration guide](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration#tg-api-name-migration) when upgrading an earlier build; old type and bean-name aliases are not provided.
+The business-facing API uses `TGTemplate` and `TGQueryBuilder<T>` in `com.alandevise.tsdb.core`, plus `TGMeasurement`, `TGTime`, `TGTag` and `TGField` in `com.alandevise.tsdb.annotation`. The active starter's default template bean is `tgTemplate`. See [the complete POJO and injection example](https://github.com/AlanDevise/TsGate/wiki/EN-Writes-and-Errors) and [template configuration](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration#tg-api-and-template-configuration).
 
 ### Minimum requirements and compatibility scope
 
@@ -46,14 +46,14 @@ The business-facing API uses `TGTemplate` and `TGQueryBuilder<T>` in `com.alande
 |---|---|---|
 | Java | **JDK 17** | Compiled with `--release 17`, without preview features; the exact tested JDK combinations are listed in [Compatibility and validation](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation) |
 | Spring Boot starter | **2.7.18** | Uses auto-configuration imports introduced in 2.7; 3.x / 4.x require the client dependency alignment described below |
-| Build tooling | Maven 3.9+ | The seven JAR modules and standalone BOM build independently of the original application, using version 2.0.0 |
+| Build tooling | Maven 3.9+ | The seven JAR modules and standalone BOM use version 2.0.0 |
 | IoTDB server | **2.0.2 table model with RPC compression disabled** | Default `iotdb-session:2.0.11`; 2.0.2 requires `tsdb.iotdb.table.rpc-compression-enabled=false`. See the exact SDK/server/configuration matrix; tree model is unsupported |
 | InfluxDB 3 server | **Core 3.0.0 with `union-all`** | Pinned `influxdb3-java:1.10.0`; Core 3.0.0 / 3.0.3 require explicit `tsdb.influxdb.strict-cursor-sql=union-all` for strict cursors. Core 3.10.0 / 3.11.5 support default `or`; see the exact validation matrix |
 | InfluxDB 1 server | **1.13.1 OSS** | Pinned `org.influxdb:influxdb-java:2.25`; uses the 1.x HTTP API and InfluxQL; no compatibility claim for other 1.x releases |
 
 The IoTDB RPC setting defaults to `true` and normally needs no YAML entry. It controls Tablet payload encoding, independently of Thrift transport and disk compression. For 2.0.2 use explicit `false`, and verify at least 10 rows in one actual Tablet. To override the default SDK in a consuming application, use the [artifact-level dependencyManagement example](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration#selecting-the-iotdb-java-sdk-version); setting only an application `iotdb.version` property does not override the starter's transitive SDK.
 
-Records were [finalized in Java 16](https://openjdk.org/jeps/395), but this project and the InfluxDB Java client establish a Java 17 baseline. Java 8 and 11 are unsupported. Java 21-only pattern switches and newer collection methods have been removed. Public record models remain unchanged to avoid breaking their API for older JDKs.
+Records were [finalized in Java 16](https://openjdk.org/jeps/395), but this project and the InfluxDB Java client establish a Java 17 baseline. Java 8 and 11 are unsupported. Public models use records, and source code stays within the Java 17 language and API baseline.
 
 A baseline is the lowest release covered by the current regression-backed support commitment, not a claim about the earliest database release that might theoretically work. Newer database versions also require upgrade validation. InfluxDB 3 support is configuration-specific: Core 3.0.0 / 3.0.3 passed the updated Docker suite with explicit `union-all`, while their default OR strict-cursor query remains incompatible. This does not establish support for every intervening 3.x release. Spring Boot 2.7.18 is a compatibility target, not a claim that it remains under upstream open-source maintenance. Applications do not have to inherit this project's parent POM.
 
