@@ -49,3 +49,9 @@ mvn -s /path/to/settings.xml -Pcentral-release clean deploy \
 ```
 
 `autoPublish=false` leaves a validated deployment in the Portal for manual publication. Record the source commit and deployment outcome for the release; do not overwrite an already published version. An offline invocation or `skipPublishing=true` does not upload, and unsigned diagnostic builds do not satisfy Central's signing requirements. See [the Central Maven plugin](https://central.sonatype.org/publish/publish-portal-maven/).
+
+### TsGate 2.0.0 upload verification
+
+The signed `2.0.0` upload passed Central Portal validation on September 29, 2026 and is in `VALIDATED` state, awaiting publication. The release build passed 638 unit tests. The uploaded bundle contains nine modules (the parent, BOM and seven JAR modules); all 30 artifact signatures and four checksum types were independently verified. No credentials or private keys are included.
+
+Public signing-key fingerprint: `D7FB5E1158537706FB2023D62DCFFB6B26BE7EB5`. The RSA4096 signing key expires on September 28, 2028 UTC. Retrieve the [public key from Ubuntu keyserver](https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xD7FB5E1158537706FB2023D62DCFFB6B26BE7EB5) to verify release signatures.

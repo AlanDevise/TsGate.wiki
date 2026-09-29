@@ -4,6 +4,8 @@
 
 ## Maven dependencies
 
+Version `2.0.0` has been uploaded to Central Portal and passed validation; it is awaiting publication and is not yet downloadable from Maven Central. To use this checkout now, run `mvn install` at the repository root before adding the dependencies below.
+
 IoTDB starter:
 
 ```xml
