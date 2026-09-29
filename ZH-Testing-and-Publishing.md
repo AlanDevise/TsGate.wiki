@@ -49,3 +49,9 @@ mvn -s /path/to/settings.xml -Pcentral-release clean deploy \
 ```
 
 `autoPublish=false` 使验证通过的部署留在 Portal 等待手动发布。为发行记录对应源码提交及部署结果，不覆盖已发布的版本。离线执行或 `skipPublishing=true` 均不上传，无签名诊断构建也不满足 Central 签名要求。参见 [Central Maven 插件](https://central.sonatype.org/publish/publish-portal-maven/)。
+
+### TsGate 2.0.0 上传验证
+
+`2.0.0` 签名制品已于 2026 年 9 月 29 日通过 Central Portal 校验，状态为 `VALIDATED`，等待正式发布。发行构建通过 638 项单测；上传包包含九个模块（父 POM、BOM 和七个 JAR 模块），30 份制品签名及四种校验和均已独立验证。包内不含凭据或私钥。
+
+公钥指纹：`D7FB5E1158537706FB2023D62DCFFB6B26BE7EB5`。RSA4096 签名密钥有效至 2028 年 9 月 28 日 UTC，可从 [Ubuntu keyserver 获取公钥](https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xD7FB5E1158537706FB2023D62DCFFB6B26BE7EB5)验证发行签名。

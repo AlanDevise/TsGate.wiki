@@ -4,6 +4,8 @@
 
 ## Maven 引入
 
+`2.0.0` 已上传 Central Portal 并通过校验，目前等待正式发布，暂不能从 Maven Central 下载。现在使用当前源码时，请先在仓库根目录执行 `mvn install`，再引入下方依赖。
+
 IoTDB starter：
 
 ```xml
