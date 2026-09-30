@@ -45,7 +45,7 @@ The `central-release` profile adds PGP signing and the Central Portal publishing
 Before uploading, configure:
 
 - A Central Portal account with the verified `io.github.alandevise` namespace. The namespace corresponds to the maintainer's GitHub identity. [Namespace verification](https://central.sonatype.org/register/namespace/)
-- Portal publishing-token credentials in a Maven settings server whose id is `central`. The checked-in `.mvn/central-settings.xml.example` references `CENTRAL_TOKEN_USERNAME` and `CENTRAL_TOKEN_PASSWORD`; keep actual token values outside Git. Portal publishing tokens differ from GitHub tokens. [Portal tokens](https://central.sonatype.org/publish/generate-portal-token/)
+- Portal publishing-token credentials in a local Maven settings file, with a server whose id is `central`. Keep the settings file and actual token values outside Git, and pass the file path with Maven's `-s` option. Portal publishing tokens differ from GitHub tokens. [Portal tokens](https://central.sonatype.org/publish/generate-portal-token/)
 - A maintainer-controlled PGP signing key and retrievable public key. Keep private key material and passphrases in secure local storage or CI secrets. [Signing requirements](https://central.sonatype.org/publish/requirements/gpg/)
 - Final coordinates/version, developer and SCM metadata, the complete parent/BOM/module artifacts, source/Javadoc attachments, signatures and checksums. [Central requirements](https://central.sonatype.org/publish/requirements/)
 

@@ -45,7 +45,7 @@ python3 scripts/verify-release-artifacts.py --project-root . \
 上传前配置以下材料：
 
 - Central Portal 账号及已验证的 `io.github.alandevise` 命名空间，该命名空间对应维护者的 GitHub 身份。[命名空间验证](https://central.sonatype.org/register/namespace/)
-- Maven settings 中 id 为 `central` 的 server 及 Portal 发布 token。已入库的 `.mvn/central-settings.xml.example` 引用 `CENTRAL_TOKEN_USERNAME` 与 `CENTRAL_TOKEN_PASSWORD`，真实 token 不得提交到 Git。Portal 发布 token 与 GitHub token 不同。[Portal token](https://central.sonatype.org/publish/generate-portal-token/)
+- 在本地 Maven settings 文件中配置 id 为 `central` 的 server 及 Portal 发布 token。settings 文件与真实 token 均保留在 Git 之外，通过 Maven 的 `-s` 参数指定该文件。Portal 发布 token 与 GitHub token 不同。[Portal token](https://central.sonatype.org/publish/generate-portal-token/)
 - 维护者控制的 PGP 签名密钥及可获取的公钥，私钥及口令存放在本地安全存储或 CI Secrets。[签名要求](https://central.sonatype.org/publish/requirements/gpg/)
 - 最终坐标/版本、开发者与 SCM 元数据、完整父 POM/BOM/模块制品、源码/Javadoc、签名及校验和。[Central 要求](https://central.sonatype.org/publish/requirements/)
 
