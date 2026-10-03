@@ -2,6 +2,8 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Configuration) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Configuration)
 
+本页涉及的输入校验、配置快照和初始化失败策略修复属于已发布 2.0.0 之后的源码更新，尚未发布新的 Maven 版本；详见[源码变更记录](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration)。
+
 ## 在 YAML 中配置业务数据库
 
 可以。业务侧在 `application.yml` 或 `application.yaml` 中配置当前后端的数据库名即可，无需修改适配层代码。
@@ -238,9 +240,15 @@ tsdb:
 - 必填配置缺失、批量上限非法或 IoTDB pool 被关闭属于配置错误，无论 `fail-fast` 取值如何都会终止启动。
 - adapter 初始化只创建客户端资源并把默认 database 绑定到 IoTDB 连接池，不建立物理 Session；默认库在首次借出 Session 时由
   IoTDB 校验。 部署流程必须预先创建默认库并保证运行期间不被删除，否则首次借出 Session 会失败。
-- `fail-fast` 只控制 `adapter.init()` 发生资源初始化异常时是否立即重新抛出，不负责库表可用性检测，也不改变运行期写入和查询的异常语义。
+- `fail-fast=true` 在客户端资源初始化失败时关闭 adapter 并抛出异常；`false` 则允许三个 starter 保留 adapter/template，此时原生客户端在按类型可选注入时不可用。业务若强制注入原生客户端，仍可能无法启动，应使用 `ObjectProvider` 或可选注入。此策略不探测数据库/表是否存在，也不改变运行时写查异常语义。
 - starter 不提供 `HealthIndicator`，不会探测 TSDB 宕机或恢复，也不会因为运行期 TSDB 不可用而主动停止应用。运行状态应使用
   TSDB 自身指标或业务系统统一的监控体系。
+
+## 配置生命周期
+
+三个 adapter 都在构造时防御性复制连接与操作配置，包括嵌套 HTTP/table/pool 配置和 IoTDB 节点 URL 列表。在 `init()` 前后修改调用方的 Properties 对象，都不会改变该 adapter、其原生客户端或恢复时新建的 IoTDB 物理池。配置绑定必须在构造之前完成。
+
+需要更改地址、凭据、数据库、超时、发现策略或限额时，应使用新配置创建新的 adapter/上下文，并与业务操作协调替换。临时资源初始化失败可以使用原快照重试；修正非法配置则需要新实例。此规则保证配置一致性，不增加动态重配置功能；每次操作显式指定 `database` 的能力保持可用。
 
 ## 默认数据库规则
 
@@ -289,8 +297,7 @@ InfluxDB 1.x 官方客户端可直接注入：
 private org.influxdb.InfluxDB influxDB1Client;
 ```
 
-1.x 在 `fail-fast=false` 且客户端资源初始化失败时可保留 adapter / template，原生 client 暂不可用；需要可选注入。
-手动重试 `adapter.init()` 成功后可通过 `adapter.getNativeClient()` 获取客户端，Spring 不会自动重建先前不可用的 client Bean。
+`fail-fast=false` 容忍资源初始化失败时，三个后端的原生客户端都可能不可用，应使用 `ObjectProvider` 或可选注入。初始化成功前，adapter/template 操作报 `ADAPTER_STATE_ERROR`。临时资源问题解决后可手动重试 `adapter.init()`，再通过 `getNativeClient()`（InfluxDB 1.x / 3）或 `getSessionPool()`（IoTDB）获取借用客户端；Spring 不会自动重建此前不可用的原生客户端 Bean。必填配置缺失仍会导致启动失败，不受 `fail-fast` 控制。
 
 ## 库表和保留策略
 

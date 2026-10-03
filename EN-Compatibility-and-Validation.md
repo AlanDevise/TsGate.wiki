@@ -2,6 +2,24 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation)
 
+## Adapter contract fixes: source validation (October 3, 2026)
+
+The four fixes preserve raw strict cursor input until validation, honor `fail-fast=false` for unavailable optional native resources, capture complete configuration at adapter construction, and share basic direct-query argument checks. The Template → adapter SPI → backend structure and Java 17 baseline remain unchanged. These are source updates after the published 2.0.0 artifact; no new Maven release was published in this change.
+
+| Runtime | Actual validation scope | Result |
+|---|---|---|
+| JDK 17.0.14 / Boot 2.7.18 | Complete unit suite | 723 passed |
+| JDK 21.0.11 / Boot 3.5.14 | Complete unit suite | 723 passed |
+| JDK 25.0.2 / Boot 4.1.0 | Complete unit suite | 723 passed |
+| JDK 17.0.14 / Boot 2.7.18 | Complete Docker regression: IoTDB 2.0.10 / SDK 2.0.11, InfluxDB OSS 1.13.1, InfluxDB 3 Core 3.11.5 | 114 passed: 106 backend + 8 starter cases |
+| Java 17 unsigned artifact audit | Seven binary, seven sources and seven Javadoc JARs | Passed |
+
+All final cases passed with zero failures, errors or skips. The 85 additional unit cases cover malformed cursor entries and normalized collisions, valid whitespace and case-distinct keys in both InfluxDB 3 strategies, optional native-client injection and startup cleanup, configuration consistency through initialization retries and IoTDB recovery, and invalid direct queries/count time ranges before I/O. Count continues to ignore pagination and cursors. The final source manifests match all production, test and build inputs. Validated [source snapshot](https://github.com/AlanDevise/TsGate/commit/052a6a1131ddce27c8cbd875c2bb5192db8e5f0a).
+
+Each backend adds one Docker regression that changes the original Properties before and after initialization, then verifies adapter/native-client reads still use the captured database and invalid queries leave the connection usable. The InfluxDB cases also exercise native writes, and the InfluxDB 3 case verifies a valid whitespace-padded strict cursor. Existing cursor, write, limit, lifecycle and starter scenarios were rerun. Only cached images were used; all test containers were removed.
+
+Local reports remain ignored under `.local-test/design-fixes-20261003/`: `docker-final/`, `unit-jdk21/`, `unit-jdk25/` and `validation-summary.json`. The earlier compile failure and intermediate successful run are retained separately; the counts above describe the final source. Other database/SDK versions below were not rerun for this change and retain their historical evidence. See [source change history](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration) for configuration migration and optional native-client access.
+
 ## Explicit backend activation validation (September 29, 2026)
 
 All three backends now default to false and require explicit `enable: true`. Connection settings alone leave the backend inactive. Plain `application.yml` works without an active Spring profile; other backends need no false flags.

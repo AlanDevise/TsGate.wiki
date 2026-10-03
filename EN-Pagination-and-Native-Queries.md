@@ -2,6 +2,8 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Pagination-and-Native-Queries) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Pagination-and-Native-Queries)
 
+The validation, configuration-snapshot and startup-failure-policy fixes documented here are current source updates after published 2.0.0; they have not been published as a new Maven release. See [source change history](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration).
+
 ## Time-cursor pagination
 
 Omit `cursorTime` on the first page:
@@ -99,6 +101,8 @@ For `select("VALUE").orderByFieldDesc("value")`, the template includes the real 
 IoTDB cursor time values are integral epoch milliseconds within the signed-long range. `1.0` is accepted, while `1.9`, NaN, infinity and out-of-range integers are rejected with `ARGUMENT_ERROR` before SQL execution. Integer strings and Instant values retain their documented millisecond behavior; use Long when serializing numeric cursors so precision is not lost upstream. This does not add nanosecond pagination or a cross-page database snapshot.
 
 Every returned strict-page row, including the last page, must contain non-null values for every final cursor column; otherwise the template fails with `QUERY_ERROR` instead of returning a page with an unusable continuation. InfluxDB 3 preserves real `_time` and `TIME` fields independently of `time`, including an explicit null `_time`; the compatibility `_time` alias is added only when that key is absent. Missing, additional or duplicated normalized input cursor keys fail with `ARGUMENT_ERROR`.
+
+A null cursor map or an empty map starts the first strict page. A nonempty map is preserved until physical-key validation: null/blank keys, null values, additional keys (including additional null-valued keys), and keys that become duplicates after trimming or backend normalization produce `ARGUMENT_ERROR` before querying. For example, `{time: null}` never silently restarts at page one, and `{time: 1, " time ": 2}` never silently selects one boundary. InfluxDB 3 still distinguishes case-different physical keys; IoTDB applies its lowercase identity rule. Pass the returned cursor unchanged. Valid surrounding whitespace is normalized during query validation without modifying the caller's query; it must not hide invalid entries or collisions. For direct adapter queries, explicit `cursorColumns` defines the exact key set; omitting it retains backend fallback rules rather than adding entity metadata.
 
 ### InfluxDB 3 cursor SQL strategies
 

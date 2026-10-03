@@ -132,6 +132,17 @@ mvn help:effective-pom
 
 UNION 各分支携带相同业务条件，使用互斥的字典序比较，再统一做外层排序和分页。能够由游标时间与显式 `timeRange` / `startTime` / `endTime` 边界证明为空的分支会被省略，但不分析任意过滤表达式或改写原生 SQL。补齐后的每个游标键最多产生一个分支，可能增加扫描和排序；在已经支持 `or` 的新版服务端上启用前，应评估真实数据量与时间范围。切换 SQL 策略不要求升级客户端依赖。某个服务端/策略组合通过，不代表其他版本、Enterprise 等其他产品或所有原生 SQL 都得到认证。
 
+## 尚未发布的源码修复（2026-10-03）
+
+本节描述已发布 2.0.0 制品之后的源码更新；本次提交不发布新的 Maven Central 版本，也不更改 Java、Spring Boot、SDK 或服务端基线。Template → adapter SPI → 后端的主干设计保持不变。
+
+- 严格游标原始输入保留到校验阶段，null 值、空白键、多余键及规范化重名键会报 `ARGUMENT_ERROR`，不再被丢弃；null/空 map 仍表示第一页。
+- InfluxDB 3、IoTDB starter 在资源初始化失败时正确遵守 `fail-fast=false`，原生客户端可选注入不可用，与 InfluxDB 1.x 一致；手动重试初始化不会自动重建此前不可用的 Spring 原生客户端 Bean。
+- 三个 adapter 都在构造时捕获完整配置快照。Properties 修改应放在构造之前；修改或修正配置需要新实例。临时初始化失败重试与 IoTDB 恢复继续使用原快照。
+- 直接结构化查询统一在 I/O 前拒绝 null query、非正 limit、负 offset 和逆序时间范围；count 仍忽略分页/游标。
+
+可选注入、迁移细节与准确测试组合见[配置](https://github.com/AlanDevise/TsGate/wiki/ZH-Configuration)、[分页](https://github.com/AlanDevise/TsGate/wiki/ZH-Pagination-and-Native-Queries)及[验证证据](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation)。
+
 ## 2.0.0 首次公开发布
 
 `2.0.0` 是 TsGate 的首次公开发布版本，提供以下能力：

@@ -132,6 +132,17 @@ Before changing strategies or upgrading a server, regress both first and subsequ
 
 UNION branches use the same business filters and mutually exclusive lexicographic comparisons, followed by one outer sort and page limit. Branches proven empty by the cursor time and explicit `timeRange` / `startTime` / `endTime` bounds are omitted; this does not analyze arbitrary filter expressions or rewrite native SQL. Up to one branch per completed cursor key can increase scans and sorting; assess realistic data volumes and time ranges before selecting this mode for newer servers that already support `or`. A client dependency upgrade is not required to select the SQL strategy. Passing one server/strategy combination does not certify other releases, other products such as Enterprise, or all native SQL.
 
+## Unreleased source fixes — October 3, 2026
+
+These changes describe the updated source after the published 2.0.0 artifact; this commit does not publish a new Maven Central release or change Java, Spring Boot, SDK or server baselines. The Template → adapter SPI → backend design is retained.
+
+- Strict cursor input is preserved until validation, so null-valued, blank, additional or normalized-duplicate keys fail with `ARGUMENT_ERROR` instead of being discarded. Null/empty maps still mean the first page.
+- InfluxDB 3 and IoTDB starters now honor `fail-fast=false` for resource initialization failures with unavailable optional native clients, matching InfluxDB 1.x. Manual initialization retry does not automatically recreate an unavailable Spring native-client bean.
+- All adapters capture complete configuration snapshots at construction. Move any Properties mutation before construction; create a new instance for configuration changes or corrections. Transient initialization retry and IoTDB recovery keep the original snapshot.
+- Direct structured query calls consistently reject null queries, nonpositive limits, negative offsets and reversed time ranges before I/O. Count still ignores pagination/cursors.
+
+See [Configuration](https://github.com/AlanDevise/TsGate/wiki/EN-Configuration), [Pagination](https://github.com/AlanDevise/TsGate/wiki/EN-Pagination-and-Native-Queries) and [validation evidence](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation) for optional injection, migration details and the exact tested source combinations.
+
 ## 2.0.0 initial release
 
 `2.0.0` is TsGate's first public release. It provides:

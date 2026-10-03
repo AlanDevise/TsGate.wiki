@@ -2,6 +2,8 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Queries) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Queries)
 
+本页涉及的输入校验、配置快照和初始化失败策略修复属于已发布 2.0.0 之后的源码更新，尚未发布新的 Maven 版本；详见[源码变更记录](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration)。
+
 ## 简单链式查询
 
 `TGTemplate.query(Class<T>)` 返回 `com.alandevise.tsdb.core.TGQueryBuilder<T>`。示例使用已注入的 `TGTemplate` 变量 `tgTemplate`；每次查询创建新的 builder，该对象可变，不应跨线程共享。
@@ -21,6 +23,12 @@ List<AccrueRecord> rows = tgTemplate.query(AccrueRecord.class)
         .limit(20)
         .list();
 ```
+
+## 直接调用 adapter 的查询校验
+
+三个后端的 `TSDBAdapter.query(database, query)` 都执行相同的基础校验，包括调用方自行构造的 `TSDBQuery`。query 为 null、显式 `limit <= 0`、`offset < 0` 或 `startTime > endTime` 时，在数据库 I/O 前返回 `ARGUMENT_ERROR`，不会静默丢弃非法分页参数。limit 为 null 表示不在 SQL 中分页，后端结果限额仍然生效；offset 为零、起止时间相等均合法。原生 `executeQuery(sql)` 保留独立的 SQL 与结果限额契约。
+
+`count()` 仍先忽略分页和游标设置再计数，但拒绝逆序时间范围。链式页大小、单条分页探测额度及后端专有的不支持操作语义保持原有契约。
 
 ## 字段子集查询
 

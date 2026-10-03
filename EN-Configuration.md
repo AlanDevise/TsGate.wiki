@@ -2,6 +2,8 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Configuration) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Configuration)
 
+The validation, configuration-snapshot and startup-failure-policy fixes documented here are current source updates after published 2.0.0; they have not been published as a new Maven release. See [source change history](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration).
+
 ## Configure a business database in YAML
 
 Yes. Configure the active backend's database in `application.yml` or `application.yaml`; business applications do not need to modify adapter code.
@@ -233,8 +235,14 @@ The active starter auto-configures a `com.alandevise.tsdb.core.TGTemplate` bean 
 - No official client bean exists for a disabled backend. Code referring to multiple clients should use `ObjectProvider` or optional injection, or guard backend-specific components with `@Conditional(TSDBAdapterEnabledCondition.IoTDB.class)`, `InfluxDB.class` or `InfluxDB1.class`. If no backend is active, also disable components depending on `TGTemplate`, for example with `@Conditional(TSDBAdapterEnabledCondition.class)`.
 - Missing required settings, invalid batch limits and a disabled IoTDB pool are configuration errors that fail startup regardless of `fail-fast`.
 - Adapter initialization creates client resources and binds the default database to the IoTDB pool; it does not establish physical Sessions. IoTDB validates the default database when the first Session is borrowed. Deployment must create that database in advance and keep it available, or the first borrow fails.
-- `fail-fast` only determines whether a resource initialization exception from `adapter.init()` is immediately rethrown. It does not check database/table availability or alter runtime write/query error semantics.
+- `fail-fast=true` closes the adapter and rethrows a client-resource initialization failure. With `false`, all three starters retain the adapter/template after that failure while the native client is unavailable for typed optional injection. Required native-client injection can still prevent startup. Use `ObjectProvider` or optional injection until resources are initialized. This policy does not probe database/table availability or alter runtime write/query errors.
 - The starters do not provide a `HealthIndicator`, detect database outages or recovery, or stop the application when its TSDB becomes unavailable. Use database metrics or application monitoring for runtime health.
+
+## Configuration lifetime
+
+All three adapters defensively capture connection and operation settings at construction, including nested HTTP/table/pool settings and the IoTDB node URL list. Mutating the caller's Properties objects before or after `init()` does not change that adapter, its native client, or a replacement IoTDB physical pool. Configuration binding must finish before construction.
+
+To change the endpoint, credentials, database, timeouts, discovery policy or limits, create a new adapter/context with the new settings and coordinate replacement with application operations. Retrying a transient initialization failure uses the original captured settings; correcting invalid settings requires a new instance. This is a configuration consistency rule and does not add live reconfiguration. Explicit per-operation `database` arguments remain supported.
 
 ## Default database rules
 
@@ -281,7 +289,7 @@ Inject the InfluxDB 1.x official client directly:
 private org.influxdb.InfluxDB influxDB1Client;
 ```
 
-With `fail-fast=false`, a 1.x client resource initialization failure may leave the adapter/template available while its native client remains unavailable; use optional injection. After manually retrying `adapter.init()` successfully, obtain the client through `adapter.getNativeClient()`. Spring does not automatically recreate a previously unavailable client bean.
+With `fail-fast=false`, the native client may be unavailable after a tolerated resource initialization failure on any backend; use `ObjectProvider` or optional injection. Adapter/template operations fail with `ADAPTER_STATE_ERROR` until initialization succeeds. Retry `adapter.init()` after a transient resource problem is resolved, then obtain the borrowed client through `getNativeClient()` (InfluxDB 1.x / 3) or `getSessionPool()` (IoTDB). Spring does not automatically recreate a previously unavailable native-client bean. Missing required settings remain startup errors regardless of `fail-fast`.
 
 ## Databases, tables and retention
 

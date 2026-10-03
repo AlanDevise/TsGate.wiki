@@ -2,6 +2,8 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Pagination-and-Native-Queries) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Pagination-and-Native-Queries)
 
+本页涉及的输入校验、配置快照和初始化失败策略修复属于已发布 2.0.0 之后的源码更新，尚未发布新的 Maven 版本；详见[源码变更记录](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration)。
+
 ## 时间游标分页
 
 第一页不传 `cursorTime`：
@@ -102,6 +104,8 @@ var next = tgTemplate.query(AccrueRecord.class)
 IoTDB 游标时间必须是 long 范围内的整数毫秒；允许 `1.0`，拒绝 `1.9`、NaN、无穷大与越界整数，并在执行 SQL 前报 `ARGUMENT_ERROR`。整数字符串与 Instant 保留既有毫秒语义；数字游标序列化推荐 Long，避免上游已经丢失精度。本变更不增加纳秒分页或跨页数据库快照。
 
 严格分页返回的每一行（包括最后一页）都必须包含最终游标各列的非空值；否则模板返回 `QUERY_ERROR`，不会输出无法可靠续页的结果。InfluxDB 3 保留与 `time` 独立的真实 `_time` 和 `TIME` 字段，包括显式为 null 的 `_time`；只有键不存在时才补充兼容 `_time` 别名。输入游标键缺失、多余或规范化后重复均返回 `ARGUMENT_ERROR`。
+
+null 游标 map 或真正的空 map 表示严格分页的第一页。非空 map 会保留原始条目直到物理键校验：null/空白键、null 值、多余键（包括值为 null 的多余键）、trim 或后端规范化后重名的键，都会在查询前返回 `ARGUMENT_ERROR`。例如 `{time: null}` 不会静默重启第一页，`{time: 1, " time ": 2}` 不会静默选择其中一个边界。InfluxDB 3 仍区分大小写不同的真实物理键，IoTDB 使用小写身份规则；应将返回游标原样传回。合法的键两侧空白在查询校验阶段规范化，不修改调用方查询，也不能隐藏非法条目或重名。直接调用 adapter 时，显式 `cursorColumns` 定义准确键集合；省略它仍遵循后端原有回退规则，不会自动获得实体元数据。
 
 ### InfluxDB 3 游标 SQL 策略
 

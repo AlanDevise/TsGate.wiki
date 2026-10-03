@@ -2,6 +2,8 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Queries) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Queries)
 
+The validation, configuration-snapshot and startup-failure-policy fixes documented here are current source updates after published 2.0.0; they have not been published as a new Maven release. See [source change history](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration).
+
 ## Basic fluent queries
 
 `TGTemplate.query(Class<T>)` returns `com.alandevise.tsdb.core.TGQueryBuilder<T>`. The examples use the injected `TGTemplate` variable `tgTemplate`. Create a new builder for each query; the builder is mutable and is not intended to be shared across threads.
@@ -21,6 +23,12 @@ List<AccrueRecord> rows = tgTemplate.query(AccrueRecord.class)
         .limit(20)
         .list();
 ```
+
+## Direct adapter query validation
+
+The same basic validation applies to `TSDBAdapter.query(database, query)` for all three backends, including caller-created `TSDBQuery` models. A null query, nonpositive explicit `limit`, negative `offset`, or `startTime > endTime` produces `ARGUMENT_ERROR` before database I/O. Invalid pagination is never silently discarded. A null limit leaves SQL unpaged while backend result limits still apply; offset zero and equal time bounds are valid. Native `executeQuery(sql)` retains its separate SQL and result-limit contract.
+
+`count()` continues to ignore pagination and cursor settings before counting; reversed time bounds are rejected. Fluent page sizes, pagination-probe allowances and backend-specific unsupported operations retain their existing contracts.
 
 ## Column projections
 

@@ -2,6 +2,24 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation)
 
+## 适配层契约修复的源码验证（2026-10-03）
+
+四项修复分别是：严格游标原始输入保留到校验阶段、原生资源不可用时正确遵守 `fail-fast=false` 的可选注入语义、在 adapter 构造时捕获完整配置、统一直接查询的基础参数校验。Template → adapter SPI → 后端的主干结构和 Java 17 基线保持不变。本次是已发布 2.0.0 制品之后的源码更新，未发布新的 Maven 版本。
+
+| 运行环境 | 实际验证范围 | 结果 |
+|---|---|---|
+| JDK 17.0.14 / Boot 2.7.18 | 完整单元测试 | 723 项通过 |
+| JDK 21.0.11 / Boot 3.5.14 | 完整单元测试 | 723 项通过 |
+| JDK 25.0.2 / Boot 4.1.0 | 完整单元测试 | 723 项通过 |
+| JDK 17.0.14 / Boot 2.7.18 | 完整 Docker 回归：IoTDB 2.0.10 / SDK 2.0.11、InfluxDB OSS 1.13.1、InfluxDB 3 Core 3.11.5 | 114 项通过：106 项后端 + 8 项 starter 用例 |
+| Java 17 无签名制品检查 | 二进制、源码、Javadoc 各七个 JAR | 通过 |
+
+最终全部用例的失败、错误和跳过均为零。新增 85 项单测覆盖非法游标条目与规范化重名、InfluxDB 3 两种策略下合法空白和大小写不同的键、原生客户端可选注入及启动清理、初始化重试和 IoTDB 恢复时的配置一致性，以及直接查询和 count 逆序时间范围在 I/O 前报错。count 继续忽略分页及游标。最终各次运行的源码清单与生产代码、测试和构建输入一致。对应[源码快照](https://github.com/AlanDevise/TsGate/commit/052a6a1131ddce27c8cbd875c2bb5192db8e5f0a)。
+
+每个后端新增一项 Docker 回归：初始化前后修改原 Properties，再验证 adapter 与原生客户端仍读取快照指定的数据库，且非法查询不影响后续连接使用。两个 InfluxDB 用例还验证原生写入；InfluxDB 3 用例验证合法的带两侧空白严格游标。原有分页、写入、限额、生命周期与 starter 场景均已重跑。全程复用缓存镜像，测试容器均已移除。
+
+本地报告保留于被忽略的 `.local-test/design-fixes-20261003/`：`docker-final/`、`unit-jdk21/`、`unit-jdk25/` 及 `validation-summary.json`。较早的编译失败与中间成功运行分别保留，上述计数对应最终源码。下方其他数据库/SDK 版本未在本次重跑，保留原有历史证据。配置迁移和原生客户端可选获取见[源码变更记录](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration)。
+
 ## 显式启用规则验证（2026-09-29）
 
 三个后端默认 false，仅在显式配置 `enable: true` 时启用。只填写连接参数不会启用后端；直接使用普通 `application.yml` 即可，无需启用 Spring profile，也无需为其他后端填写 false。
