@@ -10,9 +10,11 @@ TsGate 2.1.0 新增 `tsgate-opengemini` 与 `tsgate-opengemini-spring-boot-start
 
 ## TsGate 2.1.0 发布状态
 
-正在准备发行，尚未确认 2.1.0 已发布至 Maven Central。本版本包含包名迁移、OpenGemini 模块及[已说明的修复](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.0)，最终源码验证另见[兼容性与验证](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation#210-发行验证)。
+TsGate **2.1.0 已正式发布到 Maven Central**。部署 `10fe41e4-7cf7-45a6-bab1-f2b1e6098430` 于 2026-10-03（Asia/Shanghai）进入 **`PUBLISHED`** 状态。发行对应 [源码提交 `8cf119e`](https://github.com/AlanDevise/TsGate/commit/8cf119e0368bf15dbefd0e9bf06359ded3796c77) 与标签 `v2.1.0`；独立的 [纯包名迁移提交 `2cecd41`](https://github.com/AlanDevise/TsGate/commit/2cecd41e302df2bc2b4198c064bd1ae2a0441c25) 保留全部 91 个既有 Java 文件的历史。
 
-发行包含十一个 Maven 模块：父 POM、独立 BOM 和九个 JAR 模块；九个 JAR 模块提供 27 份 binary/source/Javadoc 归档。应先构建并检查签名后的 2.1.0 上传包，记录源码提交和 Portal 部署标识，再确认 `PUBLISHED` 与公开制品校验和后更新本状态。不复用 2.0.0 坐标或签名，下方历史 2.0.0 发布记录保持原样。
+本次发行包含十一个 Maven 模块：父 POM、独立 BOM 和九个 JAR 模块。全部 **38 份主体制品**（十一个 POM、27 份 binary/source/Javadoc 归档）均已从 Maven 公共仓库下载，SHA-256 全部与签名上传包一致。上传前已验证全部 **38 份 PGP 签名**及四种校验和。最终源码的 JDK 17/21/25 [GitHub CI](https://github.com/AlanDevise/TsGate/actions/runs/37132403733) 也全部通过；准确的本地单测与 Docker 结果见[兼容性与验证](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation#210-发行验证)。
+
+已发布坐标的 groupId 为 `io.github.alandevise`，版本为 `2.1.0`：[BOM](https://repo.maven.apache.org/maven2/io/github/alandevise/tsgate-bom/2.1.0/tsgate-bom-2.1.0.pom) · [OpenGemini starter](https://repo.maven.apache.org/maven2/io/github/alandevise/tsgate-opengemini-spring-boot-starter/2.1.0/tsgate-opengemini-spring-boot-starter-2.1.0.pom)。签名公钥指纹：`D7FB5E1158537706FB2023D62DCFFB6B26BE7EB5`。签名上传包 SHA-256：`b6cbc4927587223bfbad9b613c63cf0894e1f014571368db8de4d4ce580c1193`。下方历史 2.0.0 发布记录保持原样。
 
 ## 运行测试
 
@@ -43,7 +45,7 @@ python3 tsgate-core/src/test/scripts/run-tests.py docker --spring-boot 2.7.18 \
 
 [CI 工作流](https://github.com/AlanDevise/TsGate/actions/workflows/ci.yml)在匹配的源码改动和 Pull Request 上执行 JDK 17 / Boot 2.7.18、JDK 21 / Boot 3.5.14、JDK 25 / Boot 4.1.0 三个单测组合。所有任务均选择 `temurin` 发行版。Java 17 发行任务检查运行时的 `java.vendor = Eclipse Adoptium` 和 `java.specification.version = 17`，执行制品检查脚本的回归测试，并构建和检查无签名发行制品，包括生成的第三方许可证材料。工作流使用只读仓库权限、固定 action 提交及七天报告保留期。代表版本 Docker 回归通过 `workflow_dispatch` 手动选择 `run_docker=true` 执行。
 
-[源码快照 `636e33b`](https://github.com/AlanDevise/TsGate/commit/636e33b4bf8ddb2de563509f89e7d97c9ea8a949)已在 [GitHub Actions](https://github.com/AlanDevise/TsGate/actions/runs/36571265243) 中通过三个 JDK / Spring Boot 组合，包括 Temurin 17 工具链检查、14 项制品检查脚本回归测试及无签名发行制品检查。本次运行未请求 Docker，数据库回归证据另见[兼容性指南](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation)。
+最终发行[源码提交 `8cf119e`](https://github.com/AlanDevise/TsGate/commit/8cf119e0368bf15dbefd0e9bf06359ded3796c77) 已在 [GitHub Actions](https://github.com/AlanDevise/TsGate/actions/runs/37132403733) 中通过三个 JDK / Spring Boot 组合及 Java 17 无签名发行制品检查。本次远端运行未请求 Docker；本次发行的 290 次本地 Docker 测试结果见[兼容性指南](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation#210-发行验证)。
 
 ## 构建发行制品
 

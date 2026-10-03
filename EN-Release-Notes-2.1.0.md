@@ -6,7 +6,7 @@
 
 Version 2.1.0 adds OpenGemini support and incorporates the reviewed adapter fixes while retaining the Template → adapter SPI → backend architecture. It also renames the Java namespace. **Consumers must migrate and recompile:** this package change is binary incompatible despite the selected 2.1.0 version number.
 
-[Publication status](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing#tsgate-210-release-status) and [final release verification](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation#210-release-verification) are tracked separately. Preparing artifacts, passing tests or pushing source does not establish Maven Central publication.
+TsGate **2.1.0 is published to Maven Central**. Portal state is `PUBLISHED`, and all 38 public POM/JAR downloads match the signed upload. See [publication evidence](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing#tsgate-210-release-status) and [final release verification](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation#210-release-verification).
 
 ## Upgrade from 2.0.0
 

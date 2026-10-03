@@ -20,6 +20,8 @@
 
 290 项 Docker 集成测试的失败、错误、跳过均为零；所有矩阵测试容器和网络均已清理。运行时与 Docker 回归的构建输入摘要一致，签名制品对应上述发行源码提交。11 个 Maven 模块包括父 POM、独立 BOM 和 9 个 JAR 模块。签名密钥指纹：`D7FB5E1158537706FB2023D62DCFFB6B26BE7EB5`。发行包 SHA-256：`b6cbc4927587223bfbad9b613c63cf0894e1f014571368db8de4d4ce580c1193`。
 
+最终源码也通过 JDK 17/21/25 [GitHub CI](https://github.com/AlanDevise/TsGate/actions/runs/37132403733) 及 Java 17 无签名制品检查。远端 Docker 作业未请求，上述 Docker 证据来自本地环境。
+
 下方 888 项单测 / 290 项 Docker 的旧快照保留为历史证据；Central 发布状态另见[测试与发布](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing#tsgate-210-发布状态)。
 
 ## 包名迁移回归快照（2026-10-03）

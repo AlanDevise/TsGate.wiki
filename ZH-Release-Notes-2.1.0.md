@@ -6,7 +6,7 @@
 
 2.1.0 新增 OpenGemini 支持，纳入复审后的适配层修复，并保留 Template → adapter SPI → 后端架构。同时迁移 Java 命名空间。**消费者必须迁移并重新编译：**虽然本次选择 2.1.0 版本号，包名变更实际不兼容旧二进制。
 
-[发布状态](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing#tsgate-210-发布状态)与[最终发行验证](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation#210-发行验证)分别记录。制品准备、测试通过或源码推送均不代表 Maven Central 已发布。
+TsGate **2.1.0 已正式发布到 Maven Central**。Portal 状态为 `PUBLISHED`，全部 38 份公开 POM/JAR 下载内容均与签名上传包一致。详见[发布证据](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing#tsgate-210-发布状态)与[最终发行验证](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation#210-发行验证)。
 
 ## 从 2.0.0 升级
 

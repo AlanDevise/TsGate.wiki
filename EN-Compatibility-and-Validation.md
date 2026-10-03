@@ -20,6 +20,8 @@ Release source [8cf119e](https://github.com/AlanDevise/TsGate/commit/8cf119e0368
 
 The 290 Docker integration tests all have zero failures, errors or skips. All owned matrix containers/networks were removed. Build-input hashes match across the runtime and Docker runs; signed artifacts correspond to the release source commit. The 11 Maven modules comprise the parent POM, standalone BOM and nine JAR modules. Signing-key fingerprint: `D7FB5E1158537706FB2023D62DCFFB6B26BE7EB5`. Bundle SHA-256: `b6cbc4927587223bfbad9b613c63cf0894e1f014571368db8de4d4ce580c1193`.
 
+The final source also passed JDK 17/21/25 [GitHub CI](https://github.com/AlanDevise/TsGate/actions/runs/37132403733), including the Java 17 unsigned artifact audit. Its remote Docker job was not requested; the Docker evidence above comes from the local environment.
+
 The earlier 888-unit / 290-Docker snapshots below remain historical evidence. Central publication is tracked separately in [Testing and publishing](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing#tsgate-210-release-status).
 
 ## Namespace migration regression snapshot (2026-10-03)
