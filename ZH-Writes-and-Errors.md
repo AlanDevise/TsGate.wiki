@@ -2,13 +2,15 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Writes-and-Errors) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Writes-and-Errors)
 
+> **TsGate 2.1.0：** 本页使用 `com.alandevise.tsgate.*`。从 2.0.0 升级时须更新 import、反射类名和包扫描配置，并重新编译。Central 2.0.0 保留 `com.alandevise.tsdb.*`。详见[迁移步骤](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration#210-java-包名迁移)与[发布状态](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing#tsgate-210-发布状态)。
+
 ## 注解 POJO
 
 ```java
-import com.alandevise.tsdb.annotation.TGField;
-import com.alandevise.tsdb.annotation.TGMeasurement;
-import com.alandevise.tsdb.annotation.TGTag;
-import com.alandevise.tsdb.annotation.TGTime;
+import com.alandevise.tsgate.annotation.TGField;
+import com.alandevise.tsgate.annotation.TGMeasurement;
+import com.alandevise.tsgate.annotation.TGTag;
+import com.alandevise.tsgate.annotation.TGTime;
 
 @TGMeasurement("ACCRUE")
 public class AccrueRecord {
@@ -44,10 +46,10 @@ public class AccrueRecord {
 
 ## 标准 API
 
-注入 `com.alandevise.tsdb.core.TGTemplate`。启用后端时，对应 starter 注册的统一模板默认 Bean 名为 `tgTemplate`：
+注入 `com.alandevise.tsgate.core.TGTemplate`。启用后端时，对应 starter 注册的统一模板默认 Bean 名为 `tgTemplate`：
 
 ```java
-import com.alandevise.tsdb.core.TGTemplate;
+import com.alandevise.tsgate.core.TGTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 
 @Autowired
@@ -90,6 +92,8 @@ InfluxDB 1.x 仅将 HTTP 401/403/404/405/413/415/429 视为明确拒绝；HTTP 4
 
 单条写入内部会包装成单元素集合，直接作为一个批次下发；当前 starter 不做异步攒批、无界缓冲或背压队列。
 
+OpenGemini 适配在 I/O 前检查整个批次：measurement 名不能含逗号、分号、正斜杠、反斜杠，不能等于 `.` 或 `..`，也不能含不可打印字符。字母、组合标记、数字、标点、符号及 ASCII 空格遵循服务端可打印名称规则，`=` 保留原样。非法名称报 `ARGUMENT_ERROR`，结果为 `NOT_COMMITTED`、零物理批次，不会重命名；继承的 line protocol 校验仍生效。请求发出后，HTTP 400 的部分写入响应仍沿用 InfluxDB 1.x 的 `UNKNOWN` 语义。
+
 ### 异常错误码
 
 适配层统一抛出 `TSDBException` 或其子类。错误码固定为 `1003xx` 六位整数；业务侧可以通过
@@ -127,6 +131,7 @@ Throwable rootCause = e.getCause();
 ### 同步写入语义
 
 - `write`、`batchWrite` 和 `batchWriteDetailed` 都是同步 API：方法成功返回表示底层 TSDB 已确认本次写入结果，而不是仅进入适配层内存队列。
+- OpenGemini 适配的新 measurement 或 tag series 在异步索引合并后才对查询可见。业务需要时，应在读侧显式轮询期望 timestamp、tags 与值并设置截止时间；每次 adapter 查询只发一次请求，不做透明可见性重试。
 - 同步不等于全局串行。业务侧可以并发调用，底层通过 IoTDB SessionPool 或 InfluxDB HTTP 连接池复用连接；大批数据应优先使用批量
   API 降低网络往返。
 - TSDB 或连接池变慢时，延迟、超时或异常会直接传递给调用方，形成明确的压力反馈。adapter 不在内部暂存数据，因此不存在应用重启时尚未
@@ -170,3 +175,9 @@ Throwable rootCause = e.getCause();
 ---
 
 ← [配置与数据库选择](https://github.com/AlanDevise/TsGate/wiki/ZH-Configuration) · [链式查询与聚合](https://github.com/AlanDevise/TsGate/wiki/ZH-Queries) →
+
+## 2.1.0 中的 OpenGemini
+
+实测 1.4.1/1.5.2 的 Influx 兼容 HTTP 写入路径会先把整数字段转换为 float64，再存储为整数。整数协议后缀也不能避免这一转换：`9007199254740993i` 读回为 `9007199254740992`。因此 OpenGemini 适配器在 I/O 前检查整个批次，只接受 signed-int64 范围内且可由 IEEE 754 float64 精确表示的整数字段。`-2^53` 至 `2^53` 之间的整数全部精确；`2^53+2`、`Long.MIN_VALUE` 等部分更大绝对值的整数也精确。`2^53+1`、`Long.MAX_VALUE` 和 `Long.MIN_VALUE+1` 在写前返回 `ARGUMENT_ERROR`、`NOT_COMMITTED`、零物理请求，不强制转换，也不编码成字符串。公共结构化 query/count 同样预检整数过滤字面量，包括 IN/BETWEEN 的每个值，避免服务端数值比较舍入后错误匹配。 极大整数型 BigDecimal 过滤值先与 signed-int64 边界比较再转换为整数，避免超大指数绕过检查或触发无界展开。Float/Double 及非整数查询字面量仍遵循普通浮点语义；已有 BigDecimal 字段校验继续生效。Epoch 毫秒时间戳走独立的时间路径。原生 SQL 与借用原生客户端写入绕过这些检查，保留服务端精度边界；该校验也不保证聚合累加无溢出或浮点运算精确。此限制针对本次 HTTP 适配，不代表 openGemini 的所有引擎或其他写入协议。
+
+TsGate 2.1.0 包含独立的 OpenGemini adapter 与 starter。配置、默认引擎边界及准确版本测试见 [OpenGemini 接入指南](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)，迁移要求见 [2.1.0 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.0)。

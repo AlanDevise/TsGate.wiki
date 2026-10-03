@@ -2,7 +2,9 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Pagination-and-Native-Queries) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Pagination-and-Native-Queries)
 
-本页涉及的输入校验、配置快照和初始化失败策略修复属于已发布 2.0.0 之后的源码更新，尚未发布新的 Maven 版本；详见[源码变更记录](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration)。
+> **TsGate 2.1.0：** 本页使用 `com.alandevise.tsgate.*`。从 2.0.0 升级时须更新 import、反射类名和包扫描配置，并重新编译。Central 2.0.0 保留 `com.alandevise.tsdb.*`。详见[迁移步骤](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration#210-java-包名迁移)与[发布状态](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing#tsgate-210-发布状态)。
+
+本页涉及的输入校验、配置快照和初始化失败策略修复纳入 2.1.0；详见 [2.1.0 变更记录](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration#210-修复与新增能力)。
 
 ## 时间游标分页
 
@@ -161,6 +163,8 @@ InfluxDB 1.x 流式扫描对应查询的结果行计数，受 `max-query-respons
 
 InfluxDB 1.x 的原生查询入口在发出请求前仅允许单条 `SELECT`、`SHOW`、`EXPLAIN [ANALYZE] SELECT`，可带一个末尾分号；拒绝裸 `INTO`、多语句以及修改/管理命令。引号中的关键字、分号和转义引号会正确保留。为避免词法歧义，该入口不接受注释、反引号或引号外 `/`（包括正则与除法），这些高级语法需直接使用借用的官方 client 并自行承担其读写语义。InfluxDB 1.x 的 GET /query 本身不会可靠阻止写操作，因此不能用 HTTP 方法代替此检查。
 
+OpenGemini 适配沿用同一单语句 InfluxQL 入口限制。只有明确指定 measurement 的结构化统一 `query(...)`、`count(...)` 将精确的 `measurement not found` 查询错误归为空行或零；原生 `executeQuery(...)` 的单条语句可能涉及多个 measurement 或子查询，因此保留查询错误。借用兼容 client 的查询保留服务端错误 DTO，并绕过 adapter 限额。稳定的 `org.influxdb.InfluxDB` 代理仅为 `ping()` / `version()` 桥接真实 `X-Geminidb-Version` 响应头。新 measurement/tag series 在写入确认后的查询可见性是异步的；业务需要时，应设置截止时间并确认具体数据点可见后再分页。adapter 不透明重试空结果。详见 [OpenGemini 接入指南](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)。
+
 原生 SQL 与链式查询均有适配层结果上限。原生查询超过 `max-query-rows`（默认 10000）直接抛 `QUERY_ERROR`，不会返回截断后的成功结果。
 时间游标 / 复合游标分页为判断下一页可多读一条探测记录，普通 list 和 offset 分页没有额外行额度。业务 `limit/pageSize` 仍限制为 1~10000；实际结果还受所选后端 `max-query-rows` 约束。
 IoTDB 逐行读取，超限会关闭结果句柄并归还 Session。InfluxDB 使用流式 JSON 解析，同时限制解压后的响应体为默认 16 MiB（含空白和语法字符），避免先把整个 HTTP body 载入内存。
@@ -283,3 +287,7 @@ LIMIT 100;
 ---
 
 ← [链式查询与聚合](https://github.com/AlanDevise/TsGate/wiki/ZH-Queries) · [结果映射与后端边界](https://github.com/AlanDevise/TsGate/wiki/ZH-Mapping-and-Backend-Limits) →
+
+## 2.1.0 中的 OpenGemini
+
+TsGate 2.1.0 包含独立的 OpenGemini adapter 与 starter。配置、默认引擎边界及准确版本测试见 [OpenGemini 接入指南](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)，迁移要求见 [2.1.0 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.0)。

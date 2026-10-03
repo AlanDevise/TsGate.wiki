@@ -2,14 +2,16 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Queries) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Queries)
 
-本页涉及的输入校验、配置快照和初始化失败策略修复属于已发布 2.0.0 之后的源码更新，尚未发布新的 Maven 版本；详见[源码变更记录](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration)。
+> **TsGate 2.1.0：** 本页使用 `com.alandevise.tsgate.*`。从 2.0.0 升级时须更新 import、反射类名和包扫描配置，并重新编译。Central 2.0.0 保留 `com.alandevise.tsdb.*`。详见[迁移步骤](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration#210-java-包名迁移)与[发布状态](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing#tsgate-210-发布状态)。
+
+本页涉及的输入校验、配置快照和初始化失败策略修复纳入 2.1.0；详见 [2.1.0 变更记录](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration#210-修复与新增能力)。
 
 ## 简单链式查询
 
-`TGTemplate.query(Class<T>)` 返回 `com.alandevise.tsdb.core.TGQueryBuilder<T>`。示例使用已注入的 `TGTemplate` 变量 `tgTemplate`；每次查询创建新的 builder，该对象可变，不应跨线程共享。
+`TGTemplate.query(Class<T>)` 返回 `com.alandevise.tsgate.core.TGQueryBuilder<T>`。示例使用已注入的 `TGTemplate` 变量 `tgTemplate`；每次查询创建新的 builder，该对象可变，不应跨线程共享。
 
 ```java
-import com.alandevise.tsdb.core.TGQueryBuilder;
+import com.alandevise.tsgate.core.TGQueryBuilder;
 
 TGQueryBuilder<AccrueRecord> query = tgTemplate.query(AccrueRecord.class);
 ```
@@ -26,9 +28,11 @@ List<AccrueRecord> rows = tgTemplate.query(AccrueRecord.class)
 
 ## 直接调用 adapter 的查询校验
 
-三个后端的 `TSDBAdapter.query(database, query)` 都执行相同的基础校验，包括调用方自行构造的 `TSDBQuery`。query 为 null、显式 `limit <= 0`、`offset < 0` 或 `startTime > endTime` 时，在数据库 I/O 前返回 `ARGUMENT_ERROR`，不会静默丢弃非法分页参数。limit 为 null 表示不在 SQL 中分页，后端结果限额仍然生效；offset 为零、起止时间相等均合法。原生 `executeQuery(sql)` 保留独立的 SQL 与结果限额契约。
+四个后端的 `TSDBAdapter.query(database, query)` 都执行相同的基础校验，包括调用方自行构造的 `TSDBQuery`。query 为 null、显式 `limit <= 0`、`offset < 0` 或 `startTime > endTime` 时，在数据库 I/O 前返回 `ARGUMENT_ERROR`，不会静默丢弃非法分页参数。limit 为 null 表示不在 SQL 中分页，后端结果限额仍然生效；offset 为零、起止时间相等均合法。原生 `executeQuery(sql)` 保留独立的 SQL 与结果限额契约。
 
-`count()` 仍先忽略分页和游标设置再计数，但拒绝逆序时间范围。链式页大小、单条分页探测额度及后端专有的不支持操作语义保持原有契约。
+`count()` 仍先忽略分页和游标设置再计数，但拒绝逆序时间范围。公共 SPI 默认 `count(null)` 返回 `ARGUMENT_ERROR`，包括使用该默认实现的第三方 adapter，不再产生未经统一分类的空指针错误。链式页大小、单条分页探测额度及后端专有的不支持操作语义保持原有契约。
+
+OpenGemini 适配仅将服务端精确的查询错误 `measurement not found` 在明确指定 measurement 的结构化统一 `query(...)` 中转为空结果，在 `count(...)` 中转为零；database、retention policy、权限及其他查询错误保留。原生 `executeQuery(...)` 的单条语句可能涉及多个 measurement 或子查询，因此保留查询错误；直接调用借用的兼容 `org.influxdb.InfluxDB` 时，也保留服务端错误 DTO。写入确认后，新 measurement 或 tag series 可能暂未对查询可见；业务在读侧轮询时应设置明确截止时间，并匹配具体期望数据点。每次 adapter 查询仍只发送一次请求。详见 [OpenGemini 接入指南](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)。
 
 ## 字段子集查询
 
@@ -133,3 +137,7 @@ IoTDB / InfluxDB 3 窗口时区遵循以下规则（InfluxDB 1.x 的限制见[�
 ---
 
 ← [写入、模型与错误处理](https://github.com/AlanDevise/TsGate/wiki/ZH-Writes-and-Errors) · [分页与原生查询](https://github.com/AlanDevise/TsGate/wiki/ZH-Pagination-and-Native-Queries) →
+
+## 2.1.0 中的 OpenGemini
+
+TsGate 2.1.0 包含独立的 OpenGemini adapter 与 starter。配置、默认引擎边界及准确版本测试见 [OpenGemini 接入指南](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)，迁移要求见 [2.1.0 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.0)。

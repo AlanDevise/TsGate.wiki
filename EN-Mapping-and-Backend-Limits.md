@@ -2,18 +2,24 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Mapping-and-Backend-Limits) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Mapping-and-Backend-Limits)
 
+> **TsGate 2.1.0:** This guide uses `com.alandevise.tsgate.*`. Upgrading from 2.0.0 requires updating imports, reflection names and package scanning, then recompiling. Central 2.0.0 retains `com.alandevise.tsdb.*`. See [migration steps](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration#java-package-migration-in-210) and [release status](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing#tsgate-210-release-status).
+
 ## Backend capabilities and boundaries
 
-| Capability | IoTDB table model | InfluxDB 3 Core | InfluxDB OSS 1.x |
-|---|---|---|---|
-| POJO / batch writes, ordinary reads, tag/field predicates | Supported | Supported | Supported |
-| Native query language | SQL | SQL | InfluxQL |
-| Time-cursor / offset pagination | Supported | Supported | Supported, subject to time-cursor limitations when multiple rows share a timestamp |
-| FIELD sorting / strict composite cursors | Supported | Supported | Explicit `UNSUPPORTED_OPERATION` |
-| Aggregation / tag grouping / UTC or fixed-offset windows | Supported | Supported | Supported; window aggregation requires explicit start and end times |
-| Regional calendar-day windows / DST | Bounded calendar-day CASE bucketing | Bounded calendar-day CASE bucketing | Unsupported; explicitly rejected |
-| Pagination totals | Server-side COUNT / subqueries | Server-side COUNT / subqueries | Streaming count of logical result rows, bounded by the response byte limit |
-| Native client bean | `ITableSessionPool` | `com.influxdb.v3.client.InfluxDBClient` | `org.influxdb.InfluxDB` |
+| Capability | IoTDB table model | InfluxDB 3 Core | InfluxDB OSS 1.x | openGemini default engine |
+|---|---|---|---| --- |
+| POJO / batch writes, ordinary reads, tag/field predicates | Supported | Supported | Supported | Supported |
+| Native query language | SQL | SQL | InfluxQL | InfluxQL |
+| Time-cursor / offset pagination | Supported | Supported | Supported, subject to time-cursor limitations when multiple rows share a timestamp | Supported, subject to time-cursor limitations when multiple rows share a timestamp |
+| FIELD sorting / strict composite cursors | Supported | Supported | Explicit `UNSUPPORTED_OPERATION` | Explicit `UNSUPPORTED_OPERATION` |
+| Aggregation / tag grouping / UTC or fixed-offset windows | Supported | Supported | Supported; window aggregation requires explicit start and end times | Supported; window aggregation requires explicit start and end times |
+| Regional calendar-day windows / DST | Bounded calendar-day CASE bucketing | Bounded calendar-day CASE bucketing | Unsupported; explicitly rejected | Unsupported; explicitly rejected |
+| Pagination totals | Server-side COUNT / subqueries | Server-side COUNT / subqueries | Streaming count of logical result rows, bounded by the response byte limit | Streaming count of logical result rows, bounded by the response byte limit |
+| Native client bean | `ITableSessionPool` | `com.influxdb.v3.client.InfluxDBClient` | `org.influxdb.InfluxDB` | Compatible `org.influxdb.InfluxDB` |
+
+The openGemini column describes the 2.1.0 adapter, which composes the InfluxDB1 compatibility implementation and retains its common-query limits. It covers verified 1.4.1/1.5.2 default-engine deployments, not COLUMNSTORE, Arrow or every native openGemini feature. Exact verification is recorded in [OpenGemini integration](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini).
+
+The local OpenGemini addition applies its own measurement-name preflight, exact missing-measurement normalization and native health bridge. New measurement/tag-series indexes can become query-visible after the write acknowledgment; application reads needing that point should poll with a deadline. Structured common `query` returns no rows and `count` returns zero only for the exact `measurement not found` error, with an explicit measurement. Native `executeQuery` and borrowed native DTOs preserve server errors, including errors from multiple measurements or subqueries. Measurement names containing `,`, `;`, `/` or `\`, equaling `.` / `..`, or containing non-printable characters are rejected for the whole batch before I/O. Its stable compatible native proxy reads the real `X-Geminidb-Version` header for `ping()` / `version()`; other native methods delegate normally.
 
 InfluxDB 3 strict-cursor compatibility depends on the server and configured SQL strategy: `tsdb.influxdb.strict-cursor-sql` defaults to `or`; `union-all` is an explicit alternative for structured continuation queries. Use the exact combinations in [compatibility and validation](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation), rather than assuming every 3.x release supports both query shapes. The switch does not rewrite native SQL or add strict cursors to InfluxDB 1.x. Strict cursors combined with aggregation fail with `UNSUPPORTED_OPERATION` in `union-all` mode, including on the first page.
 
@@ -35,7 +41,7 @@ Results map to application objects with an accessible no-argument constructor. O
 - Extra result columns are ignored. Object fields without matching columns retain their values after construction.
 - Conversion to `long/int/short/byte/BigInteger` requires an exactly representable integer. Invalid text, fractional truncation and overflow throw `METADATA_ERROR`, rather than substituting 0 or null.
 - Boolean text accepts only `true` / `false`, ignoring case and surrounding whitespace. Other text, including `1` and `yes`, fails instead of silently becoming false.
-- Float / double reject NaN, infinity, overflow and nonzero underflow to zero. Ordinary IEEE 754 rounding still applies. Both InfluxDB adapters parse JSON decimals as BigDecimal instead of first converting them to Double. Mapping to BigDecimal preserves the decimal digits present in the response, but cannot restore precision already lost before database storage. Values already obtained from other sources as Float / Double retain only that binary value; their original precision cannot be recovered.
+- Float / double reject NaN, infinity, overflow and nonzero underflow to zero. Ordinary IEEE 754 rounding still applies. Both InfluxDB adapters and the openGemini compatibility adapter parse JSON decimals as BigDecimal instead of first converting them to Double. Mapping to BigDecimal preserves the decimal digits present in the response, but cannot restore precision already lost before database storage. Values already obtained from other sources as Float / Double retain only that binary value; their original precision cannot be recovered.
 - Text conversion to `Instant` retains nanoseconds; long / Date time values use milliseconds. A source null remains null for reference types and leaves the constructed field value unchanged for primitives.
 - Mapping errors include the field, source type and target type, retaining the underlying conversion exception as their cause.
 
@@ -49,9 +55,15 @@ Portable tests and reusable Docker configuration are version controlled under mo
 
 - Only IoTDB's table model is supported; there is no tree-model conversion adapter.
 - `TGTemplate` targets the single enabled adapter. Multiple starter dependencies may coexist, but simultaneous active backends and dual writes are unsupported.
-- Fluent-query support follows the [backend capability table](https://github.com/AlanDevise/TsGate/wiki/EN-Mapping-and-Backend-Limits#backend-capabilities-and-boundaries). Use `executeQuery(...)` or an official client for complex joins, subqueries or database-specific functions, subject to native-query restrictions.
+- Fluent-query support follows the [backend capability table](https://github.com/AlanDevise/TsGate/wiki/EN-Mapping-and-Backend-Limits#backend-capabilities-and-boundaries). Use `executeQuery(...)` or the borrowed native client for complex joins, subqueries or database-specific functions, subject to native-query restrictions.
 - Keep each field's type stable within a database/table to avoid IoTDB type conflicts or InfluxDB field-type inconsistencies.
 
 ---
 
 ← [Pagination and native queries](https://github.com/AlanDevise/TsGate/wiki/EN-Pagination-and-Native-Queries) · [Compatibility, validation and readiness](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation) →
+
+## OpenGemini in 2.1.0
+
+The tested 1.4.1/1.5.2 Influx-compatible HTTP write path converts integer fields through float64 before storing them. An integer protocol suffix does not prevent this conversion: `9007199254740993i` reads back as `9007199254740992`. The OpenGemini adapter therefore checks the complete batch before I/O and accepts integer-typed fields only within signed-int64 bounds and when their exact value is representable by IEEE 754 float64. All integers from `-2^53` to `2^53` are exact; some larger values, including `2^53+2` and `Long.MIN_VALUE`, are also exact. `2^53+1`, `Long.MAX_VALUE` and `Long.MIN_VALUE+1` are rejected with `ARGUMENT_ERROR`, `NOT_COMMITTED` and zero physical requests, without coercion or string encoding. Structured query/count also preflight exact integer filter literals, including every IN/BETWEEN value, because backend numeric comparisons can round them. Extreme integer-valued BigDecimal predicates are compared with signed-int64 bounds before integer expansion, so very large exponents cannot bypass validation or force unbounded allocation. Float/Double and fractional query literals retain ordinary floating-point semantics; existing BigDecimal field checks still apply. Epoch-millisecond timestamps use their separate time path. Native SQL and borrowed native writes bypass these checks and retain backend precision limitations; aggregate overflow and floating-point accumulation are not made exact by this validation. This restriction is specific to the HTTP adapter, not a claim about every OpenGemini engine or alternate ingestion protocol.
+
+TsGate 2.1.0 includes the independent OpenGemini adapter and starter. See [OpenGemini integration](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini) for configuration, default-engine limits and exact-version testing, and [2.1.0 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.0) for migration requirements.

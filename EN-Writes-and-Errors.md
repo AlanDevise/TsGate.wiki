@@ -2,13 +2,15 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Writes-and-Errors) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Writes-and-Errors)
 
+> **TsGate 2.1.0:** This guide uses `com.alandevise.tsgate.*`. Upgrading from 2.0.0 requires updating imports, reflection names and package scanning, then recompiling. Central 2.0.0 retains `com.alandevise.tsdb.*`. See [migration steps](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration#java-package-migration-in-210) and [release status](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing#tsgate-210-release-status).
+
 ## Annotated POJOs
 
 ```java
-import com.alandevise.tsdb.annotation.TGField;
-import com.alandevise.tsdb.annotation.TGMeasurement;
-import com.alandevise.tsdb.annotation.TGTag;
-import com.alandevise.tsdb.annotation.TGTime;
+import com.alandevise.tsgate.annotation.TGField;
+import com.alandevise.tsgate.annotation.TGMeasurement;
+import com.alandevise.tsgate.annotation.TGTag;
+import com.alandevise.tsgate.annotation.TGTime;
 
 @TGMeasurement("ACCRUE")
 public class AccrueRecord {
@@ -44,10 +46,10 @@ A write POJO must declare one `@TGTime` and at least one `@TGField`. Query resul
 
 ## Standard API
 
-Inject `com.alandevise.tsdb.core.TGTemplate`. When a backend is active, its starter registers the shared template under the default bean name `tgTemplate`:
+Inject `com.alandevise.tsgate.core.TGTemplate`. When a backend is active, its starter registers the shared template under the default bean name `tgTemplate`:
 
 ```java
-import com.alandevise.tsdb.core.TGTemplate;
+import com.alandevise.tsgate.core.TGTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 
 @Autowired
@@ -88,6 +90,8 @@ With `accept_partial=false`, InfluxDB 3 treats HTTP 400/401/403/404/405/413/415/
 
 A single write becomes a one-element collection and is sent immediately as a batch. The starters do not provide asynchronous batch accumulation, unbounded buffering or a backpressure queue.
 
+For the OpenGemini adapter, the complete batch is checked before I/O: measurement names cannot contain comma, semicolon, slash or backslash, equal `.` or `..`, or contain non-printable characters. Letters, marks, numbers, punctuation, symbols and ASCII space follow the server's printable-name rule; `=` is preserved. Invalid names produce `ARGUMENT_ERROR` with `NOT_COMMITTED` and zero physical batches; names are never renamed. The inherited line-protocol checks also apply. Once a request is sent, an HTTP 400 partial-write response retains `UNKNOWN`, as in InfluxDB 1.x.
+
 ### Exception error codes
 
 Adapters consistently throw `TSDBException` or a subclass. Codes are six-digit `1003xx` integers. Use `exception.getErrorCode()` for the enum or `exception.getCode()` for its integer value. These classify application errors and are distinct from HTTP status codes.
@@ -123,6 +127,7 @@ The application's Web layer maps these codes to its response format and appropri
 ### Synchronous write semantics
 
 - `write`, `batchWrite` and `batchWriteDetailed` are synchronous. Successful return means the underlying TSDB acknowledged the write, rather than merely accepting it into an adapter memory queue.
+- For the OpenGemini adapter, new measurements or tag series become query-visible after asynchronous index merging. When required, the application explicitly polls the expected timestamp, tags and values with a deadline; each adapter query sends one request without a transparent visibility retry.
 - Synchronous does not mean globally serialized. Applications may call concurrently; IoTDB SessionPool or InfluxDB HTTP pools reuse connections. Prefer batch APIs for large writes to reduce network round trips.
 - Slow databases or exhausted pools propagate latency, timeouts and exceptions to the caller. The adapter does not retain pending data, so there is no unflushed internal buffer to lose on application restart.
 - Applications needing asynchronous burst handling, durable retries or reliable delivery should use an application executor, message queue or dedicated data pipeline. These components must choose queue capacity, rejection behavior, persistence, retry and deduplication according to business semantics.
@@ -153,3 +158,9 @@ The application's Web layer maps these codes to its response format and appropri
 ---
 
 ← [Configuration and database selection](https://github.com/AlanDevise/TsGate/wiki/EN-Configuration) · [Fluent queries and aggregation](https://github.com/AlanDevise/TsGate/wiki/EN-Queries) →
+
+## OpenGemini in 2.1.0
+
+The tested 1.4.1/1.5.2 Influx-compatible HTTP write path converts integer fields through float64 before storing them. An integer protocol suffix does not prevent this conversion: `9007199254740993i` reads back as `9007199254740992`. The OpenGemini adapter therefore checks the complete batch before I/O and accepts integer-typed fields only within signed-int64 bounds and when their exact value is representable by IEEE 754 float64. All integers from `-2^53` to `2^53` are exact; some larger values, including `2^53+2` and `Long.MIN_VALUE`, are also exact. `2^53+1`, `Long.MAX_VALUE` and `Long.MIN_VALUE+1` are rejected with `ARGUMENT_ERROR`, `NOT_COMMITTED` and zero physical requests, without coercion or string encoding. Structured query/count also preflight exact integer filter literals, including every IN/BETWEEN value, because backend numeric comparisons can round them. Extreme integer-valued BigDecimal predicates are compared with signed-int64 bounds before integer expansion, so very large exponents cannot bypass validation or force unbounded allocation. Float/Double and fractional query literals retain ordinary floating-point semantics; existing BigDecimal field checks still apply. Epoch-millisecond timestamps use their separate time path. Native SQL and borrowed native writes bypass these checks and retain backend precision limitations; aggregate overflow and floating-point accumulation are not made exact by this validation. This restriction is specific to the HTTP adapter, not a claim about every OpenGemini engine or alternate ingestion protocol.
+
+TsGate 2.1.0 includes the independent OpenGemini adapter and starter. See [OpenGemini integration](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini) for configuration, default-engine limits and exact-version testing, and [2.1.0 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.0) for migration requirements.

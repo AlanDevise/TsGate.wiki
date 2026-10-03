@@ -2,9 +2,56 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation)
 
+> **TsGate 2.1.0：** 本页使用 `com.alandevise.tsgate.*`。从 2.0.0 升级时须更新 import、反射类名和包扫描配置，并重新编译。Central 2.0.0 保留 `com.alandevise.tsdb.*`。详见[迁移步骤](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration#210-java-包名迁移)与[发布状态](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing#tsgate-210-发布状态)。
+
+## 2.1.0 发行验证
+
+发行源码 [8cf119e](https://github.com/AlanDevise/TsGate/commit/8cf119e0368bf15dbefd0e9bf06359ded3796c77) 包含公共 SPI `count(null)` 的参数错误语义修复，以及 OpenGemini 极大整数型十进制过滤值的有界校验。纯包名迁移单独记录为 [2cecd41](https://github.com/AlanDevise/TsGate/commit/2cecd41e302df2bc2b4198c064bd1ae2a0441c25)，91 个原有 Java 文件均被识别为重命名，并保留可追溯历史。最终报告位于 `.local-test/release-2.1.0-20261003/`。
+
+| 运行时 / 范围 | 结果 | 报告 |
+|---|---|---|
+| JDK 17 / Spring Boot 2.7.18 单元测试 | 889 项通过；失败、错误、跳过均为零 | `docker-existing/summary.json` |
+| JDK 21 / Spring Boot 3.5.14 单元测试 | 889 项通过；失败、错误、跳过均为零 | `unit-jdk21-final/summary.json` |
+| JDK 25 / Spring Boot 4.1.0 单元测试 | 889 项通过；失败、错误、跳过均为零 | `unit-jdk25/summary.json` |
+| 既有后端 Docker 回归 | 114 项通过；测试容器已清理 | `docker-existing/summary.json` |
+| OpenGemini 1.4.1 单节点 / 三节点三副本集群 | 每种部署均通过 44 项 | `opengemini-matrix/summary.json` |
+| OpenGemini 1.5.2 单节点 / 三节点三副本集群 | 每种部署均通过 44 项 | `opengemini-matrix/summary.json` |
+| Temurin 17.0.14+7 最终签名构建 | 889 项单测通过；27 个 JAR 附件审计通过；38 个 PGP 签名及四种校验和验证通过 | `build-status.json`、`release-artifacts.json`、`bundle-verification.json` |
+
+290 项 Docker 集成测试的失败、错误、跳过均为零；所有矩阵测试容器和网络均已清理。运行时与 Docker 回归的构建输入摘要一致，签名制品对应上述发行源码提交。11 个 Maven 模块包括父 POM、独立 BOM 和 9 个 JAR 模块。签名密钥指纹：`D7FB5E1158537706FB2023D62DCFFB6B26BE7EB5`。发行包 SHA-256：`b6cbc4927587223bfbad9b613c63cf0894e1f014571368db8de4d4ce580c1193`。
+
+下方 888 项单测 / 290 项 Docker 的旧快照保留为历史证据；Central 发布状态另见[测试与发布](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing#tsgate-210-发布状态)。
+
+## 包名迁移回归快照（2026-10-03）
+
+已记录的迁移快照使用 `com.alandevise.tsgate.*`，迁移了 103 个 Java 文件及 18 个 main/test 包目录。SHA-256 核对确认包名迁移本身保留既有 Java 实现；Spring 自动装配资源、反射类名、运行器全限定类名、Javadoc 检查路径与示例同步更新。随后 2.1.0 复审修复及统一版本的发行构建另行验证。
+
+迁移后源码在 17/2.7.18、21/3.5.14、25/4.1.0 三组 JDK/Boot 下各通过 888 项单元测试；既有后端 Docker 回归通过 114 项；openGemini 1.4.1 与 1.5.2 的单节点、三节点三副本四种部署各通过 44 项适配器/starter 测试。失败、错误、跳过均为零，测试 Docker 资源均已清理。九个 JAR 模块的 27 份无签名 binary/source/Javadoc 归档检查通过，34 项 Python 运行器回归测试也通过。各次 Java 验证使用相同构建输入摘要。报告位于 `.local-test/package-migration-20261003/`；较早的报告仍保留实际测试时的包名和源码快照。
+
+## 包名迁移的验证范围
+
+下方较早记录（包括迁包前 OpenGemini 的 888 项单元测试及每环境 44 项集成测试）保留原源码快照、清单、JSON/XML 报告、日志与不可变源码链接。新命名空间由上方单独的迁移回归验证；两类快照都不能代替最终 2.1.0 发行构建的验证。
+
+## 2.1.0 的 OpenGemini 范围
+
+TsGate 2.1.0 新增 `tsgate-opengemini` 与 `tsgate-opengemini-spring-boot-starter`，构建包含四个后端、九个 JAR 模块，2.1.0 BOM 管理这两个新模块。Central 2.0.0 不包含它们。准确的默认引擎版本与拓扑验证范围见 [OpenGemini 接入指南](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)。 历史记录保留原源码快照、运行时、用例数及七模块制品检查；包名迁移前的 OpenGemini 源码验证在下方单独记录。
+
+### 2026-10-03 包名迁移前的源码验证
+
+扩展后的源码在三组已声明 JDK/Boot 下各通过 888 项单元测试。原有三个后端的代表性 Docker 回归通过 114 项集成测试；后续 OpenGemini 专属修复没有改变这三个后端的生产实现。九个 JAR 模块的 27 份无签名 binary/source/Javadoc 制品检查通过。以下每种环境均通过适配器和 starter 两组测试，失败、错误、跳过均为零，测试容器和网络均清理完毕。这是本地结果，不代表 GitHub CI 运行或 Maven 发布。
+
+| 服务端 | 部署 | 副本数 | Java 集成测试 |
+|---|---|---:|---|
+| 1.4.1 | 单节点 | 1 | 44 通过；失败、错误、跳过均为 0 |
+| 1.4.1 | 三节点集群 | 3 | 44 通过；失败、错误、跳过均为 0 |
+| 1.5.2 | 单节点 | 1 | 44 通过；失败、错误、跳过均为 0 |
+| 1.5.2 | 三节点集群 | 3 | 44 通过；失败、错误、跳过均为 0 |
+
+默认引擎的精确配置、新 series 异步可见性、HTTP 整数精度边界与复现命令见 [OpenGemini 接入指南](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)。报告保存在 `.local-test/opengemini-20261003/`。
+
 ## 适配层契约修复的源码验证（2026-10-03）
 
-四项修复分别是：严格游标原始输入保留到校验阶段、原生资源不可用时正确遵守 `fail-fast=false` 的可选注入语义、在 adapter 构造时捕获完整配置、统一直接查询的基础参数校验。Template → adapter SPI → 后端的主干结构和 Java 17 基线保持不变。本次是已发布 2.0.0 制品之后的源码更新，未发布新的 Maven 版本。
+四项修复分别是：严格游标原始输入保留到校验阶段、原生资源不可用时正确遵守 `fail-fast=false` 的可选注入语义、在 adapter 构造时捕获完整配置、统一直接查询的基础参数校验。Template → adapter SPI → 后端的主干结构和 Java 17 基线保持不变。这份历史验证对应已发布 2.0.0 制品之后、准备 2.1.0 之前的源码更新，当时未发布新的 Maven 版本；四项修复现已纳入 2.1.0。
 
 | 运行环境 | 实际验证范围 | 结果 |
 |---|---|---|
@@ -36,9 +83,9 @@
 
 Docker 运行同时复验了 638 项单测。全程复用缓存镜像，测试容器均已移除；各次运行的源码清单与已验证的生产代码、测试及构建输入一致，对应[源码快照](https://github.com/AlanDevise/TsGate/commit/fa09048b2858d270279eef35acee489d590adb35)及 [CI 结果](https://github.com/AlanDevise/TsGate/actions/runs/36565383568)可在 GitHub 查看。本次不扩大数据库版本清单，下方其他版本组合保留其历史验证证据。
 
-## 已确认修复的本轮验证（2026-09-29）
+## 已确认修复的历史验证（2026-09-29）
 
-正确性修复与 Maven 坐标已按生产源码和 POM 验证。Java 包使用 `com.alandevise.tsdb.*`，Maven 制品使用 `io.github.alandevise`。
+正确性修复与 Maven 坐标已按生产源码和 POM 验证。当时验证的快照使用 `com.alandevise.tsdb.*` Java 包和 `io.github.alandevise` Maven 制品。
 
 | 运行组合 | 实际范围 | 结果 |
 |---|---|---|
@@ -141,10 +188,14 @@ IoTDB 表模型 2.0.2 现已作为更早的明确目标完成验证，条件为 
 
 已具备的基础包括：独立 starter、统一注解 POJO 与查询入口、集中配置、明确错误码、批次提交状态、查询资源限制，以及真实数据库回归。
 普通写查的业务代码较少，但接入成本在后端之间并不相同：IoTDB 最接近直接引入 starter 后配置连接；InfluxDB 1.x 需要对齐 OkHttp / Jackson；InfluxDB 3 还需协调 Arrow / Netty / gRPC 并配置 Arrow JVM 参数。
-三个后端默认关闭。业务直接在 `application.yml` 中填写连接参数，并将所需后端的 `enable` 显式设为 `true`；无需配置 `spring.profiles.active`，也无需为其他后端填写 `enable: false`。省略 `enable` 或设置为 `false` 均不启用，即使保留了连接参数。同一 Spring 上下文目前只允许一个后端。
+四个后端默认关闭。业务直接在 `application.yml` 中填写连接参数，并将所需后端的 `enable` 显式设为 `true`；无需配置 `spring.profiles.active`，也无需为其他后端填写 `enable: false`。省略 `enable` 或设置为 `false` 均不启用，即使保留了连接参数。同一 Spring 上下文目前只允许一个后端。
 
 已确认的严格游标、IoTDB 数值/生命周期及结果类型修复有对应专项回归。上方历史矩阵保留原源码快照与计数，不能自动视为新实现的认证。稳定公开发布仍需与支持范围对应的认证/TLS、故障恢复、业务依赖共存和依赖安全验证。
 
 ---
 
 ← [结果映射与后端边界](https://github.com/AlanDevise/TsGate/wiki/ZH-Mapping-and-Backend-Limits) · [升级、API 与许可证](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration) →
+
+## 2.1.0 中的 OpenGemini
+
+TsGate 2.1.0 包含独立的 OpenGemini adapter 与 starter。配置、默认引擎边界及准确版本测试见 [OpenGemini 接入指南](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)，迁移要求见 [2.1.0 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.0)。

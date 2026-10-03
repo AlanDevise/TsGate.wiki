@@ -2,6 +2,18 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing)
 
+> **TsGate 2.1.0:** This guide uses `com.alandevise.tsgate.*`. Upgrading from 2.0.0 requires updating imports, reflection names and package scanning, then recompiling. Central 2.0.0 retains `com.alandevise.tsdb.*`. See [migration steps](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration#java-package-migration-in-210) and [release status](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing#tsgate-210-release-status).
+
+## 2.1.0 artifact set
+
+TsGate 2.1.0 adds `tsgate-opengemini` and `tsgate-opengemini-spring-boot-starter`, bringing the build to four backends and nine JAR modules. The 2.1.0 BOM manages both new modules. Central 2.0.0 contains neither module. See [OpenGemini integration](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini) for the exact verified default-engine versions and topologies. Version 2.1.0 produces 27 JAR attachments (nine binary, nine sources and nine Javadoc). Published 2.0.0 and the historical validation snapshot below retain seven JAR modules / 21 JAR attachments. Compilation and packaging do not upload or publish a release.
+
+## TsGate 2.1.0 release status
+
+Release preparation is in progress. Version 2.1.0 has not yet been confirmed as published to Maven Central. The release includes the namespace migration, OpenGemini modules and the [documented fixes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.0); final source verification is recorded separately in [Compatibility and validation](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation#210-release-verification).
+
+The release consists of eleven Maven modules: the parent POM, standalone BOM and nine JAR modules. The nine JAR modules supply 27 binary/source/Javadoc archives. Build and inspect the signed 2.1.0 bundle, record the source commits and Portal deployment identifier, then confirm `PUBLISHED` and public artifact checksums before changing this status. Do not reuse 2.0.0 coordinates or signatures. The historical 2.0.0 publication record below remains unchanged.
+
 ## Running tests
 
 Portable test sources and reusable configuration are committed under each module's `src/test/`. Local reports, machine-specific fixtures and credentials remain ignored under `.local-test/`. Run from the repository root with Java 17+, Maven 3.9+ and Python 3; Docker is required for integration tests:
@@ -13,6 +25,19 @@ python3 tsgate-core/src/test/scripts/run-tests.py docker --spring-boot 2.7.18
 ```
 
 Select the JDK with `JAVA_HOME`. Use `--offline --maven-repo /path/to/cache` with a complete dependency cache, or `--pull never` to reuse existing database images. Reports are written to a fresh `.local-test/ci/` directory; `--output` can select another new directory. See [compatibility and validation](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation) for exact database versions, runtime combinations and test boundaries.
+
+### OpenGemini external Docker endpoints
+
+Without `--opengemini-url`, the representative Docker runner keeps its existing three-database coverage and explicitly excludes `OpenGemini*DockerIT`; the JSON report records the exclusion. This is not an openGemini regression result. Provide an existing deployment to include its portable tests:
+
+```bash
+python3 tsgate-core/src/test/scripts/run-tests.py docker --spring-boot 2.7.18 \
+  --opengemini-url http://127.0.0.1:8086 --opengemini-version 1.5.2 \
+  --opengemini-urls http://127.0.0.1:8086,http://127.0.0.1:18086,http://127.0.0.1:28086 \
+  --opengemini-replicas 3
+```
+
+For a single node, omit `--opengemini-urls` and use replication count 1 (the default). These options only target external servers; the shared runner does not start or remove them. Cluster URLs must belong to the same cluster. The tests create isolated databases with the specified replication count, write through every SQL entry and verify template/native readback. Actual release and cluster membership evidence remain separate from HTTP compatibility. See [the dedicated guide](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini) for the four-topology matrix and fixture provenance.
 
 ### GitHub Actions
 
@@ -34,9 +59,9 @@ python3 scripts/verify-release-artifacts.py --project-root . \
   --output .local-test/release-artifacts.json
 ```
 
-This selects the distribution used to produce release attachments; the library's Java 17 baseline remains unchanged. The unsigned build generates seven binary JARs, seven source JARs and seven Javadoc JARs, including LICENSE/NOTICE materials, plus the parent and standalone BOM POMs. Javadoc uses delomboked sources so generated public members have working links. Ordinary JARs and source attachments contain production material and exclude test classes, fixture credentials and local reports.
+This selects the distribution used to produce release attachments; the library's Java 17 baseline remains unchanged. The 2.1.0 unsigned build generates nine binary JARs, nine source JARs and nine Javadoc JARs, including LICENSE/NOTICE materials, plus the parent and standalone BOM POMs. Javadoc uses delomboked sources so generated public members have working links. Ordinary JARs and source attachments contain production material and exclude test classes, fixture credentials and local reports.
 
-Keep the Javadoc generator's `legal/` directory and the copyright/license headers on generated JavaScript and stylesheet resources. Those third-party materials retain their own licenses; TsGate's Apache-2.0 `LICENSE` and `NOTICE` cover project-owned code. The artifact verifier checks all 21 JARs, including required third-party Javadoc license files, and rejects Oracle proprietary/confidential or OTN license markers. Do not remove notices or rewrite license headers to make a failing artifact pass; rebuild it with the selected Temurin toolchain.
+Keep the Javadoc generator's `legal/` directory and the copyright/license headers on generated JavaScript and stylesheet resources. Those third-party materials retain their own licenses; TsGate's Apache-2.0 `LICENSE` and `NOTICE` cover project-owned code. The artifact verifier checks all 27 release JAR archives, including required third-party Javadoc license files, and rejects Oracle proprietary/confidential or OTN license markers. Do not remove notices or rewrite license headers to make a failing artifact pass; rebuild it with the selected Temurin toolchain.
 
 ## Publishing to Maven Central
 
@@ -71,3 +96,7 @@ The bundle contains nine modules (the parent, BOM and seven JAR modules). All **
 TsGate **2.0.0 is published to Maven Central**. Deployment `8e8970f0-14c9-4e5c-97af-3ed9270bce57` reached **`PUBLISHED`** after manual publication on September 29, 2026. All nine POMs and the core JAR were downloaded from the public repository and their SHA-256 hashes matched the signed upload. [Published BOM](https://repo.maven.apache.org/maven2/io/github/alandevise/tsgate-bom/2.0.0/tsgate-bom-2.0.0.pom).
 
 Public signing-key fingerprint: `D7FB5E1158537706FB2023D62DCFFB6B26BE7EB5`. The RSA4096 signing key expires on September 28, 2028 UTC. Retrieve the [public key from Ubuntu keyserver](https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xD7FB5E1158537706FB2023D62DCFFB6B26BE7EB5) to verify release signatures.
+
+## OpenGemini in 2.1.0
+
+TsGate 2.1.0 includes the independent OpenGemini adapter and starter. See [OpenGemini integration](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini) for configuration, default-engine limits and exact-version testing, and [2.1.0 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.0) for migration requirements.

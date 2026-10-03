@@ -2,14 +2,16 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Queries) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Queries)
 
-The validation, configuration-snapshot and startup-failure-policy fixes documented here are current source updates after published 2.0.0; they have not been published as a new Maven release. See [source change history](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration).
+> **TsGate 2.1.0:** This guide uses `com.alandevise.tsgate.*`. Upgrading from 2.0.0 requires updating imports, reflection names and package scanning, then recompiling. Central 2.0.0 retains `com.alandevise.tsdb.*`. See [migration steps](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration#java-package-migration-in-210) and [release status](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing#tsgate-210-release-status).
+
+The validation, configuration-snapshot and startup-failure-policy fixes documented here are included in 2.1.0. See [2.1.0 change history](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration#210-fixes-and-additions).
 
 ## Basic fluent queries
 
-`TGTemplate.query(Class<T>)` returns `com.alandevise.tsdb.core.TGQueryBuilder<T>`. The examples use the injected `TGTemplate` variable `tgTemplate`. Create a new builder for each query; the builder is mutable and is not intended to be shared across threads.
+`TGTemplate.query(Class<T>)` returns `com.alandevise.tsgate.core.TGQueryBuilder<T>`. The examples use the injected `TGTemplate` variable `tgTemplate`. Create a new builder for each query; the builder is mutable and is not intended to be shared across threads.
 
 ```java
-import com.alandevise.tsdb.core.TGQueryBuilder;
+import com.alandevise.tsgate.core.TGQueryBuilder;
 
 TGQueryBuilder<AccrueRecord> query = tgTemplate.query(AccrueRecord.class);
 ```
@@ -26,9 +28,11 @@ List<AccrueRecord> rows = tgTemplate.query(AccrueRecord.class)
 
 ## Direct adapter query validation
 
-The same basic validation applies to `TSDBAdapter.query(database, query)` for all three backends, including caller-created `TSDBQuery` models. A null query, nonpositive explicit `limit`, negative `offset`, or `startTime > endTime` produces `ARGUMENT_ERROR` before database I/O. Invalid pagination is never silently discarded. A null limit leaves SQL unpaged while backend result limits still apply; offset zero and equal time bounds are valid. Native `executeQuery(sql)` retains its separate SQL and result-limit contract.
+The same basic validation applies to `TSDBAdapter.query(database, query)` for all four backends, including caller-created `TSDBQuery` models. A null query, nonpositive explicit `limit`, negative `offset`, or `startTime > endTime` produces `ARGUMENT_ERROR` before database I/O. Invalid pagination is never silently discarded. A null limit leaves SQL unpaged while backend result limits still apply; offset zero and equal time bounds are valid. Native `executeQuery(sql)` retains its separate SQL and result-limit contract.
 
-`count()` continues to ignore pagination and cursor settings before counting; reversed time bounds are rejected. Fluent page sizes, pagination-probe allowances and backend-specific unsupported operations retain their existing contracts.
+`count()` continues to ignore pagination and cursor settings before counting; reversed time bounds are rejected. The shared SPI default `count(null)` returns `ARGUMENT_ERROR` rather than an unchecked null-pointer failure, including for third-party adapters that use the default implementation. Fluent page sizes, pagination-probe allowances and backend-specific unsupported operations retain their existing contracts.
+
+For the OpenGemini adapter, only the exact backend query error `measurement not found` becomes a successful empty result in structured common `query(...)`, or zero in `count(...)`, whose measurement is explicit. Database, retention-policy, permission and other query errors retain their errors. Native `executeQuery(...)` preserves query errors, since one statement can involve multiple measurements or subqueries; the borrowed compatible `org.influxdb.InfluxDB` also retains the server's error DTO. A new measurement or tag series may be temporarily invisible after a write acknowledgment; business read-side polling must have an explicit deadline and match the expected point. Each adapter query remains one request. See [OpenGemini integration](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini).
 
 ## Column projections
 
@@ -127,3 +131,7 @@ An omitted aggregate alias uses the field name plus an underscore and the functi
 ---
 
 ← [Writes, models and errors](https://github.com/AlanDevise/TsGate/wiki/EN-Writes-and-Errors) · [Pagination and native queries](https://github.com/AlanDevise/TsGate/wiki/EN-Pagination-and-Native-Queries) →
+
+## OpenGemini in 2.1.0
+
+TsGate 2.1.0 includes the independent OpenGemini adapter and starter. See [OpenGemini integration](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini) for configuration, default-engine limits and exact-version testing, and [2.1.0 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.0) for migration requirements.

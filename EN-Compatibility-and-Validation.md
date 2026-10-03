@@ -2,9 +2,56 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation)
 
+> **TsGate 2.1.0:** This guide uses `com.alandevise.tsgate.*`. Upgrading from 2.0.0 requires updating imports, reflection names and package scanning, then recompiling. Central 2.0.0 retains `com.alandevise.tsdb.*`. See [migration steps](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration#java-package-migration-in-210) and [release status](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing#tsgate-210-release-status).
+
+## 2.1.0 release verification
+
+Release source [8cf119e](https://github.com/AlanDevise/TsGate/commit/8cf119e0368bf15dbefd0e9bf06359ded3796c77) includes the shared SPI `count(null)` argument error and bounded validation of extreme OpenGemini integer-valued decimal predicates. The mechanical namespace migration is isolated in [2cecd41](https://github.com/AlanDevise/TsGate/commit/2cecd41e302df2bc2b4198c064bd1ae2a0441c25); all 91 original Java files are recognized as renames and retain traceable history. Final reports are under `.local-test/release-2.1.0-20261003/`.
+
+| Runtime / scope | Result | Report |
+|---|---|---|
+| JDK 17 / Spring Boot 2.7.18 unit suite | 889 passed; zero failures, errors or skips | `docker-existing/summary.json` |
+| JDK 21 / Spring Boot 3.5.14 unit suite | 889 passed; zero failures, errors or skips | `unit-jdk21-final/summary.json` |
+| JDK 25 / Spring Boot 4.1.0 unit suite | 889 passed; zero failures, errors or skips | `unit-jdk25/summary.json` |
+| Existing-backend Docker suite | 114 passed; owned containers removed | `docker-existing/summary.json` |
+| OpenGemini 1.4.1 single node / three-node, three-replica cluster | 44 passed in each deployment | `opengemini-matrix/summary.json` |
+| OpenGemini 1.5.2 single node / three-node, three-replica cluster | 44 passed in each deployment | `opengemini-matrix/summary.json` |
+| Final Temurin 17.0.14+7 signed build | 889 unit tests passed; 27 JAR attachments audited; 38 PGP signatures and all four checksum types verified | `build-status.json`, `release-artifacts.json`, `bundle-verification.json` |
+
+The 290 Docker integration tests all have zero failures, errors or skips. All owned matrix containers/networks were removed. Build-input hashes match across the runtime and Docker runs; signed artifacts correspond to the release source commit. The 11 Maven modules comprise the parent POM, standalone BOM and nine JAR modules. Signing-key fingerprint: `D7FB5E1158537706FB2023D62DCFFB6B26BE7EB5`. Bundle SHA-256: `b6cbc4927587223bfbad9b613c63cf0894e1f014571368db8de4d4ce580c1193`.
+
+The earlier 888-unit / 290-Docker snapshots below remain historical evidence. Central publication is tracked separately in [Testing and publishing](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing#tsgate-210-release-status).
+
+## Namespace migration regression snapshot (2026-10-03)
+
+The recorded migration snapshot uses `com.alandevise.tsgate.*`; 103 Java files and 18 main/test package directories were migrated. SHA-256 checks confirm that the namespace migration itself preserved the existing Java implementation. Spring auto-configuration resources, reflection names, portable runner FQCNs, Javadoc audit paths and examples were updated. The later 2.1.0 review fixes and versioned release build are tracked separately in the release verification section above.
+
+The migrated source passed 888 unit tests on each JDK/Boot combination (17/2.7.18, 21/3.5.14, 25/4.1.0), 114 existing-backend Docker tests, and 44 OpenGemini adapter/starter tests in each of four deployments (1.4.1 single node, 1.4.1 three-node/three-replica cluster, 1.5.2 single node and 1.5.2 three-node/three-replica cluster). All failures, errors and skipped counts are zero. Owned Docker resources were removed. Nine JAR modules passed 27 unsigned binary/source/Javadoc archive checks; 34 Python runner regression tests also passed. All Java runs used identical build-input hashes. Reports are under `.local-test/package-migration-20261003/`; earlier reports retain their original namespace and snapshots.
+
+## Package migration validation scope
+
+Earlier records below, including the pre-migration OpenGemini 888-unit / 44-case-per-environment results, retain their original source snapshots, manifests, JSON/XML reports, logs and immutable source links. The new namespace is verified by the separate migration regression above. Neither snapshot substitutes for verification of the final 2.1.0 release build.
+
+## OpenGemini scope in 2.1.0
+
+TsGate 2.1.0 adds `tsgate-opengemini` and `tsgate-opengemini-spring-boot-starter`, bringing the build to four backends and nine JAR modules. The 2.1.0 BOM manages both new modules. Central 2.0.0 contains neither module. See [OpenGemini integration](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini) for the exact verified default-engine versions and topologies. Historical records retain their original source snapshots, runtimes, test counts and seven-module artifact audit. The pre-package-migration OpenGemini source validation is recorded separately below.
+
+### Pre-package-migration source validation on 2026-10-03
+
+The expanded source passed 888 unit tests on each of the three documented JDK/Boot combinations. The representative existing-backend Docker suite passed 114 integration tests; those three backend implementations were not changed by the subsequent OpenGemini-specific fixes. Nine JAR modules passed 27 unsigned binary/source/Javadoc artifact checks. Each environment below passed both the adapter and starter suites, with zero failures, errors or skipped tests and no owned containers/networks left behind. This local result does not represent a GitHub CI run or a Maven publication.
+
+| Server | Topology | Replicas | Java integration results |
+|---|---|---:|---|
+| 1.4.1 | Single node | 1 | 44 passed; 0 failed/errors/skipped |
+| 1.4.1 | Three-node cluster | 3 | 44 passed; 0 failed/errors/skipped |
+| 1.5.2 | Single node | 1 | 44 passed; 0 failed/errors/skipped |
+| 1.5.2 | Three-node cluster | 3 | 44 passed; 0 failed/errors/skipped |
+
+Exact default-engine settings, asynchronous new-series visibility, HTTP integer precision boundaries and reproduction commands are documented in [OpenGemini integration](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini). Reports are retained in `.local-test/opengemini-20261003/`.
+
 ## Adapter contract fixes: source validation (October 3, 2026)
 
-The four fixes preserve raw strict cursor input until validation, honor `fail-fast=false` for unavailable optional native resources, capture complete configuration at adapter construction, and share basic direct-query argument checks. The Template → adapter SPI → backend structure and Java 17 baseline remain unchanged. These are source updates after the published 2.0.0 artifact; no new Maven release was published in this change.
+The four fixes preserve raw strict cursor input until validation, honor `fail-fast=false` for unavailable optional native resources, capture complete configuration at adapter construction, and share basic direct-query argument checks. The Template → adapter SPI → backend structure and Java 17 baseline remain unchanged. This historical validation covered source updates after the published 2.0.0 artifact, before preparing the 2.1.0 release; that source-only step did not publish a new Maven version. These fixes are now included in 2.1.0.
 
 | Runtime | Actual validation scope | Result |
 |---|---|---|
@@ -36,9 +83,9 @@ All cases passed with zero failures, errors or skips. Tests cover explicit activ
 
 The Docker run also repeated all 638 unit cases. Cached images were reused and all test containers were removed. Source manifests for every run match the validated production, test and build inputs. The corresponding [source snapshot](https://github.com/AlanDevise/TsGate/commit/fa09048b2858d270279eef35acee489d590adb35) and [CI results](https://github.com/AlanDevise/TsGate/actions/runs/36565383568) are available on GitHub. These results do not extend the database-version support list; earlier version combinations below retain their historical evidence.
 
-## Approved fixes: current validation (September 29, 2026)
+## Approved fixes: historical validation (September 29, 2026)
 
-The correctness fixes and Maven coordinates were validated against the production sources and POMs. Java packages use `com.alandevise.tsdb.*`; Maven artifacts use `io.github.alandevise`.
+The correctness fixes and Maven coordinates were validated against the production sources and POMs. That validated snapshot used Java packages `com.alandevise.tsdb.*` and Maven artifacts under `io.github.alandevise`.
 
 | Run | Actual scope | Result |
 |---|---|---|
@@ -143,3 +190,7 @@ The approved strict-cursor, IoTDB numeric/lifecycle and result-type fixes now ha
 ---
 
 ← [Mapping and backend limits](https://github.com/AlanDevise/TsGate/wiki/EN-Mapping-and-Backend-Limits) · [Upgrades, APIs and licensing](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration) →
+
+## OpenGemini in 2.1.0
+
+TsGate 2.1.0 includes the independent OpenGemini adapter and starter. See [OpenGemini integration](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini) for configuration, default-engine limits and exact-version testing, and [2.1.0 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.0) for migration requirements.

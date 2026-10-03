@@ -2,7 +2,9 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Pagination-and-Native-Queries) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Pagination-and-Native-Queries)
 
-The validation, configuration-snapshot and startup-failure-policy fixes documented here are current source updates after published 2.0.0; they have not been published as a new Maven release. See [source change history](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration).
+> **TsGate 2.1.0:** This guide uses `com.alandevise.tsgate.*`. Upgrading from 2.0.0 requires updating imports, reflection names and package scanning, then recompiling. Central 2.0.0 retains `com.alandevise.tsdb.*`. See [migration steps](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration#java-package-migration-in-210) and [release status](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing#tsgate-210-release-status).
+
+The validation, configuration-snapshot and startup-failure-policy fixes documented here are included in 2.1.0. See [2.1.0 change history](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration#210-fixes-and-additions).
 
 ## Time-cursor pagination
 
@@ -157,6 +159,8 @@ Time-cursor and composite-cursor pagination do not issue a total-count query: `t
 
 Before sending a request, the InfluxDB 1.x native-query entry point permits only a single `SELECT`, `SHOW` or `EXPLAIN [ANALYZE] SELECT`, with one optional trailing semicolon. It rejects unquoted `INTO`, multiple statements and mutation/administrative commands. Keywords, semicolons and escaped quotes inside quoted text are preserved correctly. To avoid lexical ambiguity, comments, backticks and unquoted `/`, including regular expressions and division, are unsupported. Use the borrowed official client directly for such advanced syntax and manage its read/write semantics yourself. InfluxDB 1.x GET /query does not reliably prevent mutations; the HTTP method cannot replace this validation.
 
+The local OpenGemini in 2.1.0 uses the same single-statement InfluxQL entry-point restrictions. Only structured common `query(...)` and `count(...)`, with an explicit measurement, normalize the exact `measurement not found` query error to empty rows or zero. Native `executeQuery(...)` preserves query errors because a single statement may contain multiple measurements or subqueries. Borrowed compatible-client queries retain the server error DTO and bypass adapter limits. The stable `org.influxdb.InfluxDB` proxy bridges only `ping()` / `version()` to the real `X-Geminidb-Version` header. New measurement/tag-series visibility after acknowledgment is asynchronous; establish the expected point's visibility with a deadline before paginating when required. Adapter queries do not transparently retry empty results. See [OpenGemini integration](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini).
+
 Both native SQL and fluent queries obey adapter result limits. Native queries exceeding `max-query-rows`, default 10000, throw `QUERY_ERROR` instead of returning a truncated success. Time-cursor / composite-cursor pagination may read one additional probe row to determine whether another page exists; ordinary lists and offset pages receive no extra allowance. Application `limit/pageSize` remains restricted to 1–10000, and actual results must also fit the selected backend's `max-query-rows`.
 
 IoTDB reads incrementally, closing the result handle and returning the Session when the limit is exceeded. InfluxDB parses JSON incrementally and limits the decompressed response body to 16 MiB by default, including whitespace and syntax characters, without first loading the whole HTTP body into memory. Failure never returns collected partial rows. Error responses are read only up to 8 KiB. Use a time range and LIMIT in SQL as well; client protection does not impose a database execution-resource quota.
@@ -276,3 +280,7 @@ LIMIT 100;
 ---
 
 ← [Fluent queries and aggregation](https://github.com/AlanDevise/TsGate/wiki/EN-Queries) · [Mapping and backend limits](https://github.com/AlanDevise/TsGate/wiki/EN-Mapping-and-Backend-Limits) →
+
+## OpenGemini in 2.1.0
+
+TsGate 2.1.0 includes the independent OpenGemini adapter and starter. See [OpenGemini integration](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini) for configuration, default-engine limits and exact-version testing, and [2.1.0 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.0) for migration requirements.

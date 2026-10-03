@@ -2,18 +2,24 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Mapping-and-Backend-Limits) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Mapping-and-Backend-Limits)
 
+> **TsGate 2.1.0：** 本页使用 `com.alandevise.tsgate.*`。从 2.0.0 升级时须更新 import、反射类名和包扫描配置，并重新编译。Central 2.0.0 保留 `com.alandevise.tsdb.*`。详见[迁移步骤](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration#210-java-包名迁移)与[发布状态](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing#tsgate-210-发布状态)。
+
 ## 后端能力与边界
 
-| 能力 | IoTDB 表模型 | InfluxDB 3 Core | InfluxDB OSS 1.x |
-|---|---|---|---|
-| POJO / 批量写入、普通读、tag/field 过滤 | 支持 | 支持 | 支持 |
-| 原生查询语言 | SQL | SQL | InfluxQL |
-| 时间游标 / offset 分页 | 支持 | 支持 | 支持；相同时间多行仍需注意游标的固有限制 |
-| FIELD 排序 / 严格复合游标 | 支持 | 支持 | 明确报 `UNSUPPORTED_OPERATION` |
-| 聚合 / tag 分组 / UTC 或固定偏移窗口 | 支持 | 支持 | 支持；窗口聚合必须显式设置起止时间 |
-| 地区时区自然日 / DST | 有界 CASE 自然日分桶 | 有界 CASE 自然日分桶 | 暂不支持地区日历窗口，明确报错 |
-| 分页总数 | 服务端 COUNT / 子查询 | 服务端 COUNT / 子查询 | 流式扫描逻辑结果行计数，受响应字节上限保护 |
-| 原生 client Bean | `ITableSessionPool` | `com.influxdb.v3.client.InfluxDBClient` | `org.influxdb.InfluxDB` |
+| 能力 | IoTDB 表模型 | InfluxDB 3 Core | InfluxDB OSS 1.x | openGemini 默认引擎 |
+|---|---|---|---| --- |
+| POJO / 批量写入、普通读、tag/field 过滤 | 支持 | 支持 | 支持 | 支持 |
+| 原生查询语言 | SQL | SQL | InfluxQL | InfluxQL |
+| 时间游标 / offset 分页 | 支持 | 支持 | 支持；相同时间多行仍需注意游标的固有限制 | 支持；相同时间多行仍需注意游标的固有限制 |
+| FIELD 排序 / 严格复合游标 | 支持 | 支持 | 明确报 `UNSUPPORTED_OPERATION` | 明确报 `UNSUPPORTED_OPERATION` |
+| 聚合 / tag 分组 / UTC 或固定偏移窗口 | 支持 | 支持 | 支持；窗口聚合必须显式设置起止时间 | 支持；窗口聚合必须显式设置起止时间 |
+| 地区时区自然日 / DST | 有界 CASE 自然日分桶 | 有界 CASE 自然日分桶 | 暂不支持地区日历窗口，明确报错 | 暂不支持地区日历窗口，明确报错 |
+| 分页总数 | 服务端 COUNT / 子查询 | 服务端 COUNT / 子查询 | 流式扫描逻辑结果行计数，受响应字节上限保护 | 流式扫描逻辑结果行计数，受响应字节上限保护 |
+| 原生 client Bean | `ITableSessionPool` | `com.influxdb.v3.client.InfluxDBClient` | `org.influxdb.InfluxDB` | 兼容的 `org.influxdb.InfluxDB` |
+
+openGemini 一列描述 2.1.0 适配器，组合复用 InfluxDB1 兼容实现并保留统一查询边界，范围为已验证的 1.4.1/1.5.2 默认引擎部署，不覆盖 COLUMNSTORE、Arrow 或全部原生功能。准确验证范围见 [OpenGemini 接入指南](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)。
+
+本地 OpenGemini 扩展另有 measurement 名预检、精确空表错误归一与原生健康桥接。新 measurement/tag series 的索引可能在写入确认后才对查询可见，需要读到具体数据点的业务应设置截止时间并在读侧轮询。只有精确的 `measurement not found` 错误会在明确指定 measurement 的结构化统一 `query` 中转为空行、`count` 中转为零；原生 `executeQuery` 与借用原生 client 的 DTO 保留服务端错误，包括多个 measurement 或子查询的错误。measurement 名含 `,`、`;`、`/`、`\`，等于 `.` / `..` 或含不可打印字符时，整个批次在 I/O 前被拒绝。兼容原生 client 的稳定代理用真实 `X-Geminidb-Version` 响应头处理 `ping()` / `version()`，其他原生方法照常委托。
 
 InfluxDB 3 严格游标兼容性取决于服务端与 SQL 策略组合：`tsdb.influxdb.strict-cursor-sql` 默认 `or`，`union-all` 是结构化续页的显式替代方案。应使用[兼容性与验证](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation)列出的准确组合，不能认为所有 3.x 均支持两种查询形态。该开关不会改写原生 SQL，也不会为 InfluxDB 1.x 增加严格游标。`union-all` 模式对严格游标与聚合的组合报 `UNSUPPORTED_OPERATION`，包括第一页。
 
@@ -36,7 +42,7 @@ InfluxDB 1.x 的物理时间列固定为 `time`，不支持自定义时间列；
 - 返回列多于承接对象字段时会被忽略；承接对象字段找不到返回列时保留构造后的字段值。
 - `long/int/short/byte/BigInteger` 转换要求整数精确可表示：非法文本、小数截断和越界均抛 `METADATA_ERROR`，不会用 0 或 null 替代错误值。
 - boolean 文本仅接受忽略大小写及首尾空白的 `true` / `false`；其他文本（包括 `1`、`yes`）报错，不会静默变为 false。
-- float / double 拒绝 NaN、Infinity、溢出和非零值下溢为 0；普通 IEEE 754 舍入仍存在。两个 InfluxDB adapter 均按 BigDecimal 解析 JSON 小数，避免解析阶段先转 Double；映射到 BigDecimal 可保留响应提供的十进制数字，无法恢复数据库存储前已损失的精度。已经由其他来源读取成 Float / Double 的值只保留该二进制值，不能恢复原始精度。
+- float / double 拒绝 NaN、Infinity、溢出和非零值下溢为 0；普通 IEEE 754 舍入仍存在。两个 InfluxDB adapter 与 openGemini 兼容适配器均按 BigDecimal 解析 JSON 小数，避免解析阶段先转 Double；映射到 BigDecimal 可保留响应提供的十进制数字，无法恢复数据库存储前已损失的精度。已经由其他来源读取成 Float / Double 的值只保留该二进制值，不能恢复原始精度。
 - `Instant` 文本转换保留纳秒；long / Date 的时间语义是毫秒。源 null 映射到引用类型仍为 null，映射到 primitive 保留构造后的字段值。
 - 映射异常包含字段、源类型、目标类型等上下文，底层转换异常保留为 cause。
 
@@ -50,10 +56,15 @@ InfluxDB 1.x 的物理时间列固定为 `time`，不支持自定义时间列；
 
 - 当前只支持 IoTDB 表模型，不支持 IoTDB 树模型转换口子。
 - 统一 `TGTemplate` 面向当前唯一启用的 adapter；允许同时引入多个依赖，但不支持同时启用多个后端或双写。
-- 链式查询按[后端能力表](https://github.com/AlanDevise/TsGate/wiki/ZH-Mapping-and-Backend-Limits#后端能力与边界)提供支持；复杂 JOIN、子查询、数据库私有函数等应使用 `executeQuery(...)` 或官方
-  client。
+- 链式查询按[后端能力表](https://github.com/AlanDevise/TsGate/wiki/ZH-Mapping-and-Backend-Limits#后端能力与边界)提供支持；复杂 JOIN、子查询、数据库私有函数等应使用 `executeQuery(...)` 或借用的原生 client，并遵循对应入口限制。
 - 同一字段在同一库表中应保持稳定类型，避免 IoTDB 类型冲突或 InfluxDB field 类型混淆。
 
 ---
 
 ← [分页与原生查询](https://github.com/AlanDevise/TsGate/wiki/ZH-Pagination-and-Native-Queries) · [兼容性、验证与成熟度](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation) →
+
+## 2.1.0 中的 OpenGemini
+
+实测 1.4.1/1.5.2 的 Influx 兼容 HTTP 写入路径会先把整数字段转换为 float64，再存储为整数。整数协议后缀也不能避免这一转换：`9007199254740993i` 读回为 `9007199254740992`。因此 OpenGemini 适配器在 I/O 前检查整个批次，只接受 signed-int64 范围内且可由 IEEE 754 float64 精确表示的整数字段。`-2^53` 至 `2^53` 之间的整数全部精确；`2^53+2`、`Long.MIN_VALUE` 等部分更大绝对值的整数也精确。`2^53+1`、`Long.MAX_VALUE` 和 `Long.MIN_VALUE+1` 在写前返回 `ARGUMENT_ERROR`、`NOT_COMMITTED`、零物理请求，不强制转换，也不编码成字符串。公共结构化 query/count 同样预检整数过滤字面量，包括 IN/BETWEEN 的每个值，避免服务端数值比较舍入后错误匹配。 极大整数型 BigDecimal 过滤值先与 signed-int64 边界比较再转换为整数，避免超大指数绕过检查或触发无界展开。Float/Double 及非整数查询字面量仍遵循普通浮点语义；已有 BigDecimal 字段校验继续生效。Epoch 毫秒时间戳走独立的时间路径。原生 SQL 与借用原生客户端写入绕过这些检查，保留服务端精度边界；该校验也不保证聚合累加无溢出或浮点运算精确。此限制针对本次 HTTP 适配，不代表 openGemini 的所有引擎或其他写入协议。
+
+TsGate 2.1.0 包含独立的 OpenGemini adapter 与 starter。配置、默认引擎边界及准确版本测试见 [OpenGemini 接入指南](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)，迁移要求见 [2.1.0 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.0)。

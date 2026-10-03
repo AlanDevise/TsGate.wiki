@@ -2,9 +2,33 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration)
 
+> **TsGate 2.1.0：** 本页使用 `com.alandevise.tsgate.*`。从 2.0.0 升级时须更新 import、反射类名和包扫描配置，并重新编译。Central 2.0.0 保留 `com.alandevise.tsdb.*`。详见[迁移步骤](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration#210-java-包名迁移)与[发布状态](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing#tsgate-210-发布状态)。
+
+## 2.1.0 Java 包名迁移
+
+TsGate 2.1.0 将全部 Java 包由 `com.alandevise.tsdb.*` 迁移为 `com.alandevise.tsgate.*`，源码与测试目录前缀由 `com/alandevise/tsdb/` 改为 `com/alandevise/tsgate/`。已发布的 2.0.0 制品保留旧包名。本次按维护者选择使用 **2.1.0**；包名变更实际不兼容旧二进制，次版本号不免除迁移要求。
+
+| 2.0.0 | 2.1.0 |
+|---|---|
+| `com.alandevise.tsdb.annotation.TGMeasurement` | `com.alandevise.tsgate.annotation.TGMeasurement` |
+| `com.alandevise.tsdb.core.TGTemplate` | `com.alandevise.tsgate.core.TGTemplate` |
+| `com.alandevise.tsdb.adapter.TSDBAdapter` | `com.alandevise.tsgate.adapter.TSDBAdapter` |
+| `src/main/java/com/alandevise/tsdb/` | `src/main/java/com/alandevise/tsgate/` |
+| `src/test/java/com/alandevise/tsdb/` | `src/test/java/com/alandevise/tsgate/` |
+
+业务应用及依赖库须更新 import 与全限定类名，包括注解、模板、适配器接口、模型、配置和异常类型。同时更新反射类名、`@ComponentScan` / 包扫描设置、显式 Spring 配置导入，以及业务资源文件中引用旧类名的条目。查询 SQL 日志的分类改为 `com.alandevise.tsgate.adapter.impl`，显式配置过旧日志分类时也须同步调整。使用完整的 2.1.0 制品集合重新编译应用和依赖库。
+
+这次包名变更不兼容旧包的二进制：不保留旧包类或转发别名。按 `com.alandevise.tsdb.*` 编译的应用或依赖库，必须更新引用并重新编译后才能链接迁移后的 JAR。应用与依赖库应统一使用同一命名空间的 TsGate 制品。 [纯包名迁移提交 `2cecd41`](https://github.com/AlanDevise/TsGate/commit/2cecd41e302df2bc2b4198c064bd1ae2a0441c25) 与功能变更分开记录；91 个既有 Java 文件均被识别为改名，并通过 Git 历史跟踪检查，旧历史可继续查询。
+
+使用 `git log --follow -- path/to/File.java` 可沿改名继续查询旧路径的提交。根目录 `.git-blame-ignore-revs` 只列出本次机械迁移提交，GitHub blame 可跳过它并保留此前的行归属。本地查看时可显式执行 `git blame --ignore-revs-file .git-blame-ignore-revs -- path/to/File.java`，无需修改用户 Git 配置。详见 [GitHub blame 官方说明](https://docs.github.com/en/repositories/working-with-files/using-files/viewing-and-understanding-files#ignore-commits-in-the-blame-view)。
+
+Maven groupId 仍为 `io.github.alandevise`；artifactId、`tsdb.*` YAML 配置键、`tgTemplate` Bean 名、`TG*` / `TSDB*` 类型名，以及 Template → adapter SPI → 后端主干设计均保持不变。不要把 YAML 配置改为 `tsgate.*`。父 POM、BOM 与模块依赖统一为 2.1.0，不替换或重新发布 Central 2.0.0。2.1.0 同时纳入下文所列行为修复与 OpenGemini 支持。
+
+既有 JSON/XML 报告、日志、源码清单及不可变源码链接保留实际测试快照。迁包后的回归单独记录于 `.local-test/package-migration-20261003/`，验证新命名空间而不改写历史证据。最终 2.1.0 发行构建验证与发布结果另见[测试与发布](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing)。
+
 ## 显式启用后端
 
-三个后端默认关闭。业务直接在 `application.yml` 中填写连接参数，并将所需后端的 `enable` 显式设为 `true`；无需配置 `spring.profiles.active`，也无需为其他后端填写 `enable: false`。省略 `enable` 或设置为 `false` 均不启用，即使保留了连接参数。Spring profile 是业务可选的配置组织方式，不是 TsGate 的要求。
+四个后端默认关闭。业务直接在 `application.yml` 中填写连接参数，并将所需后端的 `enable` 显式设为 `true`；无需配置 `spring.profiles.active`，也无需为其他后端填写 `enable: false`。省略 `enable` 或设置为 `false` 均不启用，即使保留了连接参数。Spring profile 是业务可选的配置组织方式，不是 TsGate 的要求。
 
 ## 数据库与组件升级
 
@@ -14,7 +38,7 @@
 2. 在升级分支锁定新的客户端和 Docker 镜像版本；重新构建 TsGate 时 IoTDB 修改 `iotdb.version`；业务应用应采用下文的实际依赖坐标覆盖方式。InfluxDB 3 修改 `influxdb3-java.version` 并核对 Arrow / Netty / gRPC / OkHttp / Jackson；InfluxDB 1.x 更新其 `influxdb-java` 依赖并核对 OkHttp / Jackson。检查最终 dependency tree。
 3. 同时验证当前最低支持服务端和计划升级服务端：写入/查询、原生客户端、分页计数、空值和精度、批次部分失败、连接断开恢复、关闭并发、DST 窗口及数量/字节限制。再执行[兼容性与验证](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation)所列 JDK / Boot 消费者矩阵。
 4. SQL 或协议变更优先在后端模块适配；保留旧版本分支或能力检测必须有双版本测试。若无法维持旧版支持，应明确提高最低版本，并在中英文 Wiki 中给出迁移步骤。
-5. 按下表选组件版本，七个 JAR 模块及独立 BOM 的版本保持一致；同步更新中英文 Wiki 的兼容矩阵、依赖示例、配置与变更记录，以及两份仓库概览 README 后发布。保留旧制品，升级应用前在独立环境验证并准备回退。
+5. 按下表选组件版本，全部当前源码 JAR 模块及独立 BOM 的版本保持一致；同步更新中英文 Wiki 的兼容矩阵、依赖示例、配置与变更记录，以及两份仓库概览 README 后发布。保留旧制品，升级应用前在独立环境验证并准备回退。
 
 | 组件版本 | 使用情形 | 例子 |
 |---|---|---|
@@ -22,11 +46,11 @@
 | MINOR `2.x.0` | 向后兼容的新功能、可选配置、增加服务端支持，或降低 Java 基线 | 新增可配置查询保护 |
 | MAJOR `3.0.0` | 不兼容公共 API/行为变化，移除后端，或提高最低 Java / Boot / 服务端要求 | 要求 Java 21，移除 IoTDB 2.0.10 支持 |
 
-上游客户端即使只升 PATCH，也可能影响 SQL、内存或运行时依赖；组件版本按实际兼容性决定，不机械照搬上游版本。
+本次发行明确使用 2.1.0，但命名空间变更仍不兼容旧二进制，须完成上面的迁移。对于后续发行，上游客户端即使只升 PATCH，也可能影响 SQL、内存或运行时依赖；组件版本按实际兼容性决定，不机械照搬上游版本。
 
 ## Maven 坐标
 
-TsGate 制品使用 Maven groupId `io.github.alandevise`，对应维护者 `AlanDevise` 的 GitHub 身份。父 POM、`tsgate-bom` 与七个 JAR 模块统一使用版本 `2.0.0`。Java 包名为 `com.alandevise.tsdb.*`；Maven 坐标与 Java 包名分别承担不同用途。
+TsGate 制品使用 Maven groupId `io.github.alandevise`，对应维护者 `AlanDevise` 的 GitHub 身份。2.1.0 对齐父 POM、独立 `tsgate-bom` 及九个 JAR 模块，其中包含新增的 OpenGemini adapter/starter；Java 包为 `com.alandevise.tsgate.*`。历史 2.0.0 发行包含七个 JAR 模块并使用 `com.alandevise.tsdb.*`，继续保留原制品。Maven 坐标与 Java 包名分别承担不同用途。
 
 ## 查询与生命周期契约
 
@@ -43,12 +67,12 @@ SPI 默认方法 `normalizeColumnIdentifier` 保留大小写，有列名折叠�
 
 | 公共类型 | 用途 | 包路径 |
 |---|---|---|
-| `TGMeasurement` | 将 POJO 映射到 measurement/表 | `com.alandevise.tsdb.annotation` |
-| `TGTime` | 标识时间戳字段 | `com.alandevise.tsdb.annotation` |
-| `TGTag` | 映射 tag 字段 | `com.alandevise.tsdb.annotation` |
-| `TGField` | 映射数值或其他业务字段 | `com.alandevise.tsdb.annotation` |
-| `TGTemplate` | 提供写入与查询操作 | `com.alandevise.tsdb.core` |
-| `TGQueryBuilder<T>` | 为实体类型构建查询 | `com.alandevise.tsdb.core` |
+| `TGMeasurement` | 将 POJO 映射到 measurement/表 | `com.alandevise.tsgate.annotation` |
+| `TGTime` | 标识时间戳字段 | `com.alandevise.tsgate.annotation` |
+| `TGTag` | 映射 tag 字段 | `com.alandevise.tsgate.annotation` |
+| `TGField` | 映射数值或其他业务字段 | `com.alandevise.tsgate.annotation` |
+| `TGTemplate` | 提供写入与查询操作 | `com.alandevise.tsgate.core` |
+| `TGQueryBuilder<T>` | 为实体类型构建查询 | `com.alandevise.tsgate.core` |
 
 `TGTemplate.query(...)` 为每次查询创建 `TGQueryBuilder<T>`。实体使用 `@TGMeasurement("telemetry")`，并按字段用途配置 `TGTime`、`TGTag`、`TGField`；完整 [POJO 与注入示例](https://github.com/AlanDevise/TsGate/wiki/ZH-Writes-and-Errors)见写入说明。
 
@@ -57,9 +81,9 @@ SPI 默认方法 `normalizeColumnIdentifier` 保留大小写，有列名折叠�
 业务提供自己的 `TGTemplate` 后，starter 按类型退让，不再创建模板。自定义模板的 Bean 名应与注入点一致。例如，可在业务配置类中声明以下 Bean 工厂方法：
 
 ```java
-import com.alandevise.tsdb.core.TGTemplate;
-import com.alandevise.tsdb.adapter.TSDBAdapter;
-import com.alandevise.tsdb.metadata.TSDBMetadataResolver;
+import com.alandevise.tsgate.core.TGTemplate;
+import com.alandevise.tsgate.adapter.TSDBAdapter;
+import com.alandevise.tsgate.metadata.TSDBMetadataResolver;
 import org.springframework.context.annotation.Bean;
 
 @Bean
@@ -97,7 +121,7 @@ IoTDB 官方 [Java 原生接口指南](https://iotdb.apache.org/zh/UserGuide/lat
     <dependency>
         <groupId>io.github.alandevise</groupId>
         <artifactId>tsgate-iotdb-spring-boot-starter</artifactId>
-        <version>2.0.0</version>
+        <version>2.1.0</version>
     </dependency>
 </dependencies>
 ```
@@ -132,14 +156,16 @@ mvn help:effective-pom
 
 UNION 各分支携带相同业务条件，使用互斥的字典序比较，再统一做外层排序和分页。能够由游标时间与显式 `timeRange` / `startTime` / `endTime` 边界证明为空的分支会被省略，但不分析任意过滤表达式或改写原生 SQL。补齐后的每个游标键最多产生一个分支，可能增加扫描和排序；在已经支持 `or` 的新版服务端上启用前，应评估真实数据量与时间范围。切换 SQL 策略不要求升级客户端依赖。某个服务端/策略组合通过，不代表其他版本、Enterprise 等其他产品或所有原生 SQL 都得到认证。
 
-## 尚未发布的源码修复（2026-10-03）
+## 2.1.0 修复与新增能力
 
-本节描述已发布 2.0.0 制品之后的源码更新；本次提交不发布新的 Maven Central 版本，也不更改 Java、Spring Boot、SDK 或服务端基线。Template → adapter SPI → 后端的主干设计保持不变。
+2.1.0 纳入 2.0.0 之后的以下修复，并新增 OpenGemini 支持。Java 17、已说明的 Spring Boot/客户端基线及 Template → adapter SPI → 后端主干设计保持不变。包名迁移、准确后端范围和验证状态见 [2.1.0 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.0)。
 
 - 严格游标原始输入保留到校验阶段，null 值、空白键、多余键及规范化重名键会报 `ARGUMENT_ERROR`，不再被丢弃；null/空 map 仍表示第一页。
 - InfluxDB 3、IoTDB starter 在资源初始化失败时正确遵守 `fail-fast=false`，原生客户端可选注入不可用，与 InfluxDB 1.x 一致；手动重试初始化不会自动重建此前不可用的 Spring 原生客户端 Bean。
-- 三个 adapter 都在构造时捕获完整配置快照。Properties 修改应放在构造之前；修改或修正配置需要新实例。临时初始化失败重试与 IoTDB 恢复继续使用原快照。
-- 直接结构化查询统一在 I/O 前拒绝 null query、非正 limit、负 offset 和逆序时间范围；count 仍忽略分页/游标。
+- 四个 adapter 都在构造时捕获完整配置快照。Properties 修改应放在构造之前；修改或修正配置需要新实例。临时初始化失败重试与 IoTDB 恢复继续使用原快照。
+- 直接结构化查询统一在 I/O 前拒绝 null query、非正 limit、负 offset 和逆序时间范围；count 仍忽略分页/游标，公共默认 count 实现也将 null query 归类为 `ARGUMENT_ERROR`。
+- 新增 OpenGemini adapter/starter 与 BOM 集成，目标为 1.4.1/1.5.2 默认引擎的单节点及三节点三副本集群。整批 measurement/整数校验、准确的缺失 measurement 处理、兼容原生客户端健康/版本、生命周期和有界查询见 [OpenGemini 接入指南](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)。
+- 全部 Java 包、Spring 自动装配元数据、反射类名、可移植运行器全限定类名及生成文档检查迁移为 `com.alandevise.tsgate.*`。
 
 可选注入、迁移细节与准确测试组合见[配置](https://github.com/AlanDevise/TsGate/wiki/ZH-Configuration)、[分页](https://github.com/AlanDevise/TsGate/wiki/ZH-Pagination-and-Native-Queries)及[验证证据](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation)。
 
@@ -168,3 +194,7 @@ UNION 各分支携带相同业务条件，使用互斥的字典序比较，再�
 ---
 
 ← [兼容性、验证与成熟度](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation)
+
+## 2.1.0 中的 OpenGemini
+
+TsGate 2.1.0 包含独立的 OpenGemini adapter 与 starter。配置、默认引擎边界及准确版本测试见 [OpenGemini 接入指南](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)，迁移要求见 [2.1.0 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.0)。
