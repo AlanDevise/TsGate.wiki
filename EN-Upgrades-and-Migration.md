@@ -2,7 +2,18 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration)
 
-**Current source: 2.1.1, released on GitHub only. Maven Central remains at 2.1.0.** The 2.1.1 changes require a local source installation; see [2.1.1 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1).
+**Current source: 2.1.2; local release verification passed, GitHub CI and publication pending. Maven Central remains at 2.1.0.** Use a locally installed 2.1.2 source build for these changes; see [2.1.2 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2).
+
+## 2.1.2 fixes and upgrade guidance
+
+Version 2.1.2 keeps the public APIs, Java 17 baseline, client versions and `TGTemplate` → `TSDBAdapter` → backend design. It fixes automatic HTTP redirects, missing InfluxDB 3 JSON responses and aggregate result-name collisions; it adds a combined HTTP application-batch byte budget and class-lifecycle POJO read-plan reuse.
+
+- Configure the final HTTP endpoint. A deployment that previously relied on a 3xx response must route to its final service or ingress before upgrading.
+- HTTP application batches default to a 64 MiB combined prepared UTF-8 payload budget. Split an oversized application batch, or explicitly raise positive `max-batch-bytes` after assessing memory. Requests are never submitted before full-batch preflight completes.
+- Choose distinct aggregate aliases and grouping tag names after backend normalization. `window_start` is reserved only for a generated time-window output. IoTDB case variants collide; Influx case-distinct names remain valid. InfluxDB 1.x/OpenGemini additionally reserve the implicit aggregate response column `time`, while `Time` stays distinct; this does not reserve `time` on the two SQL adapters.
+- An absent or blank InfluxDB 3 HTTP response now fails as `QUERY_ERROR`; a valid `[]` remains empty success. POJO mapping priority and conversion semantics remain unchanged.
+
+Version 2.1.2 is intended for GitHub-only distribution; this task does not authorize or perform Maven Central publication. Central remains at 2.1.0. After the tag is published, install aligned 2.1.2 modules/BOM from source before declaring those coordinates. Current verification and publication status is recorded in [2.1.2 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2). Historical 2.1.0/2.1.1 evidence is retained separately.
 
 ## Explicit backend activation
 

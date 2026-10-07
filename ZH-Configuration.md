@@ -2,7 +2,19 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Configuration) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Configuration)
 
-**当前源码版本为 2.1.1，仅在 GitHub 发布；Maven Central 仍为 2.1.0。** 使用 2.1.1 的修改须先从源码安装到本地 Maven 仓库，见 [2.1.1 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.1)。
+**当前源码版本为 2.1.2；本地发行验证通过，GitHub CI 与发布待完成，Maven Central 仍为 2.1.0。** 使用这些修改须先从源码安装 2.1.2，见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)。
+
+## 2.1.2 的 HTTP 批次字节预算
+
+| 配置项 | 默认值与范围 |
+|---|---|
+| `tsdb.influxdb.max-batch-bytes` | `67108864`（64 MiB），一个 InfluxDB 3 应用批次预生成 UTF-8 payload 的合计字节 |
+| `tsdb.influxdb1.max-batch-bytes` | `67108864`（64 MiB），InfluxDB 1.x 的相同范围 |
+| `tsdb.opengemini.max-batch-bytes` | `67108864`（64 MiB），OpenGemini 的相同范围 |
+
+配置必须为正数，并进入适配器构造时的配置快照。超过应用批次预算时返回 `ARGUMENT_ERROR`、`NOT_COMMITTED`，请求数为零。应与物理请求边界、记录数上限、解压后的查询响应字节预算分别理解；IoTDB 没有新增此字节预算配置。详见[写入与错误](https://github.com/AlanDevise/TsGate/wiki/ZH-Writes-and-Errors#212-的-http-写入预算与重定向)。
+
+统一 HTTP 适配路径不自动跟随重定向。URL 应指向最终服务或由部署方管理的入口；没有新增 YAML 开关恢复自动重定向，应在适配器外配置路由，不依赖自动请求重放。
 
 本页涉及的输入校验、配置快照和初始化失败策略修复纳入 2.1.0；详见 [2.1.0 变更记录](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration#210-修复与新增能力)。
 
@@ -110,6 +122,7 @@ tsdb:
     database: tsdb
     strict-cursor-sql: or
     max-batch-records: 10000
+    max-batch-bytes: 67108864
     max-query-rows: 10000
     max-query-response-bytes: 16777216
     http-client:
@@ -136,6 +149,7 @@ tsdb:
     database: tsdb
     retention-policy: ""
     max-batch-records: 10000
+    max-batch-bytes: 67108864
     max-query-rows: 10000
     max-query-response-bytes: 16777216
     http-client:
@@ -162,6 +176,7 @@ tsdb:
     database: tsdb
     retention-policy: ""
     max-batch-records: 10000
+    max-batch-bytes: 67108864
     max-query-rows: 10000
     max-query-response-bytes: 16777216
     http-client:

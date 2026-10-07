@@ -2,11 +2,19 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)
 
-**Current source: 2.1.1, released on GitHub only. Maven Central remains at 2.1.0.** The 2.1.1 changes require a local source installation; see [2.1.1 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1).
+**Current source: 2.1.2; local release verification passed, GitHub CI and publication pending. Maven Central remains at 2.1.0.** Use a locally installed 2.1.2 source build for these changes; see [2.1.2 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2).
+
+## OpenGemini changes in 2.1.2
+
+The common HTTP path and the adapted native `ping()` / `version()` health requests disable automatic redirects; the common write path also inherits the 64 MiB combined prepared application-batch budget (`tsdb.opengemini.max-batch-bytes`, positive bytes). Over-budget batches fail before I/O as `ARGUMENT_ERROR` / `NOT_COMMITTED`. Structured aggregate names are unique after case-preserving normalization; query and count reject collisions before I/O. Existing integer precision preflight, exact missing-measurement normalization, native-client ownership, unsupported strict cursors and asynchronous series visibility remain unchanged.
+
+Version 2.1.2 does not add a new engine, server version, topology or alternate SDK. Its actual four-deployment regression is recorded in [2.1.2 verification evidence](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2#verification-evidence); historical pass counts below must not be presented as a rerun. The initial source-build cluster attempts for both versions recorded three errors in total, including uncertain writes; their evidence is retained under `history/pre-readiness/`. The first readiness gate had a separate 1.4.1 log-field assumption defect and was interrupted with successful cleanup; its evidence remains in `history/readiness-v1/`. Final source `2ba077a` corrects only version-specific test observation. Its fresh full matrix passed all four deployments, 46 cases each (184 total), with zero failures/errors/skips, unchanged source/Git identities and all owned containers/networks removed.
+
+InfluxDB 1.x and OpenGemini aggregate responses also include the implicit physical `time` column, so an exact aggregate alias or grouping tag named `time` is rejected before I/O. Case-distinct `Time` remains available. This protocol-specific reservation does not add a reserved `time` alias to IoTDB or InfluxDB 3.
 
 ## OpenGemini integration
 
-TsGate 2.1.0 adds independent OpenGemini adapter and starter modules and manages them in the 2.1.0 BOM. The existing Central 2.0.0 artifacts do not contain these modules. For direct Maven Central integration, use aligned 2.1.0 dependencies. To use the current 2.1.1 fixes, first install `v2.1.1` locally and align all TsGate dependencies/BOM at 2.1.1. [Release status](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing#tsgate-210-release-status) is separate from compatibility validation.
+TsGate 2.1.0 adds independent OpenGemini adapter and starter modules and manages them in the 2.1.0 BOM. The existing Central 2.0.0 artifacts do not contain these modules. For direct Maven Central integration, use aligned 2.1.0 dependencies. To use the current 2.1.2 fixes, first install `v2.1.2` locally and align all TsGate dependencies/BOM at 2.1.2. [Release status](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing#tsgate-210-release-status) is separate from compatibility validation.
 
 The adapter targets openGemini **1.5.2** and **1.4.1**, using the default storage engine's InfluxQL interface. It implements the existing `TSDBAdapter` contract and exposes the same `TGTemplate`, `TGQueryBuilder`, `TG*` annotations and error/result types as the other backends. The backend changes only the dependency, configuration and native query dialect. The shared SPI, business POJO mapping and query model are unchanged.
 
@@ -36,6 +44,7 @@ tsdb:
     password: ""
     retention-policy: ""
     max-batch-records: 10000
+    max-batch-bytes: 67108864
     max-query-rows: 10000
     max-query-response-bytes: 16777216
     http-client:
@@ -75,6 +84,17 @@ Direct integration uses `OpenGeminiProperties`, optional `OpenGeminiHttpClientPr
 Both topologies use the same business API and YAML shape. For a cluster, `url` is a reachable `ts-sql` endpoint or a deployment-managed load balancer. The adapter does not discover meta/store nodes or automatically replay a failed write through another SQL endpoint. Configure any ingress routing and failover in the deployment. HTTP connection-failure retries default to false for this backend so uncertain writes are not silently retried by the transport.
 
 The local cluster fixture runs three separate Docker containers, each with one `ts-meta`, one `ts-store` and one `ts-sql`. Cluster readiness requires three registered meta nodes and three registered stores, followed by cross-endpoint write/read verification. Three independent single-node databases do not count as a cluster. The fixture records server versions, image/source provenance, membership and readback results.
+
+### Test database readiness in 2.1.2
+
+Healthy cluster membership and metadata do not establish readiness of a newly created database's data-Raft peers. The owned three-replica fixture observes initial transfers after each test `CREATE DATABASE` and before its first write, using a read-only, version-specific gate with a 45-second deadline:
+
+- **1.5.2:** require the exact target database/partition completion records from the three stores, uniquely covering partitions `{0,1,2}`.
+- **1.4.1:** bind to the official binary's exact commit `42678b4a23e0c7921548f6ceacb812659591d0bf` and one complete, unrotated startup log per store. Its finish messages lack database/partition fields, so they are not assigned to a database. Instead, the full log must balance all initial-transfer and explicitly logged RPC starts against anonymous finishes, using each record's `repeated` count. Explicit target-database init records must uniquely cover `{0,1,2}` across the three stores; the balanced ledgers must remain identical in two observations. Missing, ambiguous, malformed or incompatible evidence fails the gate.
+
+This is an initial readiness observation for a controlled, exclusive, serial fixture. Buffered logs and subsequent background RPCs mean it cannot provide an atomic health snapshot or guarantee continued availability. Single-node tests do not need it. The dedicated matrix runner supplies absolute fixture script/state paths automatically; external SQL URLs alone do not provide the owned-log evidence required by these cluster tests.
+
+This preparation writes no warmup points, changes no server settings, forces no leadership transfer and replays no writes. Production adapters still connect to external three-replica clusters without Docker/log access. New-series index visibility remains a separate read-side condition below.
 
 ### Write visibility, measurement names and native health
 

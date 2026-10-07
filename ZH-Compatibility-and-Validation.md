@@ -2,7 +2,11 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation)
 
-**当前源码版本为 2.1.1，仅在 GitHub 发布；Maven Central 仍为 2.1.0。** 使用 2.1.1 的修改须先从源码安装到本地 Maven 仓库，见 [2.1.1 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.1)。
+**当前源码版本为 2.1.2；本地发行验证通过，GitHub CI 与发布待完成，Maven Central 仍为 2.1.0。** 使用这些修改须先从源码安装 2.1.2，见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)。
+
+## 2.1.2 发行验证
+
+最终验证源码 `2ba077a` 修正版本专用集成测试就绪观察，该提交已重新在列明的 JDK 17／21／25 组合下各通过 1,233 项单测、27 JAR／11 POM 无签名制品审计、71 项 Python 运行器／夹具回归及 actionlint；独立的 1.4.1 三数据库就绪诊断和自有资源清理也已通过。全新代表性 Docker 通过 120 项，三个自有容器全部清理；最终 JAR 八场景映射微基准完成，checksum 一致、完整发行 JAR 身份已核对。最终源码 OpenGemini 完整矩阵覆盖 1.4.1／1.5.2 各自单节点及三节点／三副本，每部署 46 项、合计 184 项通过，失败／错误／跳过均为零，自有容器和网络全部清理；父级汇总及代表性后端检查均保留一致的源码／Git 身份。Docker 合计 304 次测试执行。远程 CI 与公开发行仍待完成，不计入已替代版本通过数。[2.1.2 验证记录](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2#验证证据)同时保留首次集群故障与首版门禁缺陷／主动中断、清理通过的事实。此前报告保留在 `history/pre-readiness/` 及 `history/readiness-v1/`；下方历史记录保留原源码／版本范围，GitHub 发布待完成，Maven Central 仍为 2.1.0。
 
 ## 2.1.1 发行验证
 

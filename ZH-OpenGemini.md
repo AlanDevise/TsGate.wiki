@@ -2,11 +2,19 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)
 
-**当前源码版本为 2.1.1，仅在 GitHub 发布；Maven Central 仍为 2.1.0。** 使用 2.1.1 的修改须先从源码安装到本地 Maven 仓库，见 [2.1.1 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.1)。
+**当前源码版本为 2.1.2；本地发行验证通过，GitHub CI 与发布待完成，Maven Central 仍为 2.1.0。** 使用这些修改须先从源码安装 2.1.2，见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)。
+
+## 2.1.2 的 OpenGemini 修改
+
+统一 HTTP 路径及适配后的原生 `ping()`／`version()` 健康请求禁止自动重定向；统一写路径同时继承 64 MiB 应用批次合计预生成字节预算（`tsdb.opengemini.max-batch-bytes`，正数字节）。超预算批次在 I/O 前返回 `ARGUMENT_ERROR`／`NOT_COMMITTED`。结构化聚合输出名按保留大小写的规则保持唯一，query 与 count 均在 I/O 前拒绝冲突。既有整数精度预检、精确的 measurement 缺失归一、原生客户端所有权、不支持严格游标及 series 异步可见性保持。
+
+2.1.2 不新增引擎、服务端版本、部署拓扑或替代 SDK。本轮四部署回归实证见 [2.1.2 验证证据](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2#验证证据)；不得将下方历史通过数视为重跑结果。首次源码构建的两个版本集群共出现 3 项错误，包含提交不明写入；原始证据保留在 `history/pre-readiness/`。首版门禁另有 1.4.1 日志字段假设缺陷，主动中断后清理通过，证据保留在 `history/readiness-v1/`。最终源码 `2ba077a` 仅修正版本专用测试观察，全新完整矩阵四种部署各通过 46 项（共 184 项），失败／错误／跳过均为零，源码／Git 身份一致，自有容器和网络全部清理。
+
+InfluxDB 1.x 与 OpenGemini 的聚合响应还包含隐式物理 `time` 列，因此精确命名为 `time` 的聚合 alias 或分组 tag 在 I/O 前被拒绝；大小写不同的 `Time` 仍可使用。此协议专属保留名不扩大到 IoTDB 或 InfluxDB 3。
 
 ## OpenGemini 接入
 
-TsGate 2.1.0 新增独立的 OpenGemini adapter 与 starter，并在 2.1.0 BOM 中管理。Central 2.0.0 不包含这两个模块。直接从 Maven Central 引入时统一使用 2.1.0；使用本轮 2.1.1 修复前须先将 `v2.1.1` 源码安装到本地，再将全部 TsGate 依赖／BOM 统一为 2.1.1。依赖升级流程见[升级指南](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration)。[发布状态](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing#tsgate-210-发布状态)与兼容性验证分别记录。
+TsGate 2.1.0 新增独立的 OpenGemini adapter 与 starter，并在 2.1.0 BOM 中管理。Central 2.0.0 不包含这两个模块。直接从 Maven Central 引入时统一使用 2.1.0；使用本轮 2.1.2 修复前须先将 `v2.1.2` 源码安装到本地，再将全部 TsGate 依赖／BOM 统一为 2.1.2。依赖升级流程见[升级指南](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration)。[发布状态](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing#tsgate-210-发布状态)与兼容性验证分别记录。
 
 目标版本为 openGemini **1.5.2** 和 **1.4.1**，使用默认存储引擎的 InfluxQL 接口。适配器实现既有 `TSDBAdapter`，业务仍使用相同的 `TGTemplate`、`TGQueryBuilder`、`TG*` 注解及异常、结果类型。切换后端只涉及依赖、配置和原生查询方言；共享 SPI、业务 POJO 映射和查询模型不变。
 
@@ -36,6 +44,7 @@ tsdb:
     password: ""
     retention-policy: ""
     max-batch-records: 10000
+    max-batch-bytes: 67108864
     max-query-rows: 10000
     max-query-response-bytes: 16777216
     http-client:
@@ -75,6 +84,17 @@ PageResult<Reading> page = tgTemplate.query(Reading.class)
 两种部署使用相同的业务 API 与 YAML 结构。集群的 `url` 指向可达的 `ts-sql` 入口或部署提供的负载均衡入口。适配器不发现 meta/store 节点，也不会将失败写入自动重放到其他 SQL 入口；入口路由和故障切换由部署配置负责。本后端的 HTTP 连接失败重试默认关闭，避免传输层悄悄重试提交情况不明的写入。
 
 本地集群夹具使用三个独立 Docker 容器，每个运行一个 `ts-meta`、一个 `ts-store` 和一个 `ts-sql`。就绪条件包含三个注册的 meta 节点及三个 store 节点，然后验证跨入口写入与读取。三个独立的单节点数据库不算集群。夹具记录实际版本、镜像与源码来源、成员及读回结果。
+
+### 2.1.2 的测试数据库就绪条件
+
+集群成员及元数据健康不等于新建数据库的数据 Raft 已就绪。自有三副本夹具在每次测试 `CREATE DATABASE` 后、首次写入前，只读观察初始 transfer，版本专用门禁最多等待 45 秒：
+
+- **1.5.2：** 要求三个 store 中精确目标 database／partition 的完成记录，唯一覆盖 `{0,1,2}`。
+- **1.4.1：** 绑定官方二进制准确提交 `42678b4a23e0c7921548f6ceacb812659591d0bf`，每个 store 须提供完整、未轮转、单次启动的日志。finish 日志没有 database／partition，因此不能把匿名 finish 直接归给某数据库；改为全日志中所有 init transfer 与显式 RPC start 的 `repeated` 合计，须等于匿名 finish 的 `repeated` 合计。精确目标数据库的显式 init 记录在三个节点唯一覆盖 `{0,1,2}`，平衡账本须连续两次观察一致；证据缺失、含糊、格式损坏或版本不符即失败。
+
+这是受控、独占、串行夹具的初始就绪观察。日志缓冲与随后后台 RPC 意味着它不能提供原子健康快照或持续可用保证；单节点无需该门禁。专用矩阵运行器自动传入夹具绝对 script／state 路径，仅外部 SQL URL 无法提供这些集群测试所要求的自有日志证据。
+
+此准备不写预热数据、不改服务端设置、不强制转移 leader、不重放写入。生产适配器仍可连接外部三副本集群，无需 Docker／日志权限；下方新 series 索引可见性属于另一项读取条件。
 
 ### 写入可见性、测量名与原生健康检查
 

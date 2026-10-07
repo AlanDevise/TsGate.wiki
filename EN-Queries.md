@@ -2,9 +2,17 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Queries) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Queries)
 
-**Current source: 2.1.1, released on GitHub only. Maven Central remains at 2.1.0.** The 2.1.1 changes require a local source installation; see [2.1.1 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1).
+**Current source: 2.1.2; local release verification passed, GitHub CI and publication pending. Maven Central remains at 2.1.0.** Use a locally installed 2.1.2 source build for these changes; see [2.1.2 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2).
+
+## Aggregate output names in 2.1.2
+
+Structured aggregate outputs must have distinct names after the selected backend's column normalization. The checked set contains grouping tags, every aggregate alias, and the generated `window_start` only when `groupByTime` emits that column. Duplicate aliases, repeated grouping tags, tag/alias collisions and generated-window collisions fail with `ARGUMENT_ERROR` before any HTTP request or session borrow. The same rule applies to direct `TSDBAdapter.query` / `count`, fluent `list` and offset-page totals.
+
+InfluxDB 1.x, InfluxDB 3 and OpenGemini preserve quoted identifier case: `total` and `TOTAL` remain distinct. IoTDB uses lowercase physical identity, so these collide. Without a generated window, `window_start` may be an ordinary aggregate alias. Existing unsupported cursor, sorting and timezone checks retain their error classification and priority; this validation neither adds those capabilities nor rewrites native SQL. Use unique aliases such as `temperature_avg` and `temperature_max` when aggregating a field more than once.
 
 The validation, configuration-snapshot and startup-failure-policy fixes documented here are included in 2.1.0. See [2.1.0 change history](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration#210-fixes-and-additions).
+
+InfluxDB 1.x and OpenGemini aggregate responses also include the implicit physical `time` column, so an exact aggregate alias or grouping tag named `time` is rejected before I/O. Case-distinct `Time` remains available. This protocol-specific reservation does not add a reserved `time` alias to IoTDB or InfluxDB 3.
 
 ## Basic fluent queries
 

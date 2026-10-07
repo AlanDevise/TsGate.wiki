@@ -2,7 +2,15 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Writes-and-Errors) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Writes-and-Errors)
 
-**当前源码版本为 2.1.1，仅在 GitHub 发布；Maven Central 仍为 2.1.0。** 使用 2.1.1 的修改须先从源码安装到本地 Maven 仓库，见 [2.1.1 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.1)。
+**当前源码版本为 2.1.2；本地发行验证通过，GitHub CI 与发布待完成，Maven Central 仍为 2.1.0。** 使用这些修改须先从源码安装 2.1.2，见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)。
+
+## 2.1.2 的 HTTP 写入预算与重定向
+
+InfluxDB 1.x、InfluxDB 3 和 OpenGemini 对整个应用批次预先生成的 UTF-8 行协议 payload 应用 `tsdb.<backend>.max-batch-bytes`，默认 **67108864 字节（64 MiB）**，必须为正数。预算包含 payload 内换行分隔符，合计全部物理请求；原有单请求行数／字节上限、`max-batch-records`、查询响应限制及 IoTDB Tablet 限制保持。配置在构造时生成快照。
+
+超预算批次在第一个请求前返回 `ARGUMENT_ERROR`、`NOT_COMMITTED`，已提交记录／批次数为零，无数据库 I/O；不会为了满足预算先提交一部分。调大配置意味着允许更多预生成 payload 内存，应由部署方明确决定。此限制约束编码后 payload 字节，不代表 JVM 总堆内存限制，也不增加异步写入队列。
+
+通过统一适配器 API 发出的 HTTP 请求不自动跟随重定向，同源重定向也不例外。应配置数据库最终 URL，不依赖 HTTP 3xx 路由。重定向响应保留后端既有失败与提交分类；收到重定向不等于能确认零提交。适配器不会向重定向目标重放提交不明的写入。借用原生客户端仍是独立 API 边界。
 
 ## 注解 POJO
 

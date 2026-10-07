@@ -2,7 +2,17 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Mapping-and-Backend-Limits) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Mapping-and-Backend-Limits)
 
-**当前源码版本为 2.1.1，仅在 GitHub 发布；Maven Central 仍为 2.1.0。** 使用 2.1.1 的修改须先从源码安装到本地 Maven 仓库，见 [2.1.1 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.1)。
+**当前源码版本为 2.1.2；本地发行验证通过，GitHub CI 与发布待完成，Maven Central 仍为 2.1.0。** 使用这些修改须先从源码安装 2.1.2，见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)。
+
+## 2.1.2 的结果完整性修改
+
+聚合输出名按后端物理列身份预检：实际生成时的 `window_start`、分组 tag 与 alias 必须唯一。query／count 及模板执行均在 I/O 前以 `ARGUMENT_ERROR` 拒绝冲突。Influx 标识符保留不同大小写；IoTDB 统一为小写。见[聚合输出名](https://github.com/AlanDevise/TsGate/wiki/ZH-Queries#212-的聚合输出名)。
+
+InfluxDB 3 JSON 读取将缺失或仅含空白的 HTTP body 判为 `QUERY_ERROR`。真实 JSON `[]` 仍表示成功的空结果，缺失响应不能伪装成空成功。原有非法 JSON、行数及解压后字节预算仍生效。
+
+默认 POJO 读取按类生命周期复用构造器、继承字段、目标类型及候选列名的读计划。读计划与写入元数据分离，普通无注解 DTO 继续可用。精确／注解／宽松匹配的优先级、显式 null、数值／时间转换和缺失列语义保持。缓存保存类所属反射元数据，不保存结果行或业务实例，也不增加公开 mapper API；没有基准数据时不宣称具体吞吐提升。
+
+InfluxDB 1.x 与 OpenGemini 的聚合响应还包含隐式物理 `time` 列，因此精确命名为 `time` 的聚合 alias 或分组 tag 在 I/O 前被拒绝；大小写不同的 `Time` 仍可使用。此协议专属保留名不扩大到 IoTDB 或 InfluxDB 3。
 
 ## 后端能力与边界
 

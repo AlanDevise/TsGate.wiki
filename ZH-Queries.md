@@ -2,9 +2,17 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Queries) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Queries)
 
-**当前源码版本为 2.1.1，仅在 GitHub 发布；Maven Central 仍为 2.1.0。** 使用 2.1.1 的修改须先从源码安装到本地 Maven 仓库，见 [2.1.1 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.1)。
+**当前源码版本为 2.1.2；本地发行验证通过，GitHub CI 与发布待完成，Maven Central 仍为 2.1.0。** 使用这些修改须先从源码安装 2.1.2，见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)。
+
+## 2.1.2 的聚合输出名
+
+结构化聚合的输出名在按所选后端规则规范化后必须唯一。检查集合包含分组 tag、每个聚合 alias，以及仅在 `groupByTime` 生成窗口列时加入的 `window_start`。重复 alias、重复分组 tag、tag 与 alias 冲突、生成窗口列冲突，均在 HTTP 请求或借用 session 前返回 `ARGUMENT_ERROR`。直接 `TSDBAdapter.query`／`count`、链式 `list` 和 offset 分页总数使用相同规则。
+
+InfluxDB 1.x、InfluxDB 3 与 OpenGemini 保留带引号标识符的大小写，`total` 与 `TOTAL` 可以不同；IoTDB 使用小写物理列身份，因此二者冲突。没有生成窗口时，`window_start` 可以作为普通聚合 alias。已有不支持的游标、排序及时间区操作保留错误分类与优先级；本校验不增加这些能力，也不改写原生 SQL。对同一字段多次聚合时，应分别使用 `temperature_avg`、`temperature_max` 等唯一 alias。
 
 本页涉及的输入校验、配置快照和初始化失败策略修复纳入 2.1.0；详见 [2.1.0 变更记录](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration#210-修复与新增能力)。
+
+InfluxDB 1.x 与 OpenGemini 的聚合响应还包含隐式物理 `time` 列，因此精确命名为 `time` 的聚合 alias 或分组 tag 在 I/O 前被拒绝；大小写不同的 `Time` 仍可使用。此协议专属保留名不扩大到 IoTDB 或 InfluxDB 3。
 
 ## 简单链式查询
 

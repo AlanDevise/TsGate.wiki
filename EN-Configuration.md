@@ -2,7 +2,19 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Configuration) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Configuration)
 
-**Current source: 2.1.1, released on GitHub only. Maven Central remains at 2.1.0.** The 2.1.1 changes require a local source installation; see [2.1.1 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1).
+**Current source: 2.1.2; local release verification passed, GitHub CI and publication pending. Maven Central remains at 2.1.0.** Use a locally installed 2.1.2 source build for these changes; see [2.1.2 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2).
+
+## HTTP batch byte budget in 2.1.2
+
+| Setting | Default and scope |
+|---|---|
+| `tsdb.influxdb.max-batch-bytes` | `67108864` (64 MiB), combined prepared UTF-8 payload bytes for one InfluxDB 3 application batch |
+| `tsdb.influxdb1.max-batch-bytes` | `67108864` (64 MiB), same scope for InfluxDB 1.x |
+| `tsdb.opengemini.max-batch-bytes` | `67108864` (64 MiB), same scope for OpenGemini |
+
+All values must be positive and are captured in the adapter's configuration snapshot. Exceeding the application-batch budget returns `ARGUMENT_ERROR` with `NOT_COMMITTED` and zero requests. Keep this separate from physical request boundaries, record-count limits and decompressed query-response budgets. IoTDB has no new byte-budget property. See [writes and errors](https://github.com/AlanDevise/TsGate/wiki/EN-Writes-and-Errors#http-write-budgets-and-redirects-in-212).
+
+The common HTTP adapter paths do not automatically follow redirects. A URL must identify the final service or deployment-managed ingress. Redirect behavior has no new YAML opt-out switch; configure routing outside the adapter instead of relying on automatic request replay.
 
 The validation, configuration-snapshot and startup-failure-policy fixes documented here are included in 2.1.0. See [2.1.0 change history](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration#210-fixes-and-additions).
 
@@ -110,6 +122,7 @@ tsdb:
     database: tsdb
     strict-cursor-sql: or
     max-batch-records: 10000
+    max-batch-bytes: 67108864
     max-query-rows: 10000
     max-query-response-bytes: 16777216
     http-client:
@@ -136,6 +149,7 @@ tsdb:
     database: tsdb
     retention-policy: ""
     max-batch-records: 10000
+    max-batch-bytes: 67108864
     max-query-rows: 10000
     max-query-response-bytes: 16777216
     http-client:
@@ -162,6 +176,7 @@ tsdb:
     database: tsdb
     retention-policy: ""
     max-batch-records: 10000
+    max-batch-bytes: 67108864
     max-query-rows: 10000
     max-query-response-bytes: 16777216
     http-client:

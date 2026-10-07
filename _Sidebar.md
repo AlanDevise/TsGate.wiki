@@ -15,6 +15,7 @@
 - [Testing and publishing](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing)
 
 - [OpenGemini integration](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini)
+- [2.1.2 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2)
 - [2.1.1 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1)
 - [2.1.0 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.0)
 
@@ -33,6 +34,7 @@
 - [测试与发布](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing)
 
 - [OpenGemini 接入](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)
+- [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)
 - [2.1.1 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.1)
 - [2.1.0 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.0)
 

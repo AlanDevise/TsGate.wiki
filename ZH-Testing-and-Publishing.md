@@ -2,7 +2,11 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing)
 
-**当前源码版本为 2.1.1，仅在 GitHub 发布；Maven Central 仍为 2.1.0。** 使用 2.1.1 的修改须先从源码安装到本地 Maven 仓库，见 [2.1.1 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.1)。
+**当前源码版本为 2.1.2；本地发行验证通过，GitHub CI 与发布待完成，Maven Central 仍为 2.1.0。** 使用这些修改须先从源码安装 2.1.2，见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)。
+
+## TsGate 2.1.2 仅 GitHub 发行
+
+2.1.2 最终源码本地验证通过：三个 JDK 各 1,233 项、Docker 304 次测试执行、Python 71 项、actionlint、27 JAR／11 POM 无签名审计及完整 JAR 映射微基准均完成。源码与带注解 `v2.1.2` 标签已推送，[main CI](https://github.com/AlanDevise/TsGate/actions/runs/37612318314)及[标签 CI](https://github.com/AlanDevise/TsGate/actions/runs/37612318421)进行中，完整结果及公开发行仍待完成；交付范围为 GitHub 源码／标签／发行及同步的中英文 Wiki。本版本不签名、不上传或部署 Central，Maven Central 仍为 2.1.0。发布后先[从源码安装一致版本](https://github.com/AlanDevise/TsGate/wiki/ZH-Getting-Started#212-本地源码安装)，再使用 2.1.2 Maven 依赖。真实测试及无签名制品证据见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2#验证证据)；下方旧版发布记录保留为历史。
 
 ## TsGate 2.1.1 仅 GitHub 发行
 
@@ -60,6 +64,8 @@ python3 tsgate-opengemini/src/test/scripts/run-matrix.py --output .local-test/op
 
 `single`／`cluster` 均覆盖所选拓扑的准确 1.4.1、1.5.2 两个版本。默认覆盖两种拓扑，真实三节点集群均使用三副本。镜像复用仍保留准确版本和来源校验；缩小运行范围不能扩大兼容性结论。
 
+2.1.2 自有三副本检查由运行器自动传入夹具绝对 script／state 路径。adapter 与 starter 测试在 `CREATE DATABASE` 后、首次写入前调用只读的初始数据 Raft 门禁，期限为 45 秒。1.5.2 使用精确 database／partition finish；官方二进制 1.4.1 使用版本绑定的完整启动日志 transfer 账本、显式目标 partition 及两次稳定观察，证据缺失或不兼容即失败。此受控串行夹具观察不是原子或持续健康保证，详见[版本专用机制及限制](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini#212-的测试数据库就绪条件)。单节点无需此门禁；集群成员／meta 健康和新 series 查询可见性属于另外的就绪条件。此准备不改服务端参数、不写预热数据，也不增加生产写入重试。
+
 ### OpenGemini 外部 Docker 入口
 
 未提供 `--opengemini-url` 时，代表版本 Docker runner 保留原有三个数据库的覆盖，并明确排除 `OpenGemini*DockerIT`，JSON 报告会记录排除状态；这不构成 openGemini 回归结果。提供已有部署后执行其可移植测试：
@@ -67,17 +73,16 @@ python3 tsgate-opengemini/src/test/scripts/run-matrix.py --output .local-test/op
 ```bash
 python3 tsgate-core/src/test/scripts/run-tests.py docker --spring-boot 2.7.18 \
   --opengemini-url http://127.0.0.1:8086 --opengemini-version 1.5.2 \
-  --opengemini-urls http://127.0.0.1:8086,http://127.0.0.1:18086,http://127.0.0.1:28086 \
-  --opengemini-replicas 3
+  --opengemini-replicas 1
 ```
 
-单节点可省略 `--opengemini-urls`，副本数使用默认的 1。这些参数只连接外部服务器，共享 runner 不启动或移除它们。集群 URL 必须属于同一集群；测试按指定副本数创建隔离数据库，经每个 SQL 入口写入并核验模板/原生客户端读回。实际发行版本和集群成员证据与 HTTP 兼容读写分别记录。四种拓扑矩阵及夹具来源见[专用指南](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)。
+这一可移植外部入口命令覆盖单节点／一副本，创建隔离测试数据库并核验模板／原生客户端读回；共享运行器不启动或移除外部服务器。2.1.2 三副本集成测试要求专用 `run-matrix.py` 自有夹具，绝对 script／state 属性由该运行器自动传入。仅提供外部集群 URL 无法运行这套测试准备，因为只读门禁需要三个自有 store 日志中的精确数据库证据。这是测试前提，生产适配器仍支持外部三副本集群，无需 Docker／日志权限。完整矩阵及来源见[专用指南](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)。
 
 ### GitHub Actions
 
 [CI 工作流](https://github.com/AlanDevise/TsGate/actions/workflows/ci.yml)保留 JDK 17／Boot 2.7.18、JDK 21／Boot 3.5.14、JDK 25／Boot 4.1.0 单测及 Java 17 无签名归档检查。相关 Pull Request／push 会按源码路径自动选择代表性 Docker 检查：adapter 模块局部变更覆盖对应后端，core／共享构建输入及 starter 变更覆盖全部后端，InfluxDB 1.x adapter 变更同时覆盖复用它的 OpenGemini。缺少有效比较提交或无法读取 diff 时，保守选择完整覆盖。OpenGemini 常规 CI 覆盖两个准确版本的单节点；发行标签和完整手动运行覆盖两个版本各自单节点、三节点三副本集群。
 
-报告明确运行范围。CI 保留准确版本镜像／依赖缓存、有界执行、取消被新运行替代的任务，以及始终执行的自建资源清理／失败日志收集。发行证据须对应相同源码 SHA，且无失败、意外跳过或清理失败。配置工作流本身不会自动成为分支保护的必需检查。最终本地结果及实际远程运行链接见 [2.1.1 验证记录](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.1#验证证据)，不能用下方历史运行替代。
+报告明确运行范围。CI 保留准确版本镜像／依赖缓存、有界执行、取消被新运行替代的任务，以及始终执行的自建资源清理／失败日志收集。发行证据须对应相同源码 SHA，且无失败、意外跳过或清理失败。配置工作流本身不会自动成为分支保护的必需检查。最终本地结果及实际远程运行链接见 [2.1.2 验证记录](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2#验证证据)，不能用下方历史运行替代。
 
 最终发行[源码提交 `8cf119e`](https://github.com/AlanDevise/TsGate/commit/8cf119e0368bf15dbefd0e9bf06359ded3796c77) 已在 [GitHub Actions](https://github.com/AlanDevise/TsGate/actions/runs/37132403733) 中通过三个 JDK / Spring Boot 组合及 Java 17 无签名发行制品检查。本次远端运行未请求 Docker；本次发行的 290 次本地 Docker 测试结果见[兼容性指南](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation#210-发行验证)。
 

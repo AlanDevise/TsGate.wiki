@@ -2,7 +2,11 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing)
 
-**Current source: 2.1.1, released on GitHub only. Maven Central remains at 2.1.0.** The 2.1.1 changes require a local source installation; see [2.1.1 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1).
+**Current source: 2.1.2; local release verification passed, GitHub CI and publication pending. Maven Central remains at 2.1.0.** Use a locally installed 2.1.2 source build for these changes; see [2.1.2 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2).
+
+## TsGate 2.1.2 GitHub-only release
+
+Version 2.1.2 final-source local verification passed: three JDK suites of 1,233 cases, 304 Docker test executions, 71 Python cases, actionlint and the 27-JAR/11-POM unsigned audit; the full-JAR mapping benchmark is also complete. The source and annotated `v2.1.2` tag are pushed. [Main CI](https://github.com/AlanDevise/TsGate/actions/runs/37612318314) and [tag CI](https://github.com/AlanDevise/TsGate/actions/runs/37612318421) are running; their complete results and the public release remain pending. The intended delivery is the GitHub source/tag/release plus synchronized English and Chinese Wiki pages. No signing, Central upload or deployment is performed for this version; Maven Central remains at 2.1.0. After publication, [install the aligned source locally](https://github.com/AlanDevise/TsGate/wiki/EN-Getting-Started#local-source-installation-for-212) before using 2.1.2 Maven dependencies. Actual test and unsigned artifact evidence belongs in [2.1.2 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2#verification-evidence). Earlier publication records below are historical.
 
 ## TsGate 2.1.1 GitHub-only release
 
@@ -60,6 +64,8 @@ python3 tsgate-opengemini/src/test/scripts/run-matrix.py --output .local-test/op
 
 Both `single` and `cluster` cover exact versions 1.4.1 and 1.5.2 in the selected topology. The default includes both topologies, with three replicas for each real three-node cluster. Image reuse retains exact-version provenance verification; selecting a smaller scope does not broaden compatibility claims.
 
+For 2.1.2 owned three-replica runs, the runner automatically passes absolute fixture script/state paths. After `CREATE DATABASE`, adapter and starter tests invoke a read-only initial data-Raft gate before their first write, with a 45-second deadline. Version 1.5.2 uses scoped database/partition finishes; official-binary 1.4.1 uses a pinned complete startup-log transfer ledger, explicit target partitions and two stable observations. Missing or incompatible evidence fails the gate. This controlled serial fixture observation is not an atomic or continuous health guarantee; see [version-specific mechanism and limits](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini#test-database-readiness-in-212). Single-node tests do not require this gate. Cluster membership/meta health and new-series query visibility are separate readiness conditions. This preparation does not alter server parameters, issue warmup writes or add production write retries.
+
 ### OpenGemini external Docker endpoints
 
 Without `--opengemini-url`, the representative Docker runner keeps its existing three-database coverage and explicitly excludes `OpenGemini*DockerIT`; the JSON report records the exclusion. This is not an openGemini regression result. Provide an existing deployment to include its portable tests:
@@ -67,17 +73,16 @@ Without `--opengemini-url`, the representative Docker runner keeps its existing 
 ```bash
 python3 tsgate-core/src/test/scripts/run-tests.py docker --spring-boot 2.7.18 \
   --opengemini-url http://127.0.0.1:8086 --opengemini-version 1.5.2 \
-  --opengemini-urls http://127.0.0.1:8086,http://127.0.0.1:18086,http://127.0.0.1:28086 \
-  --opengemini-replicas 3
+  --opengemini-replicas 1
 ```
 
-For a single node, omit `--opengemini-urls` and use replication count 1 (the default). These options only target external servers; the shared runner does not start or remove them. Cluster URLs must belong to the same cluster. The tests create isolated databases with the specified replication count, write through every SQL entry and verify template/native readback. Actual release and cluster membership evidence remain separate from HTTP compatibility. See [the dedicated guide](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini) for the four-topology matrix and fixture provenance.
+This portable external-endpoint command covers a single node with replication count 1. It creates isolated test databases and verifies template/native readback; the shared runner does not start or remove the external server. The 2.1.2 three-replica integration suite requires the dedicated `run-matrix.py` owned fixture and its absolute script/state properties, supplied by that runner automatically. External cluster URLs alone cannot run this test setup because its read-only gate needs exact per-database evidence from all owned store logs. This is a test prerequisite: production adapters still support external three-replica clusters without Docker/log access. See [the dedicated guide](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini) for the full matrix and provenance.
 
 ### GitHub Actions
 
 [The CI workflow](https://github.com/AlanDevise/TsGate/actions/workflows/ci.yml) retains JDK 17 / Boot 2.7.18, JDK 21 / Boot 3.5.14 and JDK 25 / Boot 4.1.0 unit checks and the Java 17 unsigned archive audit. Relevant pull requests and pushes automatically select representative Docker checks by changed source paths: adapter-module changes cover the corresponding backend, core/shared build inputs and starter changes cover all backends, and InfluxDB 1.x adapter changes also cover its OpenGemini consumer. A missing or unavailable comparison diff conservatively selects full coverage. Routine OpenGemini CI covers both exact versions as single nodes; release tags and full manual runs cover single nodes and three-node/three-replica clusters for both versions.
 
-Runner scope is explicit in reports. CI retains exact-version image/dependency caching, bounded execution, cancellation of superseded runs and unconditional owned-resource cleanup/failure-log collection. Release evidence must identify the same source SHA and show no failures, unexpected skips or cleanup failures. Configuring workflow jobs does not itself make them required branch-protection checks. Final local results and any actual remote run are linked from the [2.1.1 verification record](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1#verification-evidence); do not substitute the historical run below.
+Runner scope is explicit in reports. CI retains exact-version image/dependency caching, bounded execution, cancellation of superseded runs and unconditional owned-resource cleanup/failure-log collection. Release evidence must identify the same source SHA and show no failures, unexpected skips or cleanup failures. Configuring workflow jobs does not itself make them required branch-protection checks. Final local results and any actual remote run are linked from the [2.1.2 verification record](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2#verification-evidence); do not substitute the historical run below.
 
 The final release [source commit `8cf119e`](https://github.com/AlanDevise/TsGate/commit/8cf119e0368bf15dbefd0e9bf06359ded3796c77) passed all three JDK / Spring Boot combinations in [GitHub Actions](https://github.com/AlanDevise/TsGate/actions/runs/37132403733), including the Java 17 unsigned release artifact audit. This run did not request remote Docker; the release's 290 local Docker test executions are recorded in the [compatibility guide](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation#210-release-verification).
 

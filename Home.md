@@ -10,9 +10,9 @@ TsGate 2.1.0 adds `tsgate-opengemini` and `tsgate-opengemini-spring-boot-starter
 
 TsGate 2.1.0 新增 `tsgate-opengemini` 与 `tsgate-opengemini-spring-boot-starter`，构建包含四个后端、九个 JAR 模块，2.1.0 BOM 管理这两个新模块。Central 2.0.0 不包含它们。准确的默认引擎版本与拓扑验证范围见 [OpenGemini 接入指南](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)。
 
-**Current GitHub release: 2.1.1; Maven Central: 2.1.0.** Version 2.1.1 fixes cursor times and IoTDB column preflight and adds shared contract/Docker CI checks. To use 2.1.1 dependencies, install its source locally first. See [English release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1).
+**Current source: 2.1.2; local release verification passed, GitHub CI and publication pending. Maven Central: 2.1.0.** The patch adds HTTP and aggregate-result guards, a 64 MiB HTTP batch budget and POJO read plans. See [English release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2).
 
-**当前 GitHub 版本为 2.1.1；Maven Central 为 2.1.0。** 2.1.1 修复游标时间和 IoTDB 列名预检，并增加共享契约／Docker CI 检查；使用 2.1.1 依赖前须先从源码安装到本地仓库。详见[中文发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.1)。
+**当前源码为 2.1.2，本地发行验证通过，GitHub CI 与发布待完成；Maven Central 为 2.1.0。** 本补丁增加 HTTP 与聚合结果保护、64 MiB HTTP 批次预算及 POJO 读计划。详见[中文发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)。
 
 ## Documentation map · 文档目录
 
@@ -29,6 +29,7 @@ TsGate 2.1.0 新增 `tsgate-opengemini` 与 `tsgate-opengemini-spring-boot-start
 | [Upgrades, APIs and licensing](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration) | [升级、API 与许可证](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration) |
 | [Testing and publishing](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing) | [测试与发布](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing) |
 | [OpenGemini integration](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini) | [OpenGemini 接入](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini) |
+| [2.1.2 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2) | [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2) |
 | [2.1.1 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1) | [2.1.1 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.1) |
 | [2.1.0 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.0) | [2.1.0 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.0) |
 

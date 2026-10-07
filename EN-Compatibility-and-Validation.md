@@ -2,7 +2,11 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation)
 
-**Current source: 2.1.1, released on GitHub only. Maven Central remains at 2.1.0.** The 2.1.1 changes require a local source installation; see [2.1.1 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1).
+**Current source: 2.1.2; local release verification passed, GitHub CI and publication pending. Maven Central remains at 2.1.0.** Use a locally installed 2.1.2 source build for these changes; see [2.1.2 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2).
+
+## 2.1.2 release verification
+
+Verified final source `2ba077a` corrects version-specific integration-test readiness observation. This commit freshly passed 1,233 unit tests on each documented JDK 17/21/25 combination, the 27-JAR/11-POM unsigned artifact audit, 71 Python runner/fixture cases and actionlint. An independent three-database 1.4.1 readiness diagnostic also passed with owned-resource cleanup. The fresh representative Docker suite passed 120 tests with all three owned containers removed; the eight-scenario final-JAR mapping microbenchmark completed with consistent checksums and verified complete release JAR identity. The final-source OpenGemini full matrix passed 46 cases in each of the 1.4.1/1.5.2 single-node and three-node/three-replica deployments: 184 cases, zero failures/errors/skips, all owned containers/networks removed. Its parent summary and the representative suite retain unchanged source/Git identities. Combined Docker coverage is 304 test executions. Remote CI and public release remain pending; superseded pass counts are excluded. [2.1.2 verification evidence](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2#verification-evidence) retains both the initial cluster failures and the first test-gate defect/interrupted run with successful cleanup. Previous reports remain under `history/pre-readiness/` and `history/readiness-v1/`. Historical records below keep their original source/version scope; GitHub publication is pending and Maven Central remains at 2.1.0.
 
 ## 2.1.1 release verification
 

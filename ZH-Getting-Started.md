@@ -2,11 +2,11 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Getting-Started) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Getting-Started)
 
-**当前源码版本为 2.1.1，仅在 GitHub 发布；Maven Central 仍为 2.1.0。** 使用 2.1.1 的修改须先从源码安装到本地 Maven 仓库，见 [2.1.1 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.1)。
+**当前源码版本为 2.1.2；本地发行验证通过，GitHub CI 与发布待完成，Maven Central 仍为 2.1.0。** 使用这些修改须先从源码安装 2.1.2，见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)。
 
 ## Maven 引入
 
-以下依赖示例使用 **2.1.1**。须先按[本地源码安装](#211-本地源码安装)检出 `v2.1.1` 并执行 `mvn clean install`；Maven Central 无法解析 2.1.1。若直接从 Central 引入，请统一改用 **2.1.0**。按所需后端选择 starter，也可直接使用 adapter；Java API 示例使用 `com.alandevise.tsgate.*`。
+以下依赖示例使用 **2.1.2**。须先按[本地源码安装](#212-本地源码安装)检出 `v2.1.2` 并执行 `mvn clean install`；Maven Central 无法解析 2.1.2。若直接从 Central 引入，请统一改用 **2.1.0**。按所需后端选择 starter，也可直接使用 adapter；Java API 示例使用 `com.alandevise.tsgate.*`。
 
 IoTDB starter：
 
@@ -15,7 +15,7 @@ IoTDB starter：
 <dependency>
   <groupId>io.github.alandevise</groupId>
     <artifactId>tsgate-iotdb-spring-boot-starter</artifactId>
-    <version>2.1.1</version>
+    <version>2.1.2</version>
 </dependency>
 ```
 
@@ -26,7 +26,7 @@ InfluxDB 3 Core starter（可与上面的依赖同时加入同一个 POM）：
 <dependency>
   <groupId>io.github.alandevise</groupId>
     <artifactId>tsgate-influxdb3-spring-boot-starter</artifactId>
-    <version>2.1.1</version>
+    <version>2.1.2</version>
 </dependency>
 ```
 
@@ -36,7 +36,7 @@ InfluxDB OSS 1.x starter：
 <dependency>
     <groupId>io.github.alandevise</groupId>
     <artifactId>tsgate-influxdb1-spring-boot-starter</artifactId>
-    <version>2.1.1</version>
+    <version>2.1.2</version>
 </dependency>
 ```
 
@@ -50,7 +50,7 @@ OpenGemini starter 依赖：
 <dependency>
     <groupId>io.github.alandevise</groupId>
     <artifactId>tsgate-opengemini-spring-boot-starter</artifactId>
-    <version>2.1.1</version>
+    <version>2.1.2</version>
 </dependency>
 ```
 
@@ -66,7 +66,7 @@ OpenGemini 适配中，写入成功表示服务端已确认请求；新 measurem
 |---|---|---|
 | Java | **JDK 17** | 编译目标 `--release 17`，不使用预览特性；可运行于更新 JDK，实际验证组合见[兼容性与验证](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation) |
 | Spring Boot starter | **2.7.18** | 使用 2.7 起支持的自动配置 imports 机制；3.x / 4.x 需按下面的依赖配置对齐客户端 |
-| 构建工具 | Maven 3.9+ | 2.1.1 包含九个 JAR 模块，另有父 POM 和独立 BOM |
+| 构建工具 | Maven 3.9+ | 2.1.2 包含九个 JAR 模块，另有父 POM 和独立 BOM |
 | IoTDB server | **2.0.2 表模型，须关闭 RPC 压缩** | 默认 `iotdb-session:2.0.11`；2.0.2 须显式设置 `tsdb.iotdb.table.rpc-compression-enabled=false`。准确 SDK/服务端/配置组合见验证矩阵；不支持树模型 |
 | InfluxDB 3 server | **Core 3.0.0，须使用 `union-all`** | 固定 `influxdb3-java:1.10.0`；Core 3.0.0 / 3.0.3 的严格游标须显式设置 `tsdb.influxdb.strict-cursor-sql=union-all`。Core 3.10.0 / 3.11.5 支持默认 `or`，准确组合见验证矩阵 |
 | InfluxDB 1 server | **1.13.1 OSS** | 固定 `org.influxdb:influxdb-java:2.25`；基于 1.x HTTP / InfluxQL，未声明旧补丁版兼容 |
@@ -100,7 +100,7 @@ Spring Boot 2.7.18 是兼容目标，并不代表它仍处于上游开源维护�
 
 ### 使用 TsGate BOM 对齐客户端依赖
 
-完成上述本地安装后，只需导入一次 `io.github.alandevise:tsgate-bom:2.1.1`，不必复制五组运行时 BOM。2.1.1 BOM 管理九个 TsGate JAR 模块，包括两个新增 openGemini 模块。它对齐选定的 IoTDB / InfluxDB 3 SDK，以及已验证的 OkHttp / Netty / gRPC / Arrow / Jackson 版本。该 BOM 无项目 parent，也不导入 Spring Boot、JUnit 或 Mockito。版本管理不会将未使用的时序库客户端加入业务 classpath。
+完成上述本地安装后，只需导入一次 `io.github.alandevise:tsgate-bom:2.1.2`，不必复制五组运行时 BOM。2.1.2 BOM 管理九个 TsGate JAR 模块，包括两个新增 openGemini 模块。它对齐选定的 IoTDB / InfluxDB 3 SDK，以及已验证的 OkHttp / Netty / gRPC / Arrow / Jackson 版本。该 BOM 无项目 parent，也不导入 Spring Boot、JUnit 或 Mockito。版本管理不会将未使用的时序库客户端加入业务 classpath。
 
 以下示例适用于**未继承 Spring Boot parent** 的业务项目，将 TsGate BOM 放在 Boot BOM 前，并显式选择业务 Boot 版本；Java 17 基线保持不变。
 
@@ -114,7 +114,7 @@ Spring Boot 2.7.18 是兼容目标，并不代表它仍处于上游开源维护�
         <dependency>
             <groupId>io.github.alandevise</groupId>
             <artifactId>tsgate-bom</artifactId>
-            <version>2.1.1</version>
+            <version>2.1.2</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -137,6 +137,24 @@ Spring Boot 2.7.18 是兼容目标，并不代表它仍处于上游开源维护�
 
 不要把 TsGate 根构建 POM 当作消费者 BOM，它还管理构建和测试依赖。运行时 BOM 不设置 Java 启动参数。规则依据见 [Maven 依赖管理](https://maven.apache.org/guides/introduction/introduction-to-dependency-mechanism.html#dependency-management)。
 
+### 2.1.2 本地源码安装
+
+**使用 2.1.2 依赖的必要步骤：** 检出 GitHub `v2.1.2` 发行，将版本统一的父 POM、模块与 BOM 安装到本地 Maven 仓库。此命令执行普通单测；Docker 回归另行运行。本地安装不会发布到 Central，其公开版本仍为 2.1.0。
+
+```bash
+git clone --branch v2.1.2 --depth 1 https://github.com/AlanDevise/TsGate.git tsgate-2.1.2
+cd tsgate-2.1.2
+mvn clean install
+```
+
+Windows PowerShell：
+
+```powershell
+mvn clean install
+```
+
+以下保留历史 GitHub-only 2.1.1 的安装方法。当前源码请使用上方 2.1.2 的说明。
+
 ### 2.1.1 本地源码安装
 
 **使用 2.1.1 依赖的必要步骤：** 检出 GitHub `v2.1.1` 发行，将版本统一的父 POM、模块与 BOM 安装到本地 Maven 仓库。此命令执行普通单测；Docker 回归另行运行。本地安装不会发布到 Central，其公开版本仍为 2.1.0。
@@ -152,6 +170,7 @@ Windows PowerShell：
 ```powershell
 mvn clean install
 ```
+
 
 ## 运行要求
 

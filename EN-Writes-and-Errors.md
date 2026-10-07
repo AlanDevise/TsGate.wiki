@@ -2,7 +2,15 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Writes-and-Errors) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Writes-and-Errors)
 
-**Current source: 2.1.1, released on GitHub only. Maven Central remains at 2.1.0.** The 2.1.1 changes require a local source installation; see [2.1.1 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1).
+**Current source: 2.1.2; local release verification passed, GitHub CI and publication pending. Maven Central remains at 2.1.0.** Use a locally installed 2.1.2 source build for these changes; see [2.1.2 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2).
+
+## HTTP write budgets and redirects in 2.1.2
+
+InfluxDB 1.x, InfluxDB 3 and OpenGemini apply `tsdb.<backend>.max-batch-bytes` to the complete application batch's prepared UTF-8 line-protocol payloads. The default is **67108864 bytes (64 MiB)**; it must be positive. The budget includes payload newline separators and covers all physical requests together. It does not change the existing per-request line/byte limits, `max-batch-records`, query-response limits or IoTDB Tablet limits. Configuration is captured at construction.
+
+An over-budget batch is rejected before the first request with `ARGUMENT_ERROR`, `NOT_COMMITTED`, zero committed records/batches and no I/O; it is never partly submitted to satisfy the budget. Raising the setting permits more prepared payload memory and is an explicit deployment decision. It bounds encoded payload bytes, not total JVM heap usage or an asynchronous write queue.
+
+HTTP requests made through the common adapter APIs do not automatically follow redirects, including redirects to the same origin. Configure the final database URL instead of relying on HTTP 3xx routing. Redirect responses retain the existing backend failure/commit classification; a redirect is not proof that a write was rejected without committing. The adapter never replays an uncertain write through the redirect target. Borrowed native clients remain a separate API boundary.
 
 ## Annotated POJOs
 

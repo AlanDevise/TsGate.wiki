@@ -2,7 +2,18 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration)
 
-**当前源码版本为 2.1.1，仅在 GitHub 发布；Maven Central 仍为 2.1.0。** 使用 2.1.1 的修改须先从源码安装到本地 Maven 仓库，见 [2.1.1 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.1)。
+**当前源码版本为 2.1.2；本地发行验证通过，GitHub CI 与发布待完成，Maven Central 仍为 2.1.0。** 使用这些修改须先从源码安装 2.1.2，见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)。
+
+## 2.1.2 修订与升级说明
+
+2.1.2 保持公开 API、Java 17 基线、客户端版本及 `TGTemplate` → `TSDBAdapter` → 后端的主干设计。修复 HTTP 自动重定向、InfluxDB 3 缺失 JSON 响应及聚合结果名冲突，并增加 HTTP 应用批次合计字节预算、按类生命周期复用的 POJO 读计划。
+
+- 配置最终 HTTP 入口。此前依赖 3xx 的部署，应在升级前把路由指向最终服务或 ingress。
+- HTTP 应用批次默认允许 64 MiB 合计预生成 UTF-8 payload。超过时拆分应用批次，或评估内存后显式调大正数 `max-batch-bytes`；完成整个批次预检前不会提交请求。
+- 聚合 alias 与分组 tag 按后端规范化后必须不同。`window_start` 仅在生成时间窗口输出时保留；IoTDB 大小写变体冲突，Influx 的大小写不同名称可以保留。InfluxDB 1.x／OpenGemini 还保留聚合响应的隐式 `time`，但 `Time` 仍不同；两个 SQL 适配器不因此保留 `time` alias。
+- InfluxDB 3 缺失或空白 HTTP 响应改为 `QUERY_ERROR`；有效 `[]` 仍为空成功。POJO 映射优先级及转换语义保持。
+
+2.1.2 计划仅通过 GitHub 分发；本次不执行 Maven Central 发布，Central 仍为 2.1.0。标签发布后，从源码安装版本一致的 2.1.2 模块／BOM 再声明对应坐标。当前验证与发布状态见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)；2.1.0／2.1.1 历史证据分别保留。
 
 ## 显式启用后端
 

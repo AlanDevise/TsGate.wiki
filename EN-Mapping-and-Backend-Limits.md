@@ -2,7 +2,17 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Mapping-and-Backend-Limits) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Mapping-and-Backend-Limits)
 
-**Current source: 2.1.1, released on GitHub only. Maven Central remains at 2.1.0.** The 2.1.1 changes require a local source installation; see [2.1.1 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1).
+**Current source: 2.1.2; local release verification passed, GitHub CI and publication pending. Maven Central remains at 2.1.0.** Use a locally installed 2.1.2 source build for these changes; see [2.1.2 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2).
+
+## Result integrity changes in 2.1.2
+
+Aggregate result names are preflighted using the backend's physical column identity: generated `window_start` (only when emitted), grouping tags and aliases must be unique. Collisions fail with `ARGUMENT_ERROR` before I/O in query and count, including template execution. Influx identifiers retain distinct case; IoTDB folds to lowercase. See [aggregate output names](https://github.com/AlanDevise/TsGate/wiki/EN-Queries#aggregate-output-names-in-212).
+
+InfluxDB 3 JSON reads reject an absent or whitespace-only HTTP body with `QUERY_ERROR`. A real JSON `[]` remains a successful empty result; a missing response must not masquerade as one. Existing malformed JSON, row and decompressed byte budgets remain in force.
+
+Default POJO reads now reuse class-lifecycle read plans for constructors, inherited fields, destination types and column candidates. Plans are separate from write metadata, so unannotated DTOs still work. Exact/annotated/loose lookup priority, explicit null handling, numeric/time conversion and missing-column behavior remain unchanged. The cache retains class-owned reflection metadata, not result rows or application instances, and does not impose a new public mapper API. No throughput claim is made without a benchmark.
+
+InfluxDB 1.x and OpenGemini aggregate responses also include the implicit physical `time` column, so an exact aggregate alias or grouping tag named `time` is rejected before I/O. Case-distinct `Time` remains available. This protocol-specific reservation does not add a reserved `time` alias to IoTDB or InfluxDB 3.
 
 ## Backend capabilities and boundaries
 
