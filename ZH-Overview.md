@@ -2,17 +2,17 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Overview) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Overview)
 
-**当前版本为 2.1.2；本地及 GitHub CI 完整验证通过，仅通过 GitHub 分发；Maven Central 仍为 2.1.0。** 使用这些修改须先从源码安装 2.1.2，见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)。
+**2.1.3 已通过 GitHub 源码／标签和 Maven Central 发布，同 SHA CI 与公开制品核验通过。** 当前坐标为 **2.1.3**；详见 [2.1.3 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.3).
 
-## 2.1.2 修改
+## 2.1.3 修改
 
-当前补丁保留四后端设计，增加 HTTP 重定向保护、缺失响应报错、聚合输出名预检、64 MiB HTTP 应用批次合计预算及按类生命周期复用的 POJO 读计划。本地及两组完整 GitHub CI 均通过，发行包／报告见 [GitHub 入口](https://github.com/AlanDevise/TsGate/releases/tag/v2.1.2)，见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)；Maven Central 保持 2.1.0。
+2.1.3 收紧结构化过滤参数校验，在整批预检前归并 IoTDB 物理表名的大小写变体，在测试与 CI 中核对后端登记，拒绝 IoTDB／InfluxDB 3 的重复结果键，并在复制输入前检查直接 adapter 批写的记录数。公开 API、Template → SPI → adapter 主干、Java 17／客户端／服务端基线与配置默认值均保持。 详见 [2.1.3 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.3)。
 
 ## TsGate
 
 <p align="center"><img src="https://github.com/AlanDevise/TsGate/raw/refs/heads/main/assets/tsgate-logo.png" alt="TsGate logo" width="640"></p>
 
-![Version](https://img.shields.io/badge/version-2.1.2-blue)
+![Version](https://img.shields.io/badge/version-2.1.3-blue)
 ![Java](https://img.shields.io/badge/Java-17%2B-orange)
 ![Spring Boot tested](https://img.shields.io/badge/Boot_tested-2.7.18_%7C_3.5.14_%7C_4.1.0-green)
 ![IoTDB SDK](https://img.shields.io/badge/IoTDB_SDK-2.0.11-blue)

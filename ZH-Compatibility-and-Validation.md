@@ -2,11 +2,19 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation)
 
-**当前版本为 2.1.2；本地及 GitHub CI 完整验证通过，仅通过 GitHub 分发；Maven Central 仍为 2.1.0。** 使用这些修改须先从源码安装 2.1.2，见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)。
+**2.1.3 已通过 GitHub 源码／标签和 Maven Central 发布，同 SHA CI 与公开制品核验通过。** 当前坐标为 **2.1.3**；详见 [2.1.3 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.3).
+
+## 2.1.3 本地预发布验证
+
+冻结实现已通过本地预发布验证：**JDK 17／21／25 各 1,476 项单元检查、323 项 Docker 集成检查及 83 项 Python 检查**，失败／错误／跳过均为零，自有资源清理通过。发布准备前已核对 166 项源码输入清单及实现差异。这是此前本地预发布结果，不是新执行的 2.1.3 JDK 21／25 或 Docker 回归。
+
+最终源码 [`18fccb6`](https://github.com/AlanDevise/TsGate/commit/18fccb68acc742391a11c359d4c0626d216e4286) 与标签 `v2.1.3` 已推送；该源码 **fresh 签名 Temurin 17 构建通过 1,476 项单元检查**。九个 JAR 模块的 **27 JAR／11 POM 审计、38 份有效签名及 228 个签名上传包条目**均通过，凭据扫描通过。上传包 SHA-256：`e192aec3177c6cb5ab2dd9cd4d6a61b31a6c8c2f01e7a0f921d599d90612bb3f`。[同 SHA 标签 CI](https://github.com/AlanDevise/TsGate/actions/runs/37635992803) **9 个作业全部通过**，覆盖 **JDK 17／21／25 各 1,476 项单元检查及 323 项 Docker 集成检查**。Central 已进入 `PUBLISHED`；从公共 Maven 仓库下载的 **38 份主体制品及 38 份公开签名**，SHA-256 均与签名上传包一致。
+
+[2.1.3 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.3)
 
 ## 2.1.2 发行验证
 
-最终验证源码 `2ba077a` 修正版本专用集成测试就绪观察，该提交已重新在列明的 JDK 17／21／25 组合下各通过 1,233 项单测、27 JAR／11 POM 无签名制品审计、71 项 Python 运行器／夹具回归及 actionlint；独立的 1.4.1 三数据库就绪诊断和自有资源清理也已通过。全新代表性 Docker 通过 120 项，三个自有容器全部清理；最终 JAR 八场景映射微基准完成，checksum 一致、完整发行 JAR 身份已核对。最终源码 OpenGemini 完整矩阵覆盖 1.4.1／1.5.2 各自单节点及三节点／三副本，每部署 46 项、合计 184 项通过，失败／错误／跳过均为零，自有容器和网络全部清理；父级汇总及代表性后端检查均保留一致的源码／Git 身份。Docker 合计 304 次测试执行。[main CI](https://github.com/AlanDevise/TsGate/actions/runs/37612318314)及[标签 CI](https://github.com/AlanDevise/TsGate/actions/runs/37612318421)各 9 个作业全部通过，原始制品／报告、源码身份及清理均已严格核对；main 覆盖 OpenGemini 两单节点 92 项，tag 覆盖完整四部署 184 项，每组另有三个 JDK 各 1,233 项及代表性 Docker 120 项。不计入已替代版本通过数。[2.1.2 验证记录](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2#验证证据)同时保留首次集群故障与首版门禁缺陷／主动中断、清理通过的事实。此前报告保留在 `history/pre-readiness/` 及 `history/readiness-v1/`；下方历史记录保留原源码／版本范围，仅通过 GitHub 分发，发行包／报告见 [v2.1.2](https://github.com/AlanDevise/TsGate/releases/tag/v2.1.2)，Maven Central 仍为 2.1.0。
+最终验证源码 `2ba077a` 修正版本专用集成测试就绪观察，该提交已重新在列明的 JDK 17／21／25 组合下各通过 1,233 项单测、27 JAR／11 POM 无签名制品审计、71 项 Python 运行器／夹具回归及 actionlint；独立的 1.4.1 三数据库就绪诊断和自有资源清理也已通过。全新代表性 Docker 通过 120 项，三个自有容器全部清理；最终 JAR 八场景映射微基准完成，checksum 一致、完整发行 JAR 身份已核对。最终源码 OpenGemini 完整矩阵覆盖 1.4.1／1.5.2 各自单节点及三节点／三副本，每部署 46 项、合计 184 项通过，失败／错误／跳过均为零，自有容器和网络全部清理；父级汇总及代表性后端检查均保留一致的源码／Git 身份。Docker 合计 304 次测试执行。[main CI](https://github.com/AlanDevise/TsGate/actions/runs/37612318314)及[标签 CI](https://github.com/AlanDevise/TsGate/actions/runs/37612318421)各 9 个作业全部通过，原始制品／报告、源码身份及清理均已严格核对；main 覆盖 OpenGemini 两单节点 92 项，tag 覆盖完整四部署 184 项，每组另有三个 JDK 各 1,233 项及代表性 Docker 120 项。不计入已替代版本通过数。[2.1.2 验证记录](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2#验证证据)同时保留首次集群故障与首版门禁缺陷／主动中断、清理通过的事实。此前报告保留在 `history/pre-readiness/` 及 `history/readiness-v1/`；下方历史记录保留原源码／版本范围，仅通过 GitHub 分发，发行包／报告见 [v2.1.2](https://github.com/AlanDevise/TsGate/releases/tag/v2.1.2)，该历史版本发布时 Maven Central 为 2.1.0。
 
 ## 2.1.1 发行验证
 
@@ -177,7 +185,7 @@ python3 tsgate-core/src/test/scripts/run-tests.py docker --spring-boot 2.7.18
 
 通过 `JAVA_HOME` 选择对应 JDK。依赖缓存齐全时可加 `--offline --maven-repo /path/to/cache`；`--pull never` 复用已有镜像。报告默认写入新建的 `.local-test/ci/` 子目录，也可通过 `--output` 指定新的输出目录。共享代表矩阵使用官方 IoTDB 2.0.10、InfluxDB OSS 1.13.1、InfluxDB 3 Core 3.11.5，不依赖历史运行中本地自制的 IoTDB 2.0.11 镜像。
 
-GitHub CI 配置覆盖三组已声明 JDK / Boot 单测，Java 17 同时构建无签名发行附件。Docker 仅在维护者手动选择 `run_docker=true` 时执行，详见[测试与发布](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing)。上述历史 `.local-test/` 脚本和报告用于保留过往证据，不是共享 runner 的必需依赖。[已完成的 GitHub Actions 运行](https://github.com/AlanDevise/TsGate/actions/runs/36565383568)通过三个单测组合及 Java 17 无签名制品检查，该次未请求远端 Docker 任务。
+GitHub CI 覆盖三组已声明 JDK / Boot 单测，Java 17 同时构建无签名发行附件。PR／push 按修改路径选择数据库覆盖；共享代码／构建修改选择全部后端，InfluxDB 1 修改同时选择 OpenGemini。版本标签与手动验证运行完整矩阵，包含 OpenGemini 1.4.1／1.5.2 各自单节点及三节点三副本。详见[测试与发布](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing)。上述历史 `.local-test/` 脚本和报告保留过往证据，不是共享 runner 的必需依赖。[历史已完成的 GitHub Actions 运行](https://github.com/AlanDevise/TsGate/actions/runs/36565383568)通过三个单测组合及 Java 17 无签名制品检查，该次未请求远端 Docker 任务。
 
 ## 如何扩展兼容范围
 

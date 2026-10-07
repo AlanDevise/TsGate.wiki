@@ -2,7 +2,30 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Mapping-and-Backend-Limits) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Mapping-and-Backend-Limits)
 
-**Current version: 2.1.2; local and GitHub CI verification fully passed. GitHub-only distribution; Maven Central remains at 2.1.0.** Use a locally installed 2.1.2 source build for these changes; see [2.1.2 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2).
+**2.1.3 is published through the GitHub source/tag and Maven Central; same-SHA CI and public artifact verification passed.** Current coordinates: **2.1.3**; see [2.1.3 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.3).
+
+
+## 2.1.3 corrections
+
+Version 2.1.3 tightens structured-filter validation, merges IoTDB physical table-name case variants before whole-batch checks, verifies backend registration in tests/CI, rejects duplicate IoTDB/InfluxDB 3 result keys, and checks direct-adapter batch counts before copying inputs. The public API, Template → SPI → adapter architecture, Java 17/client/server baselines and configuration defaults remain unchanged. [2.1.3 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.3).
+
+### Early application-batch count in 2.1.3
+
+All four built-in adapters check the reported input count before copying a nonempty collection and recheck the snapshot after copying. This protects direct adapter callers as well as the existing `TGTemplate` path. An obviously oversized reported count is rejected before record traversal or database I/O with `ARGUMENT_ERROR`, `NOT_COMMITTED` and zero confirmed writes. Existing state and null/empty checks retain their behavior and precedence.
+
+Each backend’s existing `max-batch-records` remains the application-record limit, with the unchanged default of `10000`: `tsdb.iotdb.max-batch-records`, `tsdb.influxdb.max-batch-records`, `tsdb.influxdb1.max-batch-records` and `tsdb.opengemini.max-batch-records`. Physical HTTP request or Tablet limits remain separate. This correction adds no byte/column budget and cannot bound total allocation performed by an arbitrary custom `Collection`; it is an early count check, not a hard JVM memory cap. See [2.1.3 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.3) for release scope and validation status.
+
+IoTDB writes validate each measurement name and then group records by its `Locale.ROOT` lowercase physical table identity: `Metrics`, `metrics` and `METRICS` all use `metrics`. Released 2.1.2 grouped by the original spelling, which could separate records for the same physical table and bypass cross-record column role/type checks. Version 2.1.3 applies those checks to the complete merged physical table before any session is borrowed: conflicts reject the whole application batch with `METADATA_ERROR`, `NOT_COMMITTED`, zero confirmed records/Tablets and no database I/O, including otherwise valid records for other tables.
+
+Compatible variants retain their row order within the physical table and share Tablet splitting under the existing `tablet-max-row-size`. Physical batch counts reflect the actual Tablets after merging; requested and confirmed record counts still refer to input records. Caller `TSDBRecord` measurement names, tag/field map keys, values and nulls are not rewritten. A failure that identifies an attempted table reports its lowercase physical name in `failedMeasurement`; preflight or acquisition failures without an identified Tablet may still report null. This does not add a transaction or server-schema preflight and does not change the case behavior of InfluxDB 1.x, InfluxDB 3 or openGemini.
+
+### Returned result names in 2.1.3
+
+Before constructing row maps, IoTDB rejects exact duplicate names in the SDK’s output-column list with `QUERY_ERROR`, even when the result contains no rows. InfluxDB 3’s successful-response JSON parser rejects duplicate keys within one object rather than allowing a later value to overwrite an earlier value. A duplicate in any returned row fails the entire operation. The same guarded paths serve common queries, counts and adapter-native `executeQuery` results.
+
+For example, IoTDB output columns `["value", "value"]` and an InfluxDB 3 response `[{"value":null,"value":2}]` are rejected. Distinct names such as `value` and `Value`, repeated names across separate JSON row objects, legitimate nulls and existing numeric precision behavior remain valid. POJO exact-match priority, case-insensitive fallback and missing-column/default-value behavior are unchanged; this correction does not add strict DTO mapping.
+
+InfluxDB 1.x/openGemini retain their existing duplicate `columns` and tag/field collision checks. Those checks are not a guarantee that every arbitrary JSON metadata key is rejected on duplication. Borrowed native clients keep their own SDK result handling. See [2.1.3 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.3) for release scope and validation status.
 
 ## Result integrity changes in 2.1.2
 
@@ -29,7 +52,7 @@ InfluxDB 1.x and OpenGemini aggregate responses also include the implicit physic
 
 The openGemini column describes the 2.1.0 adapter, which composes the InfluxDB1 compatibility implementation and retains its common-query limits. It covers verified 1.4.1/1.5.2 default-engine deployments, not COLUMNSTORE, Arrow or every native openGemini feature. Exact verification is recorded in [OpenGemini integration](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini).
 
-The local OpenGemini addition applies its own measurement-name preflight, exact missing-measurement normalization and native health bridge. New measurement/tag-series indexes can become query-visible after the write acknowledgment; application reads needing that point should poll with a deadline. Structured common `query` returns no rows and `count` returns zero only for the exact `measurement not found` error, with an explicit measurement. Native `executeQuery` and borrowed native DTOs preserve server errors, including errors from multiple measurements or subqueries. Measurement names containing `,`, `;`, `/` or `\`, equaling `.` / `..`, or containing non-printable characters are rejected for the whole batch before I/O. Its stable compatible native proxy reads the real `X-Geminidb-Version` header for `ping()` / `version()`; other native methods delegate normally.
+The OpenGemini adapter applies its own measurement-name preflight, exact missing-measurement normalization and native health bridge. New measurement/tag-series indexes can become query-visible after the write acknowledgment; application reads needing that point should poll with a deadline. Structured common `query` returns no rows and `count` returns zero only for the exact `measurement not found` error, with an explicit measurement. Native `executeQuery` and borrowed native DTOs preserve server errors, including errors from multiple measurements or subqueries. Measurement names containing `,`, `;`, `/` or `\`, equaling `.` / `..`, or containing non-printable characters are rejected for the whole batch before I/O. Its stable compatible native proxy reads the real `X-Geminidb-Version` header for `ping()` / `version()`; other native methods delegate normally.
 
 InfluxDB 3 strict-cursor compatibility depends on the server and configured SQL strategy: `tsdb.influxdb.strict-cursor-sql` defaults to `or`; `union-all` is an explicit alternative for structured continuation queries. Use the exact combinations in [compatibility and validation](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation), rather than assuming every 3.x release supports both query shapes. The switch does not rewrite native SQL or add strict cursors to InfluxDB 1.x. Strict cursors combined with aggregation fail with `UNSUPPORTED_OPERATION` in `union-all` mode, including on the first page.
 

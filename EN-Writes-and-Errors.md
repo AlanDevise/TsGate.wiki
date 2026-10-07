@@ -2,7 +2,32 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Writes-and-Errors) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Writes-and-Errors)
 
-**Current version: 2.1.2; local and GitHub CI verification fully passed. GitHub-only distribution; Maven Central remains at 2.1.0.** Use a locally installed 2.1.2 source build for these changes; see [2.1.2 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2).
+**2.1.3 is published through the GitHub source/tag and Maven Central; same-SHA CI and public artifact verification passed.** Current coordinates: **2.1.3**; see [2.1.3 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.3).
+
+
+## 2.1.3 corrections
+
+Version 2.1.3 tightens structured-filter validation, merges IoTDB physical table-name case variants before whole-batch checks, verifies backend registration in tests/CI, rejects duplicate IoTDB/InfluxDB 3 result keys, and checks direct-adapter batch counts before copying inputs. The public API, Template → SPI → adapter architecture, Java 17/client/server baselines and configuration defaults remain unchanged. [2.1.3 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.3).
+
+### Early record-count checks in 2.1.3
+
+Direct `batchWriteDetailed(database, records)` calls on IoTDB, InfluxDB 1.x, InfluxDB 3 and openGemini check `records.size()` against the configured `max-batch-records` before `List.copyOf(records)`, then check the copied snapshot again before record validation, encoding or I/O. The inherited `batchWrite` entry also reaches this path. If the reported size already exceeds the limit, the adapter rejects it without invoking `iterator()` or `toArray()` to copy or inspect its records.
+
+The failure is a `TSDBBatchWriteException` with `ARGUMENT_ERROR`, `NOT_COMMITTED`, zero validated/committed records and zero physical batches; no HTTP write or IoTDB session borrow occurs. Existing adapter-state checks still run first: an uninitialized or closed adapter keeps its state error, while a ready adapter keeps successful null/empty-batch behavior. `TGTemplate` already checked size before and after copying business objects; its behavior is unchanged.
+
+This moves an existing record-count guard earlier. Public APIs, SPI, configuration keys/defaults and request splitting are unchanged. It does not add byte/column budgets or establish a hard heap limit for a custom `Collection` whose `size()`, `isEmpty()` or copying behavior is misleading or expensive. The post-copy check does not make caller-side concurrent mutations atomic. See [2.1.3 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.3) for release scope and validation status.
+
+After validating table names, IoTDB groups an application batch by `Locale.ROOT` lowercase physical table identity. For example, records named `metrics`, `METRICS` and `Metrics` share one table batch and produce Tablets named `metrics`; caller records and their original tag/field maps are unchanged. Row order within that table and the existing Tablet capacity remain unchanged. Compatible variants share the usual Tablet splitting, so `totalBatches` and `committedBatches` count the actual Tablets after merging, while record counts still count input records. Other physical tables retain independent column schemas.
+
+Column roles and non-null inferred types are checked across every spelling of that physical table before acquiring any session or writing any other table. For example, a `device` tag in `metrics` and a `device` field in `METRICS`, or conflicting field types across these names, reject the entire application batch with `METADATA_ERROR` and `NOT_COMMITTED`. Confirmed record/Tablet counts are zero and there is no database I/O, even when earlier records would fill a valid Tablet. The published 2.1.2 grouping used the original table-name spelling; these broader physical-table checks are included in 2.1.3.
+
+When a failed write identifies an attempted table, `BatchWriteResult.failedMeasurement` refers to its lowercase physical name. Preflight and acquisition failures that have not selected an attempted Tablet may still report null. Existing commit-state handling after I/O, the absence of a cross-Tablet transaction and the requirement to create server schema in advance remain unchanged. InfluxDB 1.x, InfluxDB 3 and openGemini retain their existing measurement-name case behavior.
+
+### Duplicate-result errors in 2.1.3
+
+An exact duplicate IoTDB output column or an exact duplicate JSON object key in a successful InfluxDB 3 query response produces `TSDBException` with `QUERY_ERROR` (`100308`). The entire `query`, `count` or adapter `executeQuery` operation fails: the caller receives neither partial rows nor a count inferred from the surviving value or an empty-result fallback. IoTDB checks metadata before iteration, and a later duplicate InfluxDB 3 row also invalidates all earlier rows from that response. Existing cleanup paths remain in use.
+
+This is query-response validation. It does not change write payloads, `BatchWriteResult`, commit-state classification or native SQL text. Legitimate case-distinct output names remain distinct at decoding. Direct calls on a borrowed native client retain the SDK’s behavior. See [2.1.3 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.3) for release scope and validation status.
 
 ## HTTP write budgets and redirects in 2.1.2
 

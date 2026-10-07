@@ -2,15 +2,25 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing)
 
-**当前版本为 2.1.2；本地及 GitHub CI 完整验证通过，仅通过 GitHub 分发；Maven Central 仍为 2.1.0。** 使用这些修改须先从源码安装 2.1.2，见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)。
+**2.1.3 已通过 GitHub 源码／标签和 Maven Central 发布，同 SHA CI 与公开制品核验通过。** 当前坐标为 **2.1.3**；详见 [2.1.3 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.3).
+
+## TsGate 2.1.3 发布与验证
+
+冻结实现已通过本地预发布验证：**JDK 17／21／25 各 1,476 项单元检查、323 项 Docker 集成检查及 83 项 Python 检查**，失败／错误／跳过均为零，自有资源清理通过。发布准备前已核对 166 项源码输入清单及实现差异。这是此前本地预发布结果，不是新执行的 2.1.3 JDK 21／25 或 Docker 回归。
+
+最终源码 [`18fccb6`](https://github.com/AlanDevise/TsGate/commit/18fccb68acc742391a11c359d4c0626d216e4286) 与标签 `v2.1.3` 已推送；该源码 **fresh 签名 Temurin 17 构建通过 1,476 项单元检查**。九个 JAR 模块的 **27 JAR／11 POM 审计、38 份有效签名及 228 个签名上传包条目**均通过，凭据扫描通过。上传包 SHA-256：`e192aec3177c6cb5ab2dd9cd4d6a61b31a6c8c2f01e7a0f921d599d90612bb3f`。[同 SHA 标签 CI](https://github.com/AlanDevise/TsGate/actions/runs/37635992803) **9 个作业全部通过**，覆盖 **JDK 17／21／25 各 1,476 项单元检查及 323 项 Docker 集成检查**。Central 已进入 `PUBLISHED`；从公共 Maven 仓库下载的 **38 份主体制品及 38 份公开签名**，SHA-256 均与签名上传包一致。
+
+测试专用 `tsgate-core/src/test/resources/ci/backend-registration.json` 与可移植检查器 `tsgate-core/src/test/scripts/verify-backend-registration.py` 交叉核对实际模块启用、starter imports、BOM、共享契约、Docker／CI 覆盖和制品清单。在仓库根目录执行 `python3 tsgate-core/src/test/scripts/verify-backend-registration.py`；公共运行器在 Maven／Docker 准备前执行门禁，既有 CI 的 Python 回归覆盖合法及缺项登记。不增加生产注册表或 SPI。
+
+[2.1.3 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.3)
 
 ## TsGate 2.1.2 仅 GitHub 发行
 
-2.1.2 最终源码本地验证通过：三个 JDK 各 1,233 项、Docker 304 次测试执行、Python 71 项、actionlint、27 JAR／11 POM 无签名审计及完整 JAR 映射微基准均完成。源码与带注解 `v2.1.2` 标签已推送，[main CI](https://github.com/AlanDevise/TsGate/actions/runs/37612318314)及[标签 CI](https://github.com/AlanDevise/TsGate/actions/runs/37612318421)各 9 个作业完整通过，下载的原始报告、源码身份和清理均已核对；main 覆盖 OpenGemini 两单节点 92 项，tag 覆盖四部署 184 项，每组另通过三个 JDK 各 1,233 项及代表性 Docker 120 项。交付使用 GitHub 源码／标签、[发行包与报告](https://github.com/AlanDevise/TsGate/releases/tag/v2.1.2)及同步双语 Wiki。本版本不签名、不上传或部署 Central，Maven Central 仍为 2.1.0。先[从源码安装一致版本](https://github.com/AlanDevise/TsGate/wiki/ZH-Getting-Started#212-本地源码安装)，再使用 2.1.2 Maven 依赖。完整证据见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2#验证证据)，下方旧版发布记录保留为历史。
+2.1.2 最终源码本地验证通过：三个 JDK 各 1,233 项、Docker 304 次测试执行、Python 71 项、actionlint、27 JAR／11 POM 无签名审计及完整 JAR 映射微基准均完成。源码与带注解 `v2.1.2` 标签已推送，[main CI](https://github.com/AlanDevise/TsGate/actions/runs/37612318314)及[标签 CI](https://github.com/AlanDevise/TsGate/actions/runs/37612318421)各 9 个作业完整通过，下载的原始报告、源码身份和清理均已核对；main 覆盖 OpenGemini 两单节点 92 项，tag 覆盖四部署 184 项，每组另通过三个 JDK 各 1,233 项及代表性 Docker 120 项。交付使用 GitHub 源码／标签、[发行包与报告](https://github.com/AlanDevise/TsGate/releases/tag/v2.1.2)及同步双语 Wiki。本版本不签名、不上传或部署 Central，该历史版本发布时 Maven Central 为 2.1.0。先[从源码安装一致版本](https://github.com/AlanDevise/TsGate/wiki/ZH-Getting-Started#212-本地源码安装)，再使用 2.1.2 Maven 依赖。完整证据见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2#验证证据)，下方旧版发布记录保留为历史。
 
 ## TsGate 2.1.1 仅 GitHub 发行
 
-**2.1.1** 通过 [GitHub 标签／发行](https://github.com/AlanDevise/TsGate/releases/tag/v2.1.1)分发。本版本不执行 Central 上传或发布；Maven Central 公开可解析的依赖仍为 **2.1.0**。按[开始使用](https://github.com/AlanDevise/TsGate/wiki/ZH-Getting-Started#211-本地源码安装)执行 `mvn clean install`，可安装一致的 2.1.1 父 POM／BOM／模块到本地仓库。
+**2.1.1** 通过 [GitHub 标签／发行](https://github.com/AlanDevise/TsGate/releases/tag/v2.1.1)分发。本版本不执行 Central 上传或发布；该历史版本发布时 Maven Central 公开依赖为 **2.1.0**。按[开始使用](https://github.com/AlanDevise/TsGate/wiki/ZH-Getting-Started#211-本地源码安装)执行 `mvn clean install`，可安装一致的 2.1.1 父 POM／BOM／模块到本地仓库。
 
 模块布局仍为十一个 Maven 模块；无签名 `release-artifacts` profile 生成二进制、源码和 Javadoc JAR 各九份。构建／验证附件及发布 GitHub 发行，与后文供将来另行授权发布时使用的 Central 流程分别处理。[2.1.1 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.1#验证证据)记录本轮真实测试、源码身份和制品证据；下方 2.1.0 记录继续作为历史证据。
 
@@ -82,9 +92,9 @@ python3 tsgate-core/src/test/scripts/run-tests.py docker --spring-boot 2.7.18 \
 
 [CI 工作流](https://github.com/AlanDevise/TsGate/actions/workflows/ci.yml)保留 JDK 17／Boot 2.7.18、JDK 21／Boot 3.5.14、JDK 25／Boot 4.1.0 单测及 Java 17 无签名归档检查。相关 Pull Request／push 会按源码路径自动选择代表性 Docker 检查：adapter 模块局部变更覆盖对应后端，core／共享构建输入及 starter 变更覆盖全部后端，InfluxDB 1.x adapter 变更同时覆盖复用它的 OpenGemini。缺少有效比较提交或无法读取 diff 时，保守选择完整覆盖。OpenGemini 常规 CI 覆盖两个准确版本的单节点；发行标签和完整手动运行覆盖两个版本各自单节点、三节点三副本集群。
 
-报告明确运行范围。CI 保留准确版本镜像／依赖缓存、有界执行、取消被新运行替代的任务，以及始终执行的自建资源清理／失败日志收集。发行证据须对应相同源码 SHA，且无失败、意外跳过或清理失败。配置工作流本身不会自动成为分支保护的必需检查。最终本地结果及实际远程运行链接见 [2.1.2 验证记录](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2#验证证据)，不能用下方历史运行替代。
+报告明确运行范围。CI 保留准确版本镜像／依赖缓存、有界执行、取消被新运行替代的任务，以及始终执行的自建资源清理／失败日志收集。发行证据须对应相同源码 SHA，且无失败、意外跳过或清理失败。配置工作流本身不会自动成为分支保护的必需检查。当前发行结果与实际远程运行见 [2.1.3 验证证据](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.3#验证证据)，下方历史结果保留原源码范围。
 
-最终发行[源码提交 `8cf119e`](https://github.com/AlanDevise/TsGate/commit/8cf119e0368bf15dbefd0e9bf06359ded3796c77) 已在 [GitHub Actions](https://github.com/AlanDevise/TsGate/actions/runs/37132403733) 中通过三个 JDK / Spring Boot 组合及 Java 17 无签名发行制品检查。本次远端运行未请求 Docker；本次发行的 290 次本地 Docker 测试结果见[兼容性指南](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation#210-发行验证)。
+历史 2.1.0 发行[源码提交 `8cf119e`](https://github.com/AlanDevise/TsGate/commit/8cf119e0368bf15dbefd0e9bf06359ded3796c77) 已在 [GitHub Actions](https://github.com/AlanDevise/TsGate/actions/runs/37132403733) 中通过三个 JDK / Spring Boot 组合及 Java 17 无签名发行制品检查。本次远端运行未请求 Docker；本次发行的 290 次本地 Docker 测试结果见[兼容性指南](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation#210-发行验证)。
 
 ## 构建发行制品
 

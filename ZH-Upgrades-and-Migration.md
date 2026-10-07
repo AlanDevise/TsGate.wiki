@@ -2,7 +2,19 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration)
 
-**当前版本为 2.1.2；本地及 GitHub CI 完整验证通过，仅通过 GitHub 分发；Maven Central 仍为 2.1.0。** 使用这些修改须先从源码安装 2.1.2，见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)。
+**2.1.3 已通过 GitHub 源码／标签和 Maven Central 发布，同 SHA CI 与公开制品核验通过。** 当前坐标为 **2.1.3**；详见 [2.1.3 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.3).
+
+## 2.1.3 升级说明
+
+升级前检查动态拼接的过滤条件：比较运算必须恰好一个操作数，BETWEEN 两个，IN 至少一个。直接模型中的 null 操作数、Float／Double 非有限值现在会在 I/O 前返回 ARGUMENT_ERROR。链式 builder 的可选输入清理保持；文字字符串 "null" 仍是普通字符串。count 在私有副本中忽略分页／游标，SPI 默认 count(null) 返回 ARGUMENT_ERROR。
+
+IoTDB 在整批列角色／类型检查前，按 Locale.ROOT 小写物理表身份归并表名。冲突的大小写变体在借用 session 前以 METADATA_ERROR／NOT_COMMITTED 拒绝；兼容变体保留同表行序及既有 Tablet 拆分。原生查询应使用唯一输出 alias：SDK 输出列名或 InfluxDB 3 JSON 对象键精确重复时，整次 query／count／executeQuery 返回 QUERY_ERROR。大小写不同结果键及既有宽松 DTO 映射保持。
+
+直接 adapter 的 batchWriteDetailed／batchWrite 在复制或遍历记录前拒绝报告大小明显超限的集合，复制后再次复核。生命周期检查仍优先，ready 状态的 null／空批次仍成功。超限返回 ARGUMENT_ERROR／NOT_COMMITTED，数据库 I/O 为零。业务应主动拆批，或评估后调整既有正数 max-batch-records；本次不新增资源预算配置，也不承诺任意自定义集合的内存硬上限。
+
+从 Central 2.1.0 升级的用户也会获得此前仅通过 GitHub 发布的 2.1.1／2.1.2 修复：数值游标边界、IoTDB 列身份、HTTP 重定向写入确认、InfluxDB 3 缺失 JSON 报错、聚合输出名检查、可配置的 64 MiB HTTP 整批预算，以及 POJO 读计划缓存。这些是继承的修改，不是 2.1.3 首次新增。请同时阅读 [2.1.1 说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.1) 与 [2.1.2 说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)，包括最终 HTTP 入口配置及显式拆批要求。
+
+[2.1.3 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.3)
 
 ## 2.1.2 修订与升级说明
 
@@ -13,7 +25,7 @@
 - 聚合 alias 与分组 tag 按后端规范化后必须不同。`window_start` 仅在生成时间窗口输出时保留；IoTDB 大小写变体冲突，Influx 的大小写不同名称可以保留。InfluxDB 1.x／OpenGemini 还保留聚合响应的隐式 `time`，但 `Time` 仍不同；两个 SQL 适配器不因此保留 `time` alias。
 - InfluxDB 3 缺失或空白 HTTP 响应改为 `QUERY_ERROR`；有效 `[]` 仍为空成功。POJO 映射优先级及转换语义保持。
 
-2.1.2 仅通过 GitHub 分发，发行包与报告见 [v2.1.2](https://github.com/AlanDevise/TsGate/releases/tag/v2.1.2)；Maven Central 仍为 2.1.0。从已验证的 `v2.1.2` 源码安装版本一致的模块／BOM，再声明对应坐标。当前验证与发布状态见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)；2.1.0／2.1.1 历史证据分别保留。
+2.1.2 仅通过 GitHub 分发，发行包与报告见 [v2.1.2](https://github.com/AlanDevise/TsGate/releases/tag/v2.1.2)；该历史版本发布时 Maven Central 为 2.1.0。从已验证的 `v2.1.2` 源码安装版本一致的模块／BOM，再声明对应坐标。该历史版本的验证与分发见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)；2.1.0／2.1.1 历史证据分别保留。
 
 ## 显式启用后端
 
@@ -110,7 +122,7 @@ IoTDB 官方 [Java 原生接口指南](https://iotdb.apache.org/zh/UserGuide/lat
     <dependency>
         <groupId>io.github.alandevise</groupId>
         <artifactId>tsgate-iotdb-spring-boot-starter</artifactId>
-        <version>2.1.0</version>
+        <version>2.1.3</version>
     </dependency>
 </dependencies>
 ```
@@ -151,7 +163,7 @@ UNION 各分支携带相同业务条件，使用互斥的字典序比较，再�
 
 扩展新后端前先使用可复用契约和能力断言。自动 CI 选择受影响 Docker 后端，发行标签／完整手动运行覆盖 OpenGemini 1.4.1／1.5.2 各自单节点与三节点三副本。选择器及门禁见[测试与发布](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing)。
 
-**分发方式：** 2.1.1 仅在 GitHub 发布。声明一致的 2.1.1 模块／BOM 前，先将 `v2.1.1` 源码安装到本地仓库；Maven Central 仍为 2.1.0，无法直接解析 2.1.1。准确变更与最终证据见 [2.1.1 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.1)。
+**分发方式：** 2.1.1 仅在 GitHub 发布。声明一致的 2.1.1 模块／BOM 前，先将 `v2.1.1` 源码安装到本地仓库；2.1.1 未上传 Central，该版本无法直接从 Central 解析。准确变更与最终证据见 [2.1.1 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.1)。
 
 ## 2.1.0 修复与新增能力
 

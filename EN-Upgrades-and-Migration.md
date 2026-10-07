@@ -2,7 +2,19 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration)
 
-**Current version: 2.1.2; local and GitHub CI verification fully passed. GitHub-only distribution; Maven Central remains at 2.1.0.** Use a locally installed 2.1.2 source build for these changes; see [2.1.2 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2).
+**2.1.3 is published through the GitHub source/tag and Maven Central; same-SHA CI and public artifact verification passed.** Current coordinates: **2.1.3**; see [2.1.3 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.3).
+
+## 2.1.3 upgrade guidance
+
+Before upgrading, review dynamically constructed filters: comparisons require exactly one operand, BETWEEN two, and IN at least one. Direct-model null operands and non-finite Float/Double values now fail with ARGUMENT_ERROR before I/O. Optional fluent-builder normalization remains unchanged; the literal string "null" remains an ordinary string. Count ignores pagination/cursors in a private copy, and the SPI default count(null) reports ARGUMENT_ERROR.
+
+IoTDB groups table names by Locale.ROOT lowercase physical identity before checking complete-batch column roles/types. Conflicting variants now fail with METADATA_ERROR / NOT_COMMITTED before borrowing a session; compatible variants retain table-local row order and existing Tablet splitting. Use unique native-query output aliases: exact duplicate SDK columns or InfluxDB 3 JSON object keys now fail the entire query/count/executeQuery with QUERY_ERROR. Case-distinct result keys and the existing loose DTO mapping remain unchanged.
+
+Direct adapter batchWriteDetailed / batchWrite rejects an obviously oversized reported collection size before copying or traversing records, then rechecks the snapshot. Lifecycle checks still come first and ready-state null/empty batches remain successful. Rejection is ARGUMENT_ERROR / NOT_COMMITTED with zero I/O. Split batches explicitly or assess the existing positive max-batch-records setting; this adds no resource-budget setting or hard memory guarantee for arbitrary custom collections.
+
+Central consumers upgrading from 2.1.0 also receive the earlier GitHub-only 2.1.1/2.1.2 fixes: numeric cursor boundaries and IoTDB column identity, HTTP redirect commit reporting, missing InfluxDB 3 JSON errors, aggregate output-name checks, the configurable 64 MiB complete HTTP batch budget and POJO read-plan caching. These are inherited changes, not additions first made in 2.1.3. Review [2.1.1 notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1) and [2.1.2 notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2), including final HTTP endpoint configuration and explicit batch splitting.
+
+[2.1.3 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.3)
 
 ## 2.1.2 fixes and upgrade guidance
 
@@ -13,7 +25,7 @@ Version 2.1.2 keeps the public APIs, Java 17 baseline, client versions and `TGTe
 - Choose distinct aggregate aliases and grouping tag names after backend normalization. `window_start` is reserved only for a generated time-window output. IoTDB case variants collide; Influx case-distinct names remain valid. InfluxDB 1.x/OpenGemini additionally reserve the implicit aggregate response column `time`, while `Time` stays distinct; this does not reserve `time` on the two SQL adapters.
 - An absent or blank InfluxDB 3 HTTP response now fails as `QUERY_ERROR`; a valid `[]` remains empty success. POJO mapping priority and conversion semantics remain unchanged.
 
-Version 2.1.2 uses GitHub-only distribution; package and reports are linked from [v2.1.2](https://github.com/AlanDevise/TsGate/releases/tag/v2.1.2). Maven Central remains at 2.1.0. Install aligned 2.1.2 modules/BOM from the verified `v2.1.2` source before declaring those coordinates. Current verification and publication status is recorded in [2.1.2 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2). Historical 2.1.0/2.1.1 evidence is retained separately.
+Version 2.1.2 uses GitHub-only distribution; package and reports are linked from [v2.1.2](https://github.com/AlanDevise/TsGate/releases/tag/v2.1.2). At the time of that release, Maven Central remained at 2.1.0. Install aligned 2.1.2 modules/BOM from the verified `v2.1.2` source before declaring those coordinates. Historical 2.1.2 verification and distribution are recorded in [2.1.2 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2). Historical 2.1.0/2.1.1 evidence is retained separately.
 
 ## Explicit backend activation
 
@@ -110,7 +122,7 @@ When rebuilding **TsGate itself**, its parent POM's `iotdb.version` controls the
     <dependency>
         <groupId>io.github.alandevise</groupId>
         <artifactId>tsgate-iotdb-spring-boot-starter</artifactId>
-        <version>2.1.0</version>
+        <version>2.1.3</version>
     </dependency>
 </dependencies>
 ```
@@ -151,7 +163,7 @@ Version 2.1.1 keeps the public API and architecture, adding exact result-time co
 
 Reusable test contracts and capability assertions precede new backend additions. Automatic CI selects affected Docker backends, with full OpenGemini 1.4.1/1.5.2 single-node and three-node/three-replica coverage for release tags/full manual runs. See [Testing and publishing](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing) for selectors and gates.
 
-**Distribution:** 2.1.1 is released only on GitHub. Install `v2.1.1` source locally before declaring aligned 2.1.1 modules/BOM; do not expect this version from Maven Central, which remains at 2.1.0. Exact changes and final evidence are in [2.1.1 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1).
+**Distribution:** 2.1.1 is released only on GitHub. Install `v2.1.1` source locally before declaring aligned 2.1.1 modules/BOM; do not expect this version from Maven Central; the last confirmed Central release at that time was 2.1.0. Exact changes and final evidence are in [2.1.1 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1).
 
 ## 2.1.0 fixes and additions
 

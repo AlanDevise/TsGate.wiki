@@ -2,7 +2,23 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Queries) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Queries)
 
-**Current version: 2.1.2; local and GitHub CI verification fully passed. GitHub-only distribution; Maven Central remains at 2.1.0.** Use a locally installed 2.1.2 source build for these changes; see [2.1.2 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2).
+**2.1.3 is published through the GitHub source/tag and Maven Central; same-SHA CI and public artifact verification passed.** Current coordinates: **2.1.3**; see [2.1.3 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.3).
+
+## 2.1.3 corrections
+
+Version 2.1.3 tightens structured-filter validation, merges IoTDB physical table-name case variants before whole-batch checks, verifies backend registration in tests/CI, rejects duplicate IoTDB/InfluxDB 3 result keys, and checks direct-adapter batch counts before copying inputs. The public API, Template → SPI → adapter architecture, Java 17/client/server baselines and configuration defaults remain unchanged. [2.1.3 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.3).
+
+All four built-in adapters share stricter structured-filter validation before database I/O. `EQ`, `NE`, `GT`, `GE`, `LT` and `LE` require exactly one operand; `BETWEEN` requires exactly two; `IN` requires at least one. A directly constructed `QueryFilter` must have a nonblank column and an operator, and its operands must not contain null, `Float.NaN` / `Double.NaN`, or positive/negative Float/Double infinity. Malformed filters produce `ARGUMENT_ERROR` instead of silently dropping extra operands, treating null as the string `'null'`, or submitting a non-finite numeric literal. The strings `"null"`, `"NaN"` and `"Infinity"` remain ordinary literal strings; backend numeric precision and range rules are unchanged.
+
+The fluent builder's optional-filter behavior is preserved: missing optional inputs and empty collections are skipped, null elements are removed, and an all-null collection adds no filter. A filter that remains after this normalization must satisfy the operand rules above. Direct model input is validated as supplied. The checks apply to common `query` and `count`, including fluent `list()` and offset-page count requests; `count()` still ignores pagination and cursor settings in its private copy. Native SQL is unchanged.
+
+Within the shared argument-validation stage, invalid filters produce `ARGUMENT_ERROR` before optional capability checks, including a query that also requests an unsupported strict cursor. Valid unsupported operations still produce their existing `UNSUPPORTED_OPERATION` errors. Existing entry-point, lifecycle and backend-specific validation ordering is otherwise preserved.
+
+### Returned duplicate names in 2.1.3
+
+IoTDB rejects exact duplicate SDK output column names before reading any row, including duplicate metadata on an empty result. InfluxDB 3 rejects an exact duplicate JSON object key in a successful query response, including when its earlier value is null or the duplicate appears in a later row. These errors produce `QUERY_ERROR` and fail the entire query; no partial rows or successful count are returned. Common `query`, `count` and adapter `executeQuery(sql)` use the guarded decoders.
+
+Returned names that differ in case remain distinct at decoding; this does not change IoTDB’s lowercase identity rules for structured-query inputs or writes. Native SQL is passed through unchanged: the server may reject duplicate aliases first, and the decoder rejects ambiguous output if the server returns it. Direct use of a borrowed native client is outside the adapter decoder. Existing InfluxDB 1.x/openGemini duplicate-column and tag/field collision checks remain unchanged. See [2.1.3 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.3) for release scope and validation status.
 
 ## Aggregate output names in 2.1.2
 

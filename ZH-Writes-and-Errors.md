@@ -2,7 +2,32 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Writes-and-Errors) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Writes-and-Errors)
 
-**当前版本为 2.1.2；本地及 GitHub CI 完整验证通过，仅通过 GitHub 分发；Maven Central 仍为 2.1.0。** 使用这些修改须先从源码安装 2.1.2，见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)。
+**2.1.3 已通过 GitHub 源码／标签和 Maven Central 发布，同 SHA CI 与公开制品核验通过。** 当前坐标为 **2.1.3**；详见 [2.1.3 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.3).
+
+
+## 2.1.3 修订
+
+2.1.3 收紧结构化过滤参数校验，在整批预检前归并 IoTDB 物理表名的大小写变体，在测试与 CI 中核对后端登记，拒绝 IoTDB／InfluxDB 3 的重复结果键，并在复制输入前检查直接 adapter 批写的记录数。公开 API、Template → SPI → adapter 主干、Java 17／客户端／服务端基线与配置默认值均保持。 [2.1.3 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.3).
+
+### 记录数提前检查：2.1.3
+
+直接调用 IoTDB、InfluxDB 1.x、InfluxDB 3 或 openGemini 的 `batchWriteDetailed(database, records)`，会在 `List.copyOf(records)` 前将 `records.size()` 与已配置的 `max-batch-records` 比较，再在复制后复核快照大小，随后才逐条校验、编码或 I/O。继承的 `batchWrite` 入口也会进入此路径。报告大小已经超限时，适配器不会调用 `iterator()` 或 `toArray()` 来复制、检查集合中的记录。
+
+失败抛出 `TSDBBatchWriteException`，错误为 `ARGUMENT_ERROR`、`NOT_COMMITTED`，已校验／已提交记录数及物理批次数均为零，不发 HTTP 写入请求、不借用 IoTDB session。既有适配器状态检查仍优先：未初始化或已关闭时保留状态错误；ready 状态下 null／空批次仍成功。`TGTemplate` 原本已在复制业务对象前后检查数量，其行为不变。
+
+本修订只是把既有记录数保护提前，公开 API、SPI、配置键／默认值及请求拆分不变。不新增字节／列数预算，也不对 `size()`、`isEmpty()` 或复制行为失真／代价高昂的自定义 `Collection` 承诺堆内存硬上限；复制后复核也不能让调用方并发修改成为原子操作。范围与验证状态见 [2.1.3 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.3)。
+
+IoTDB 校验表名后，按 `Locale.ROOT` 小写物理表身份归并应用批次。例如，measurement 为 `metrics`、`METRICS`、`Metrics` 的记录共用一个表批次，构造的 Tablet 表名统一为 `metrics`；调用方原始记录及 tag／field map 不变。同一物理表内的原始行序、既有 Tablet capacity 保持。兼容变体共同按原有规则拆分，`totalBatches`、`committedBatches` 统计归并后实际 Tablet 数，记录数仍统计输入记录；其他物理表的列 schema 仍相互独立。
+
+在获取任何 session 或写入其他表之前，先对同一物理表的所有拼写共同检查列角色及推断出的非 null 类型。例如，`metrics` 中的 `device` tag 与 `METRICS` 中的 `device` field 冲突，或两种拼写下的字段类型冲突，均以 `METADATA_ERROR`、`NOT_COMMITTED` 拒绝完整应用批次。确认记录／Tablet 数为零且无数据库 I/O，即使前面的有效记录已足够组成一个完整 Tablet。已发布的 2.1.2 按原始表名拼写分组；扩展到统一物理表的检查纳入 2.1.3。
+
+写入失败已定位到尝试写入的表时，`BatchWriteResult.failedMeasurement` 指向其小写物理表名；写前预检或获取连接失败尚未选择尝试写入的 Tablet 时仍可为 null。I/O 后的既有提交状态处理、不提供跨 Tablet 事务、预先创建服务端 schema 的要求均保持。InfluxDB 1.x、InfluxDB 3、openGemini 沿用各自现有的 measurement 大小写行为。
+
+### 重复结果错误：2.1.3
+
+IoTDB 精确重复输出列，或 InfluxDB 3 成功查询响应中同一 JSON 对象内的精确重复键，均抛出错误码为 `QUERY_ERROR`（`100308`）的 `TSDBException`。整次 `query`、`count` 或适配器 `executeQuery` 失败：调用方拿不到部分行，也不会收到按覆盖后值算出的计数或空结果 fallback。IoTDB 在迭代前检查元数据；InfluxDB 3 后续行出现重复，也会使该响应先前读到的全部行失效。沿用既有资源清理路径。
+
+此项校验针对查询响应，不改变写入 payload、`BatchWriteResult`、提交状态分类或原生 SQL 文本。解码时合法的大小写不同输出名仍作为不同键保留。直接调用借出的原生客户端仍遵循 SDK 自身行为。范围与验证状态见 [2.1.3 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.3)。
 
 ## 2.1.2 的 HTTP 写入预算与重定向
 

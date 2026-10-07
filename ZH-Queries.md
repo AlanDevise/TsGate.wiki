@@ -2,7 +2,23 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Queries) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Queries)
 
-**当前版本为 2.1.2；本地及 GitHub CI 完整验证通过，仅通过 GitHub 分发；Maven Central 仍为 2.1.0。** 使用这些修改须先从源码安装 2.1.2，见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)。
+**2.1.3 已通过 GitHub 源码／标签和 Maven Central 发布，同 SHA CI 与公开制品核验通过。** 当前坐标为 **2.1.3**；详见 [2.1.3 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.3).
+
+## 2.1.3 修订
+
+2.1.3 收紧结构化过滤参数校验，在整批预检前归并 IoTDB 物理表名的大小写变体，在测试与 CI 中核对后端登记，拒绝 IoTDB／InfluxDB 3 的重复结果键，并在复制输入前检查直接 adapter 批写的记录数。公开 API、Template → SPI → adapter 主干、Java 17／客户端／服务端基线与配置默认值均保持。 [2.1.3 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.3).
+
+四个内置后端在数据库 I/O 前统一收紧结构化过滤参数校验：`EQ`、`NE`、`GT`、`GE`、`LT`、`LE` 必须恰好一个操作数，`BETWEEN` 必须恰好两个，`IN` 至少一个。直接构造的 `QueryFilter` 必须有非空白列名与运算符，操作数不得包含 null、`Float.NaN`／`Double.NaN` 或 Float／Double 正负无穷。非法过滤返回 `ARGUMENT_ERROR`，不再静默丢弃多余操作数、把 null 转成字符串 `'null'`，或向服务端发送非有限数字。字符串 `"null"`、`"NaN"`、`"Infinity"` 仍是普通文字值；后端原有数值精度与范围规则不变。
+
+链式 builder 的可选过滤行为保留：缺失的可选参数与空集合仍跳过，集合中的 null 仍被清理，全为 null 的集合不添加过滤条件；清理后实际保留的条件须满足上述操作数规则。直接模型则按提供的内容校验。统一 `query`、`count`，以及链式 `list()`、offset 分页的计数请求均使用此校验；`count()` 仍在私有副本中忽略分页和游标设置，原生 SQL 不变。
+
+在公共参数校验阶段，非法过滤先返回 `ARGUMENT_ERROR`，包括同时请求后端不支持的严格游标的 query。有效参数请求不支持的能力时，仍按原契约返回 `UNSUPPORTED_OPERATION`；其他已有入口、生命周期及后端专属校验顺序不变。
+
+### 重复返回名：2.1.3
+
+IoTDB 在读取任何结果行之前拒绝 SDK 输出列名的精确重复，空结果中重复的列元数据也会报错。InfluxDB 3 拒绝成功查询响应中同一 JSON 对象内精确重复的键，包括前值为 null、或重复出现在后续行的情况。这些错误均返回 `QUERY_ERROR`，整次查询失败，不返回部分行或成功计数。统一 `query`、`count` 与适配器 `executeQuery(sql)` 使用这些解码保护。
+
+解码时，大小写不同的返回名继续作为不同键保留；这不改变 IoTDB 结构化查询输入与写入的小写物理身份规则。原生 SQL 仍原样传递：服务端可能先拒绝重复 alias；如果服务端返回有歧义的输出，适配器解码阶段会拒绝。直接使用借出的原生客户端不经过此适配器解码器。InfluxDB 1.x／openGemini 原有重复列及 tag／field 冲突检查保持不变。范围与验证状态见 [2.1.3 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.3)。
 
 ## 2.1.2 的聚合输出名
 

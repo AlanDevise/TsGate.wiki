@@ -2,7 +2,30 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Mapping-and-Backend-Limits) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Mapping-and-Backend-Limits)
 
-**当前版本为 2.1.2；本地及 GitHub CI 完整验证通过，仅通过 GitHub 分发；Maven Central 仍为 2.1.0。** 使用这些修改须先从源码安装 2.1.2，见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)。
+**2.1.3 已通过 GitHub 源码／标签和 Maven Central 发布，同 SHA CI 与公开制品核验通过。** 当前坐标为 **2.1.3**；详见 [2.1.3 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.3).
+
+
+## 2.1.3 修订
+
+2.1.3 收紧结构化过滤参数校验，在整批预检前归并 IoTDB 物理表名的大小写变体，在测试与 CI 中核对后端登记，拒绝 IoTDB／InfluxDB 3 的重复结果键，并在复制输入前检查直接 adapter 批写的记录数。公开 API、Template → SPI → adapter 主干、Java 17／客户端／服务端基线与配置默认值均保持。 [2.1.3 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.3).
+
+### 应用批次记录数提前检查：2.1.3
+
+四个内置适配器在复制非空集合前检查报告的输入记录数，复制后再复核快照大小；直接适配器调用补齐提前保护，`TGTemplate` 原有路径保持。报告大小明显超限时，在遍历记录或数据库 I/O 前以 `ARGUMENT_ERROR`、`NOT_COMMITTED` 拒绝，确认写入为零。既有状态检查与 null／空批次行为及优先级保留。
+
+各后端已有 `max-batch-records` 仍约束应用记录数，默认均为 `10000`，配置分别为 `tsdb.iotdb.max-batch-records`、`tsdb.influxdb.max-batch-records`、`tsdb.influxdb1.max-batch-records`、`tsdb.opengemini.max-batch-records`。HTTP 物理请求及 Tablet 限额仍单独处理。本修订不新增字节／列数预算，也不能约束任意自定义 `Collection` 的全部分配；这是提前数量检查，不是 JVM 内存硬上限。范围与验证状态见 [2.1.3 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.3)。
+
+IoTDB 写入先校验 measurement 名，再按 `Locale.ROOT` 小写物理表身份归并：`Metrics`、`metrics`、`METRICS` 均使用 `metrics`。已发布的 2.1.2 按原始拼写分组，可能把同一物理表拆成不同分组，绕过跨记录的列角色／类型检查。2.1.3 让同一物理表的全部记录在借 session 前共同检查；任一冲突均以 `METADATA_ERROR`、`NOT_COMMITTED` 拒绝完整应用批次，确认记录／Tablet 数为零且无数据库 I/O，包括批次中其他原本有效的表。
+
+兼容变体保留同一物理表内的原始行序，并按原有 `tablet-max-row-size` 共同拆分 Tablet；物理批次数以归并后实际 Tablet 为准，请求及确认记录数仍以输入记录计数。调用方 `TSDBRecord` 的 measurement 名、tag／field map 键、值与 null 不会被改写。写入失败已定位到尝试写入的表时，`failedMeasurement` 使用小写物理表名；写前预检或获取连接失败尚未定位 Tablet 时仍可为 null。这不增加跨 Tablet 事务或服务端 schema 预检，也不改变 InfluxDB 1.x、InfluxDB 3、openGemini 的大小写行为。
+
+### 返回结果名：2.1.3
+
+IoTDB 在构造行 map 前检查 SDK 输出列名列表，精确重复即返回 `QUERY_ERROR`，没有结果行时也检查。InfluxDB 3 的成功响应 JSON 解析器拒绝同一对象内的重复键，不再让后值覆盖前值。任一返回行存在重复，整次操作失败。统一查询、计数与适配器原生 `executeQuery` 结果使用相同保护路径。
+
+例如，IoTDB 输出列 `["value", "value"]` 与 InfluxDB 3 响应 `[{"value":null,"value":2}]` 会被拒绝。`value` 与 `Value` 等大小写不同的名称、不同 JSON 行对象中反复出现同名键、合法 null，以及既有数值精度语义仍保留。POJO 精确匹配优先级、大小写无关 fallback、缺列及默认值行为不变；本修订不增加严格 DTO 映射。
+
+InfluxDB 1.x／openGemini 原有重复 `columns` 与 tag／field 冲突检查保持；这些检查不表示任意 JSON 元数据键重复都会被拒绝。借出的原生客户端保留 SDK 自身结果处理。范围与验证状态见 [2.1.3 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.3)。
 
 ## 2.1.2 的结果完整性修改
 
@@ -29,7 +52,7 @@ InfluxDB 1.x 与 OpenGemini 的聚合响应还包含隐式物理 `time` 列，�
 
 openGemini 一列描述 2.1.0 适配器，组合复用 InfluxDB1 兼容实现并保留统一查询边界，范围为已验证的 1.4.1/1.5.2 默认引擎部署，不覆盖 COLUMNSTORE、Arrow 或全部原生功能。准确验证范围见 [OpenGemini 接入指南](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)。
 
-本地 OpenGemini 扩展另有 measurement 名预检、精确空表错误归一与原生健康桥接。新 measurement/tag series 的索引可能在写入确认后才对查询可见，需要读到具体数据点的业务应设置截止时间并在读侧轮询。只有精确的 `measurement not found` 错误会在明确指定 measurement 的结构化统一 `query` 中转为空行、`count` 中转为零；原生 `executeQuery` 与借用原生 client 的 DTO 保留服务端错误，包括多个 measurement 或子查询的错误。measurement 名含 `,`、`;`、`/`、`\`，等于 `.` / `..` 或含不可打印字符时，整个批次在 I/O 前被拒绝。兼容原生 client 的稳定代理用真实 `X-Geminidb-Version` 响应头处理 `ping()` / `version()`，其他原生方法照常委托。
+OpenGemini 适配器另有 measurement 名预检、精确空表错误归一与原生健康桥接。新 measurement/tag series 的索引可能在写入确认后才对查询可见，需要读到具体数据点的业务应设置截止时间并在读侧轮询。只有精确的 `measurement not found` 错误会在明确指定 measurement 的结构化统一 `query` 中转为空行、`count` 中转为零；原生 `executeQuery` 与借用原生 client 的 DTO 保留服务端错误，包括多个 measurement 或子查询的错误。measurement 名含 `,`、`;`、`/`、`\`，等于 `.` / `..` 或含不可打印字符时，整个批次在 I/O 前被拒绝。兼容原生 client 的稳定代理用真实 `X-Geminidb-Version` 响应头处理 `ping()` / `version()`，其他原生方法照常委托。
 
 InfluxDB 3 严格游标兼容性取决于服务端与 SQL 策略组合：`tsdb.influxdb.strict-cursor-sql` 默认 `or`，`union-all` 是结构化续页的显式替代方案。应使用[兼容性与验证](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation)列出的准确组合，不能认为所有 3.x 均支持两种查询形态。该开关不会改写原生 SQL，也不会为 InfluxDB 1.x 增加严格游标。`union-all` 模式对严格游标与聚合的组合报 `UNSUPPORTED_OPERATION`，包括第一页。
 
