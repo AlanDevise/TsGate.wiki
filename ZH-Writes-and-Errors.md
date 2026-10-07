@@ -2,7 +2,7 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Writes-and-Errors) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Writes-and-Errors)
 
-**当前源码版本为 2.1.2；本地发行验证通过，GitHub CI 与发布待完成，Maven Central 仍为 2.1.0。** 使用这些修改须先从源码安装 2.1.2，见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)。
+**当前版本为 2.1.2；本地及 GitHub CI 完整验证通过，仅通过 GitHub 分发；Maven Central 仍为 2.1.0。** 使用这些修改须先从源码安装 2.1.2，见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)。
 
 ## 2.1.2 的 HTTP 写入预算与重定向
 

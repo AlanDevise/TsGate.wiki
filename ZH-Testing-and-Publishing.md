@@ -2,11 +2,11 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing)
 
-**当前源码版本为 2.1.2；本地发行验证通过，GitHub CI 与发布待完成，Maven Central 仍为 2.1.0。** 使用这些修改须先从源码安装 2.1.2，见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)。
+**当前版本为 2.1.2；本地及 GitHub CI 完整验证通过，仅通过 GitHub 分发；Maven Central 仍为 2.1.0。** 使用这些修改须先从源码安装 2.1.2，见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)。
 
 ## TsGate 2.1.2 仅 GitHub 发行
 
-2.1.2 最终源码本地验证通过：三个 JDK 各 1,233 项、Docker 304 次测试执行、Python 71 项、actionlint、27 JAR／11 POM 无签名审计及完整 JAR 映射微基准均完成。源码与带注解 `v2.1.2` 标签已推送，[main CI](https://github.com/AlanDevise/TsGate/actions/runs/37612318314)及[标签 CI](https://github.com/AlanDevise/TsGate/actions/runs/37612318421)进行中，完整结果及公开发行仍待完成；交付范围为 GitHub 源码／标签／发行及同步的中英文 Wiki。本版本不签名、不上传或部署 Central，Maven Central 仍为 2.1.0。发布后先[从源码安装一致版本](https://github.com/AlanDevise/TsGate/wiki/ZH-Getting-Started#212-本地源码安装)，再使用 2.1.2 Maven 依赖。真实测试及无签名制品证据见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2#验证证据)；下方旧版发布记录保留为历史。
+2.1.2 最终源码本地验证通过：三个 JDK 各 1,233 项、Docker 304 次测试执行、Python 71 项、actionlint、27 JAR／11 POM 无签名审计及完整 JAR 映射微基准均完成。源码与带注解 `v2.1.2` 标签已推送，[main CI](https://github.com/AlanDevise/TsGate/actions/runs/37612318314)及[标签 CI](https://github.com/AlanDevise/TsGate/actions/runs/37612318421)各 9 个作业完整通过，下载的原始报告、源码身份和清理均已核对；main 覆盖 OpenGemini 两单节点 92 项，tag 覆盖四部署 184 项，每组另通过三个 JDK 各 1,233 项及代表性 Docker 120 项。交付使用 GitHub 源码／标签、[发行包与报告](https://github.com/AlanDevise/TsGate/releases/tag/v2.1.2)及同步双语 Wiki。本版本不签名、不上传或部署 Central，Maven Central 仍为 2.1.0。先[从源码安装一致版本](https://github.com/AlanDevise/TsGate/wiki/ZH-Getting-Started#212-本地源码安装)，再使用 2.1.2 Maven 依赖。完整证据见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2#验证证据)，下方旧版发布记录保留为历史。
 
 ## TsGate 2.1.1 仅 GitHub 发行
 

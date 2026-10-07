@@ -2,7 +2,7 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Pagination-and-Native-Queries) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Pagination-and-Native-Queries)
 
-**Current source: 2.1.2; local release verification passed, GitHub CI and publication pending. Maven Central remains at 2.1.0.** Use a locally installed 2.1.2 source build for these changes; see [2.1.2 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2).
+**Current version: 2.1.2; local and GitHub CI verification fully passed. GitHub-only distribution; Maven Central remains at 2.1.0.** Use a locally installed 2.1.2 source build for these changes; see [2.1.2 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2).
 
 The validation, configuration-snapshot and startup-failure-policy fixes documented here are included in 2.1.0. See [2.1.0 change history](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration#210-fixes-and-additions).
 

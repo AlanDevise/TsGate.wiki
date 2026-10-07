@@ -4,7 +4,7 @@
 
 # TsGate 2.1.2
 
-**状态：最终源码本地发行验证通过，GitHub CI 与公开发行待完成；Maven Central 仍为 2.1.0。** 本版本计划仅通过 GitHub 分发。2.1.0 与 2.1.1 发布说明页保持原样，作为历史记录。
+**状态：最终源码本地及 main／tag GitHub CI 完整验证通过，仅通过 GitHub 分发；Maven Central 仍为 2.1.0。** [GitHub 发行包与报告](https://github.com/AlanDevise/TsGate/releases/tag/v2.1.2)。2.1.0 与 2.1.1 发布说明页保持原样，作为历史记录。
 
 ## 修改内容
 
@@ -16,11 +16,11 @@
 
 ## 升级与分发
 
-已验证源码及带注解的 [`v2.1.2` 标签](https://github.com/AlanDevise/TsGate/tree/v2.1.2)已推送 GitHub，公开发行等待完整 CI 通过。
+已验证源码及带注解的 [`v2.1.2` 标签](https://github.com/AlanDevise/TsGate/tree/v2.1.2)已推送 GitHub，两组完整 CI 均已验证通过，发行包与报告见 [GitHub 入口](https://github.com/AlanDevise/TsGate/releases/tag/v2.1.2)。
 
 公开 API、Java 17 基线、既有 SDK、支持的引擎范围及 `TGTemplate` → `TSDBAdapter` → 后端架构保持。使用最终 HTTP URL、唯一聚合输出名，并使应用批次处于配置的字节预算内。详见[配置](https://github.com/AlanDevise/TsGate/wiki/ZH-Configuration)、[查询](https://github.com/AlanDevise/TsGate/wiki/ZH-Queries)及[映射](https://github.com/AlanDevise/TsGate/wiki/ZH-Mapping-and-Backend-Limits)。
 
-GitHub 发布后，先从 `v2.1.2` 源码构建安装到本地，再声明统一为 2.1.2 的 `io.github.alandevise` 模块／BOM。本次不签名、不上传或发布 Central 制品，已发布 Central 2.1.0 保持。见[本地安装](https://github.com/AlanDevise/TsGate/wiki/ZH-Getting-Started#212-本地源码安装)。
+先从 `v2.1.2` 源码构建安装到本地，再声明统一为 2.1.2 的 `io.github.alandevise` 模块／BOM。本次不签名、不上传或发布 Central 制品，已发布 Central 2.1.0 保持。见[本地安装](https://github.com/AlanDevise/TsGate/wiki/ZH-Getting-Started#212-本地源码安装)。
 
 ## 结果映射微基准
 
@@ -60,7 +60,7 @@ java -Xms256m -Xmx512m -cp /tmp/tsgate-benchmark-classes:/path/to/current-core.j
 
 ## 验证证据
 
-最终验证源码为 [`2ba077ac0f960555ccb00eee33373b7cd3ace324`](https://github.com/AlanDevise/TsGate/commit/2ba077ac0f960555ccb00eee33373b7cd3ace324)。此提交已重新在列明的 Temurin／Spring Boot 组合（17.0.14／2.7.18、21.0.11／3.5.14、25.0.2／4.1.0）下各通过 1,233 项单测，失败／错误／跳过均为零，源码／Git 身份均保持一致。27 JAR／11 POM 无签名发行审计、71 项 Python 运行器／夹具回归（34 + 37）及 actionlint 均通过；全新代表性 Docker 也通过 120 项集成测试，失败／错误／跳过均为零，三个自有容器全部移除；最终 JAR 八场景微基准完成，checksum 一致、完整 JAR 身份已核对。OpenGemini 完整矩阵四种部署各通过 46 项、共 184 项，失败／错误／跳过均为零，自有容器和网络全部清理；加上代表性后端，本轮最终源码 Docker 合计 **304 次测试执行**。GitHub CI 与公开发行仍待完成，不计入已替代构建的结果。
+最终验证源码为 [`2ba077ac0f960555ccb00eee33373b7cd3ace324`](https://github.com/AlanDevise/TsGate/commit/2ba077ac0f960555ccb00eee33373b7cd3ace324)。此提交已重新在列明的 Temurin／Spring Boot 组合（17.0.14／2.7.18、21.0.11／3.5.14、25.0.2／4.1.0）下各通过 1,233 项单测，失败／错误／跳过均为零，源码／Git 身份均保持一致。27 JAR／11 POM 无签名发行审计、71 项 Python 运行器／夹具回归（34 + 37）及 actionlint 均通过；全新代表性 Docker 也通过 120 项集成测试，失败／错误／跳过均为零，三个自有容器全部移除；最终 JAR 八场景微基准完成，checksum 一致、完整 JAR 身份已核对。OpenGemini 完整矩阵四种部署各通过 46 项、共 184 项，失败／错误／跳过均为零，自有容器和网络全部清理；加上代表性后端，本轮最终源码 Docker 合计 **304 次测试执行**。main／tag 两组 GitHub CI 也已完整通过，下载的原始报告已核对相同源码和资源清理证据；不计入已替代构建的结果。
 
 | 验证范围 | 最终源码本地结果 |
 |---|---|
@@ -75,8 +75,10 @@ java -Xms256m -Xmx512m -cp /tmp/tsgate-benchmark-classes:/path/to/current-core.j
 | 无签名制品审计 | 27 JAR、11 POM 通过 |
 | Python 运行器／夹具回归及 actionlint | 71 项 Python 通过，工作流 lint 通过 |
 | 正式审计 JAR 的映射微基准 | 八场景完成，checksum 全部一致，完整发行 JAR 身份已核对 |
-| GitHub CI | [main 运行](https://github.com/AlanDevise/TsGate/actions/runs/37612318314)及 [v2.1.2 标签运行](https://github.com/AlanDevise/TsGate/actions/runs/37612318421)进行中，完整结果待完成 |
-| GitHub 公开发行 | 待完成 |
+| GitHub CI | [main 运行](https://github.com/AlanDevise/TsGate/actions/runs/37612318314)及 [v2.1.2 标签运行](https://github.com/AlanDevise/TsGate/actions/runs/37612318421)各 9/9 作业通过，原始报告及清理已核对 |
+| GitHub 分发 | [v2.1.2 发行包与报告](https://github.com/AlanDevise/TsGate/releases/tag/v2.1.2)；Maven Central 仍为 2.1.0 |
+
+两组 CI 的源码均为 `2ba077ac0f960555ccb00eee33373b7cd3ace324`。每组均通过三个 JDK 各 1,233 项单测及 120 项代表性 Docker（后端三组为 43／52／25）；main CI 另通过 OpenGemini 两个单节点共 92 项，tag CI 通过完整四部署共 184 项。下载的全部原始报告均零失败／错误／跳过，自有资源清理已核对；下载制品验证清单 SHA-256 为 `ba2ed138cd8020466933075906d940211f08c196a442fe9f5ad7b73e530d8ef0`。上方本地 304 次 Docker 执行与这些远程范围分别记录。
 
 全新代表性 Docker 使用 IoTDB 2.0.10（RPC 压缩启用）、InfluxDB OSS 1.13.1、InfluxDB 3 Core 3.11.5（默认 OR 策略），三个后端状态均通过。已完成的运行时、代表性 Docker 及 OpenGemini 完整矩阵均保留一致的源码／Git 身份和自有资源清理通过证据；OpenGemini 父级 `opengemini-matrix/summary.json` 已确认最终源码的四种选定环境共 184 项通过。全新报告写入 `.local-test/release-2.1.2-20261007/`，已替代运行保留于下方历史目录。本次不执行 Central 发布，Maven Central 仍为 2.1.0。
 

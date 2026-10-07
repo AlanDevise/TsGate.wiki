@@ -2,11 +2,11 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Overview) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Overview)
 
-**当前源码版本为 2.1.2；本地发行验证通过，GitHub CI 与发布待完成，Maven Central 仍为 2.1.0。** 使用这些修改须先从源码安装 2.1.2，见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)。
+**当前版本为 2.1.2；本地及 GitHub CI 完整验证通过，仅通过 GitHub 分发；Maven Central 仍为 2.1.0。** 使用这些修改须先从源码安装 2.1.2，见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)。
 
 ## 2.1.2 修改
 
-当前补丁保留四后端设计，增加 HTTP 重定向保护、缺失响应报错、聚合输出名预检、64 MiB HTTP 应用批次合计预算及按类生命周期复用的 POJO 读计划。验证与 GitHub 发布待完成，见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)；Maven Central 保持 2.1.0。
+当前补丁保留四后端设计，增加 HTTP 重定向保护、缺失响应报错、聚合输出名预检、64 MiB HTTP 应用批次合计预算及按类生命周期复用的 POJO 读计划。本地及两组完整 GitHub CI 均通过，发行包／报告见 [GitHub 入口](https://github.com/AlanDevise/TsGate/releases/tag/v2.1.2)，见 [2.1.2 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)；Maven Central 保持 2.1.0。
 
 ## TsGate
 

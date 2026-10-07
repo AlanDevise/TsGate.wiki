@@ -2,11 +2,11 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Overview) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Overview)
 
-**Current source: 2.1.2; local release verification passed, GitHub CI and publication pending. Maven Central remains at 2.1.0.** Use a locally installed 2.1.2 source build for these changes; see [2.1.2 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2).
+**Current version: 2.1.2; local and GitHub CI verification fully passed. GitHub-only distribution; Maven Central remains at 2.1.0.** Use a locally installed 2.1.2 source build for these changes; see [2.1.2 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2).
 
 ## 2.1.2 changes
 
-The current patch keeps the four-backend design and adds HTTP redirect protection, missing-response errors, aggregate output-name preflight, a 64 MiB combined HTTP batch budget and class-lifecycle POJO read plans. Verification and GitHub publication remain pending; see [2.1.2 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2). Maven Central stays at 2.1.0.
+The current patch keeps the four-backend design and adds HTTP redirect protection, missing-response errors, aggregate output-name preflight, a 64 MiB combined HTTP batch budget and class-lifecycle POJO read plans. Local and both complete GitHub CI workflows passed; [GitHub package and reports](https://github.com/AlanDevise/TsGate/releases/tag/v2.1.2); see [2.1.2 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2). Maven Central stays at 2.1.0.
 
 ## TsGate
 

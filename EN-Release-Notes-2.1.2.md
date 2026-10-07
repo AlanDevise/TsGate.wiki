@@ -4,7 +4,7 @@
 
 # TsGate 2.1.2
 
-**Status: final-source local release verification passed; GitHub CI and public release pending. Maven Central remains at 2.1.0.** This version is intended for GitHub-only distribution. The 2.1.0 and 2.1.1 release-note pages remain unchanged historical records.
+**Status: final-source local and main/tag GitHub CI verification fully passed. GitHub-only distribution; Maven Central remains at 2.1.0.** [GitHub package and reports](https://github.com/AlanDevise/TsGate/releases/tag/v2.1.2). The 2.1.0 and 2.1.1 release-note pages remain unchanged historical records.
 
 ## Changes
 
@@ -16,11 +16,11 @@
 
 ## Upgrade and distribution
 
-The verified source and annotated [`v2.1.2` tag](https://github.com/AlanDevise/TsGate/tree/v2.1.2) have been pushed to GitHub. The public release is pending full CI completion.
+The verified source and annotated [`v2.1.2` tag](https://github.com/AlanDevise/TsGate/tree/v2.1.2) have been pushed to GitHub. Both complete CI workflows are verified; see the [GitHub distribution package and reports](https://github.com/AlanDevise/TsGate/releases/tag/v2.1.2).
 
 The public API, Java 17 baseline, existing SDKs, supported engine scope and `TGTemplate` → `TSDBAdapter` → backend architecture remain. Use the final HTTP URL, distinct aggregate output names and application batches within the configured byte budget. See [configuration](https://github.com/AlanDevise/TsGate/wiki/EN-Configuration), [queries](https://github.com/AlanDevise/TsGate/wiki/EN-Queries) and [mapping](https://github.com/AlanDevise/TsGate/wiki/EN-Mapping-and-Backend-Limits).
 
-After GitHub publication, build and install the `v2.1.2` source locally before declaring aligned `io.github.alandevise` modules/BOM at 2.1.2. This task does not sign, upload or publish Central artifacts; Central 2.1.0 remains unchanged. [Local installation](https://github.com/AlanDevise/TsGate/wiki/EN-Getting-Started#local-source-installation-for-212).
+Build and install the `v2.1.2` source locally before declaring aligned `io.github.alandevise` modules/BOM at 2.1.2. This task does not sign, upload or publish Central artifacts; Central 2.1.0 remains unchanged. [Local installation](https://github.com/AlanDevise/TsGate/wiki/EN-Getting-Started#local-source-installation-for-212).
 
 ## Result-mapping microbenchmark
 
@@ -60,7 +60,7 @@ Keep the compiled harness unchanged and alternate the two invocations for three 
 
 ## Verification evidence
 
-Verified final source: [`2ba077ac0f960555ccb00eee33373b7cd3ace324`](https://github.com/AlanDevise/TsGate/commit/2ba077ac0f960555ccb00eee33373b7cd3ace324). Fresh runs of this commit passed 1,233 unit tests on each documented Temurin/Spring Boot pair (17.0.14/2.7.18, 21.0.11/3.5.14 and 25.0.2/4.1.0), with zero failures, errors or skips and unchanged source/Git identities. The unsigned 27-JAR/11-POM release audit passed, along with 71 Python runner/fixture cases (34 + 37) and actionlint. The fresh representative Docker suite also passed 120 integration tests with zero failures/errors/skips and all three owned containers removed. The eight-scenario final-JAR microbenchmark completed with consistent checksums and full JAR identity verification. The full OpenGemini matrix passed 184 tests across four deployments (46 each), with zero failures/errors/skips and all owned containers/networks removed. Combined with the representative suite, the final-source Docker total is **304 test executions**. GitHub CI and public release remain pending; superseded build results are excluded.
+Verified final source: [`2ba077ac0f960555ccb00eee33373b7cd3ace324`](https://github.com/AlanDevise/TsGate/commit/2ba077ac0f960555ccb00eee33373b7cd3ace324). Fresh runs of this commit passed 1,233 unit tests on each documented Temurin/Spring Boot pair (17.0.14/2.7.18, 21.0.11/3.5.14 and 25.0.2/4.1.0), with zero failures, errors or skips and unchanged source/Git identities. The unsigned 27-JAR/11-POM release audit passed, along with 71 Python runner/fixture cases (34 + 37) and actionlint. The fresh representative Docker suite also passed 120 integration tests with zero failures/errors/skips and all three owned containers removed. The eight-scenario final-JAR microbenchmark completed with consistent checksums and full JAR identity verification. The full OpenGemini matrix passed 184 tests across four deployments (46 each), with zero failures/errors/skips and all owned containers/networks removed. Combined with the representative suite, the final-source Docker total is **304 test executions**. Both main/tag GitHub CI workflows also passed completely, with the downloaded original reports checked against this source and their cleanup evidence verified; superseded build results are excluded.
 
 | Validation scope | Final-source local result |
 |---|---|
@@ -75,8 +75,10 @@ Verified final source: [`2ba077ac0f960555ccb00eee33373b7cd3ace324`](https://gith
 | Unsigned artifact audit | 27 JARs and 11 POMs passed |
 | Python runner/fixture regressions and actionlint | 71 Python cases passed; workflow lint passed |
 | Final audited-JAR mapping microbenchmark | Eight scenarios completed; all checksums consistent; complete release JAR identity verified |
-| GitHub CI | [Main run](https://github.com/AlanDevise/TsGate/actions/runs/37612318314) and [v2.1.2 tag run](https://github.com/AlanDevise/TsGate/actions/runs/37612318421) in progress; full completion pending |
-| Public GitHub release | Pending |
+| GitHub CI | [Main run](https://github.com/AlanDevise/TsGate/actions/runs/37612318314) and [v2.1.2 tag run](https://github.com/AlanDevise/TsGate/actions/runs/37612318421): 9/9 jobs passed in each; original reports and cleanup verified |
+| GitHub distribution | [v2.1.2 package and reports](https://github.com/AlanDevise/TsGate/releases/tag/v2.1.2); Maven Central remains at 2.1.0 |
+
+Both CI runs use the same final source `2ba077ac0f960555ccb00eee33373b7cd3ace324`. Each passed three JDK unit suites of 1,233 cases and 120 representative Docker tests (three backend runs of 43/52/25). Main CI additionally passed the two OpenGemini single-node deployments, 92 cases; tag CI passed the full four-deployment matrix, 184 cases. All downloaded original reports have zero failures/errors/skips, and owned-resource cleanup was checked. The downloaded-artifact validation manifest SHA-256 is `ba2ed138cd8020466933075906d940211f08c196a442fe9f5ad7b73e530d8ef0`. The local 304-execution Docker result above and these remote scopes are recorded separately.
 
 The fresh representative Docker run used IoTDB 2.0.10 with RPC compression enabled, InfluxDB OSS 1.13.1 and InfluxDB 3 Core 3.11.5 with the default OR strategy; all three backend statuses passed. The completed runtime, representative-Docker and full OpenGemini matrix runs retain unchanged source/Git identities and successful owned-resource cleanup. The OpenGemini parent `opengemini-matrix/summary.json` confirms all four selected environments and 184 passed cases for the final source. Fresh reports are under `.local-test/release-2.1.2-20261007/`; superseded runs remain in the history directories below. No Central publication is performed; Maven Central remains at 2.1.0.
 

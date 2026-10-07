@@ -2,7 +2,7 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration)
 
-**Current source: 2.1.2; local release verification passed, GitHub CI and publication pending. Maven Central remains at 2.1.0.** Use a locally installed 2.1.2 source build for these changes; see [2.1.2 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2).
+**Current version: 2.1.2; local and GitHub CI verification fully passed. GitHub-only distribution; Maven Central remains at 2.1.0.** Use a locally installed 2.1.2 source build for these changes; see [2.1.2 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2).
 
 ## 2.1.2 fixes and upgrade guidance
 
@@ -13,7 +13,7 @@ Version 2.1.2 keeps the public APIs, Java 17 baseline, client versions and `TGTe
 - Choose distinct aggregate aliases and grouping tag names after backend normalization. `window_start` is reserved only for a generated time-window output. IoTDB case variants collide; Influx case-distinct names remain valid. InfluxDB 1.x/OpenGemini additionally reserve the implicit aggregate response column `time`, while `Time` stays distinct; this does not reserve `time` on the two SQL adapters.
 - An absent or blank InfluxDB 3 HTTP response now fails as `QUERY_ERROR`; a valid `[]` remains empty success. POJO mapping priority and conversion semantics remain unchanged.
 
-Version 2.1.2 is intended for GitHub-only distribution; this task does not authorize or perform Maven Central publication. Central remains at 2.1.0. After the tag is published, install aligned 2.1.2 modules/BOM from source before declaring those coordinates. Current verification and publication status is recorded in [2.1.2 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2). Historical 2.1.0/2.1.1 evidence is retained separately.
+Version 2.1.2 uses GitHub-only distribution; package and reports are linked from [v2.1.2](https://github.com/AlanDevise/TsGate/releases/tag/v2.1.2). Maven Central remains at 2.1.0. Install aligned 2.1.2 modules/BOM from the verified `v2.1.2` source before declaring those coordinates. Current verification and publication status is recorded in [2.1.2 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2). Historical 2.1.0/2.1.1 evidence is retained separately.
 
 ## Explicit backend activation
 

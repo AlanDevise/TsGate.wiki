@@ -10,9 +10,9 @@ TsGate 2.1.0 adds `tsgate-opengemini` and `tsgate-opengemini-spring-boot-starter
 
 TsGate 2.1.0 新增 `tsgate-opengemini` 与 `tsgate-opengemini-spring-boot-starter`，构建包含四个后端、九个 JAR 模块，2.1.0 BOM 管理这两个新模块。Central 2.0.0 不包含它们。准确的默认引擎版本与拓扑验证范围见 [OpenGemini 接入指南](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)。
 
-**Current source: 2.1.2; local release verification passed, GitHub CI and publication pending. Maven Central: 2.1.0.** The patch adds HTTP and aggregate-result guards, a 64 MiB HTTP batch budget and POJO read plans. See [English release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2).
+**Current version: 2.1.2; local and GitHub CI verification fully passed. GitHub-only distribution; Maven Central: 2.1.0.** [GitHub package and reports](https://github.com/AlanDevise/TsGate/releases/tag/v2.1.2). The patch adds HTTP and aggregate-result guards, a 64 MiB HTTP batch budget and POJO read plans. See [English release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.2).
 
-**当前源码为 2.1.2，本地发行验证通过，GitHub CI 与发布待完成；Maven Central 为 2.1.0。** 本补丁增加 HTTP 与聚合结果保护、64 MiB HTTP 批次预算及 POJO 读计划。详见[中文发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)。
+**当前版本为 2.1.2，本地及 GitHub CI 完整验证通过，仅通过 GitHub 分发；Maven Central 为 2.1.0。** [GitHub 发行包与报告](https://github.com/AlanDevise/TsGate/releases/tag/v2.1.2)。本补丁增加 HTTP 与聚合结果保护、64 MiB HTTP 批次预算及 POJO 读计划。详见[中文发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.2)。
 
 ## Documentation map · 文档目录
 
