@@ -2,9 +2,11 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)
 
+**当前源码版本为 2.1.1，仅在 GitHub 发布；Maven Central 仍为 2.1.0。** 使用 2.1.1 的修改须先从源码安装到本地 Maven 仓库，见 [2.1.1 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.1)。
+
 ## OpenGemini 接入
 
-TsGate 2.1.0 新增独立的 OpenGemini adapter 与 starter，并在 2.1.0 BOM 中管理。Central 2.0.0 不包含这两个模块。接入时统一使用 2.1.0 依赖，依赖升级流程见[升级指南](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration)。[发布状态](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing#tsgate-210-发布状态)与兼容性验证分别记录。
+TsGate 2.1.0 新增独立的 OpenGemini adapter 与 starter，并在 2.1.0 BOM 中管理。Central 2.0.0 不包含这两个模块。直接从 Maven Central 引入时统一使用 2.1.0；使用本轮 2.1.1 修复前须先将 `v2.1.1` 源码安装到本地，再将全部 TsGate 依赖／BOM 统一为 2.1.1。依赖升级流程见[升级指南](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration)。[发布状态](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing#tsgate-210-发布状态)与兼容性验证分别记录。
 
 目标版本为 openGemini **1.5.2** 和 **1.4.1**，使用默认存储引擎的 InfluxQL 接口。适配器实现既有 `TSDBAdapter`，业务仍使用相同的 `TGTemplate`、`TGQueryBuilder`、`TG*` 注解及异常、结果类型。切换后端只涉及依赖、配置和原生查询方言；共享 SPI、业务 POJO 映射和查询模型不变。
 
@@ -106,6 +108,14 @@ PageResult<Reading> page = tgTemplate.query(Reading.class)
 普通和原生查询遵守配置的行数及解压后响应字节上限，分页探测可额外读一行。count 忽略分页与游标，同时保留时间边界校验和响应字节限制。不支持的操作明确报错，不返回成功的空结果。
 
 写入保留已确认的请求提交边界。写前拒绝为 `NOT_COMMITTED`；可能已持久化数据的失败保持 `UNKNOWN`，保留此前批次的已确认记录数。不要自动重放提交不明的批次。原生调用绕过公共校验和限制，并须与适配器关闭协调；业务不能关闭借用的客户端。
+
+### 2.1.1 契约与 CI 范围
+
+OpenGemini 保留相同 API、兼容原生 client、HTTP 整数检查和异步可见性。共享模板的精确数值时间转换及有效续页检查同样适用；[时间游标限制](https://github.com/AlanDevise/TsGate/wiki/ZH-Pagination-and-Native-Queries#211-的有效续页时间)不变。严格复合游标和 FIELD 排序仍明确报 `UNSUPPORTED_OPERATION`。
+
+可复用契约记录支持／不支持边界，不增加生产能力 SPI。自身模块、共享 core／构建输入或复用的 InfluxDB 1.x 实现变化时，自动 CI 均覆盖 OpenGemini。常规检查运行 1.4.1、1.5.2 单节点；发行／完整手动检查保留四种部署矩阵。`run-matrix.py --mode single`／`--mode cluster` 显式选择子集，省略选择器则运行完整矩阵。命令见[运行器说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing#211-的后端选择)。
+
+下方结果属于已记录的 2.1.0／源码快照。本次发行真实结果见 [2.1.1 验证证据](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.1#验证证据)，不能由历史通过结果推断。
 
 ### 验证与复现
 

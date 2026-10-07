@@ -2,6 +2,8 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Configuration) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Configuration)
 
+**Current source: 2.1.1, released on GitHub only. Maven Central remains at 2.1.0.** The 2.1.1 changes require a local source installation; see [2.1.1 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1).
+
 The validation, configuration-snapshot and startup-failure-policy fixes documented here are included in 2.1.0. See [2.1.0 change history](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration#210-fixes-and-additions).
 
 ## Configure a business database in YAML

@@ -2,11 +2,13 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Overview) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Overview)
 
+**Current source: 2.1.1, released on GitHub only. Maven Central remains at 2.1.0.** The 2.1.1 changes require a local source installation; see [2.1.1 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1).
+
 ## TsGate
 
 <p align="center"><img src="https://github.com/AlanDevise/TsGate/raw/refs/heads/main/assets/tsgate-logo.png" alt="TsGate logo" width="640"></p>
 
-![Version](https://img.shields.io/badge/version-2.1.0-blue)
+![Version](https://img.shields.io/badge/version-2.1.1-blue)
 ![Java](https://img.shields.io/badge/Java-17%2B-orange)
 ![Spring Boot tested](https://img.shields.io/badge/Boot_tested-2.7.18_%7C_3.5.14_%7C_4.1.0-green)
 ![IoTDB SDK](https://img.shields.io/badge/IoTDB_SDK-2.0.11-blue)
@@ -16,7 +18,7 @@
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue)](https://github.com/AlanDevise/TsGate/blob/main/LICENSE)
 
 
-TsGate provides time-series database adapters for Spring Boot applications. It separates shared functionality into a core module, backend-specific adapters and four independent starters in 2.1.0. Add the relevant starter to obtain an auto-configured `TGTemplate`, then use annotated Java POJOs for writes, fluent queries and native queries. Applications that need custom configuration can depend on an adapter directly and configure their own beans.
+TsGate provides time-series database adapters for Spring Boot applications. It separates shared functionality into a core module, backend-specific adapters and four independent starters. Add the relevant starter to obtain an auto-configured `TGTemplate`, then use annotated Java POJOs for writes, fluent queries and native queries. Applications that need custom configuration can depend on an adapter directly and configure their own beans.
 
 TsGate 2.1.0 adds `tsgate-opengemini` and `tsgate-opengemini-spring-boot-starter`, bringing the build to four backends and nine JAR modules. The 2.1.0 BOM manages both new modules. Central 2.0.0 contains neither module. See [OpenGemini integration](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini) for the exact verified default-engine versions and topologies.
 
@@ -67,7 +69,7 @@ The banner uses the MINI font style, with its version loaded from the build reso
 ___  __
  | _/__ _._|_ _
  |_>\_|(_| |_(/_
-TsGate 2.1.0 · InfluxDB1 initialized
+TsGate 2.1.1 · InfluxDB1 initialized
 ```
 
 ---

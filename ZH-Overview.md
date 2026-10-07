@@ -2,11 +2,13 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Overview) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Overview)
 
+**当前源码版本为 2.1.1，仅在 GitHub 发布；Maven Central 仍为 2.1.0。** 使用 2.1.1 的修改须先从源码安装到本地 Maven 仓库，见 [2.1.1 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.1)。
+
 ## TsGate
 
 <p align="center"><img src="https://github.com/AlanDevise/TsGate/raw/refs/heads/main/assets/tsgate-logo.png" alt="TsGate logo" width="640"></p>
 
-![Version](https://img.shields.io/badge/version-2.1.0-blue)
+![Version](https://img.shields.io/badge/version-2.1.1-blue)
 ![Java](https://img.shields.io/badge/Java-17%2B-orange)
 ![Spring Boot tested](https://img.shields.io/badge/Boot_tested-2.7.18_%7C_3.5.14_%7C_4.1.0-green)
 ![IoTDB SDK](https://img.shields.io/badge/IoTDB_SDK-2.0.11-blue)
@@ -16,7 +18,7 @@
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue)](https://github.com/AlanDevise/TsGate/blob/main/LICENSE)
 
 
-面向 Spring Boot 业务服务的 TSDB 适配模块。当前已经拆分为 core、具体 adapter 和四个独立 starter（2.1.0 含 OpenGemini）。业务侧引入对应 starter
+面向 Spring Boot 业务服务的 TSDB 适配模块。当前已经拆分为 core、具体 adapter 和四个独立 starter（含 OpenGemini）。业务侧引入对应 starter
 后，通过自动装配获得 `TGTemplate`，使用带注解的普通 Java POJO 完成时序数据写入、链式查询和原生查询；如果自动装配不满足业务侧要求，也可以只引入对应
 adapter 模块后自行配置 Bean。
 
@@ -70,7 +72,7 @@ TsGate 2.1.0 新增 `tsgate-opengemini` 与 `tsgate-opengemini-spring-boot-start
 ___  __
  | _/__ _._|_ _
  |_>\_|(_| |_(/_
-TsGate 2.1.0 · InfluxDB1 initialized
+TsGate 2.1.1 · InfluxDB1 initialized
 ```
 
 ---

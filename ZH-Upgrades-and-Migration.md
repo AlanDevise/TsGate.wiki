@@ -2,6 +2,8 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration)
 
+**当前源码版本为 2.1.1，仅在 GitHub 发布；Maven Central 仍为 2.1.0。** 使用 2.1.1 的修改须先从源码安装到本地 Maven 仓库，见 [2.1.1 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.1)。
+
 ## 显式启用后端
 
 四个后端默认关闭。业务直接在 `application.yml` 中填写连接参数，并将所需后端的 `enable` 显式设为 `true`；无需配置 `spring.profiles.active`，也无需为其他后端填写 `enable: false`。省略 `enable` 或设置为 `false` 均不启用，即使保留了连接参数。Spring profile 是业务可选的配置组织方式，不是 TsGate 的要求。
@@ -131,6 +133,14 @@ mvn help:effective-pom
 切换策略或升级服务端前，应回归第一页及后续页，覆盖相同时间戳、多 tag、FIELD 优先、混合方向、显式选列、业务过滤及游标/时间范围边界。核对逐页内容和终止条件，不能只检查 HTTP 成功。保留行数、响应字节和无效游标测试。`union-all` 模式拒绝严格游标与聚合组合，普通聚合行为不变。
 
 UNION 各分支携带相同业务条件，使用互斥的字典序比较，再统一做外层排序和分页。能够由游标时间与显式 `timeRange` / `startTime` / `endTime` 边界证明为空的分支会被省略，但不分析任意过滤表达式或改写原生 SQL。补齐后的每个游标键最多产生一个分支，可能增加扫描和排序；在已经支持 `or` 的新版服务端上启用前，应评估真实数据量与时间范围。切换 SQL 策略不要求升级客户端依赖。某个服务端/策略组合通过，不代表其他版本、Enterprise 等其他产品或所有原生 SQL 都得到认证。
+
+## 2.1.1 修复与验证
+
+2.1.1 保持公共 API 与主干设计，增加精确结果时间转换、不可用续页时间拒绝，以及 IoTDB 完整批次物理列预检／取值映射。小数、非有限和溢出的结果时间不能静默成为游标；有歧义的 IoTDB 大小写列不能进入数据库写入。既有有效输入、生命周期／配置快照及各后端提交错误差异保持不变。
+
+扩展新后端前先使用可复用契约和能力断言。自动 CI 选择受影响 Docker 后端，发行标签／完整手动运行覆盖 OpenGemini 1.4.1／1.5.2 各自单节点与三节点三副本。选择器及门禁见[测试与发布](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing)。
+
+**分发方式：** 2.1.1 仅在 GitHub 发布。声明一致的 2.1.1 模块／BOM 前，先将 `v2.1.1` 源码安装到本地仓库；Maven Central 仍为 2.1.0，无法直接解析 2.1.1。准确变更与最终证据见 [2.1.1 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.1)。
 
 ## 2.1.0 修复与新增能力
 

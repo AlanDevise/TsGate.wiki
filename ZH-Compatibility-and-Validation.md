@@ -2,6 +2,14 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation)
 
+**当前源码版本为 2.1.1，仅在 GitHub 发布；Maven Central 仍为 2.1.0。** 使用 2.1.1 的修改须先从源码安装到本地 Maven 仓库，见 [2.1.1 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.1)。
+
+## 2.1.1 发行验证
+
+2.1.1 保持 Java 17、既有客户端及已说明的数据库基线。本轮最终单测、真实 Docker 读写、OpenGemini 四种部署和制品结果统一记录于 [2.1.1 验证证据](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.1#验证证据)，包含准确源码身份与清理范围。下方 2.1.0 和更早表格均为历史证据，不代表自动为 2.1.1 重跑。
+
+新增 IoTDB 回归在一个真实 Tablet 内写入 12 行混合大小写 TAG/FIELD，验证空值和读回，并配合冲突零 I/O 单测。游标回归覆盖无效数值时间、别名回退、有效下一页游标以及真实数据库的升降序续页。共享契约区分不支持、支持和需要配置的能力；运行器未执行的配置须明确排除，不能计为通过。
+
 ## 2.1.0 发行验证
 
 发行源码 [8cf119e](https://github.com/AlanDevise/TsGate/commit/8cf119e0368bf15dbefd0e9bf06359ded3796c77) 包含公共 SPI `count(null)` 的参数错误语义修复，以及 OpenGemini 极大整数型十进制过滤值的有界校验。最终报告位于 `.local-test/release-2.1.0-20261003/`。

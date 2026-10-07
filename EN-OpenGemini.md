@@ -2,9 +2,11 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)
 
+**Current source: 2.1.1, released on GitHub only. Maven Central remains at 2.1.0.** The 2.1.1 changes require a local source installation; see [2.1.1 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1).
+
 ## OpenGemini integration
 
-TsGate 2.1.0 adds independent OpenGemini adapter and starter modules and manages them in the 2.1.0 BOM. The existing Central 2.0.0 artifacts do not contain these modules. Use aligned 2.1.0 dependencies when adding OpenGemini to an application. [Release status](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing#tsgate-210-release-status) is separate from compatibility validation.
+TsGate 2.1.0 adds independent OpenGemini adapter and starter modules and manages them in the 2.1.0 BOM. The existing Central 2.0.0 artifacts do not contain these modules. For direct Maven Central integration, use aligned 2.1.0 dependencies. To use the current 2.1.1 fixes, first install `v2.1.1` locally and align all TsGate dependencies/BOM at 2.1.1. [Release status](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing#tsgate-210-release-status) is separate from compatibility validation.
 
 The adapter targets openGemini **1.5.2** and **1.4.1**, using the default storage engine's InfluxQL interface. It implements the existing `TSDBAdapter` contract and exposes the same `TGTemplate`, `TGQueryBuilder`, `TG*` annotations and error/result types as the other backends. The backend changes only the dependency, configuration and native query dialect. The shared SPI, business POJO mapping and query model are unchanged.
 
@@ -106,6 +108,14 @@ The tested 1.4.1/1.5.2 Influx-compatible HTTP write path converts integer fields
 Ordinary/native queries obey the configured row and decompressed-response limits. Page lookahead may read one additional row. Count ignores pagination and cursors while retaining time-bound validation and the response-byte cap. Unsupported operations fail explicitly rather than returning an empty successful result.
 
 Writes report confirmed request boundaries. A preflight rejection is `NOT_COMMITTED`; errors that may have persisted data remain `UNKNOWN` with confirmed earlier batch counts retained. Do not automatically replay an uncertain batch. Native operations bypass common validation/limits and must coordinate with adapter shutdown; callers must not close the borrowed client.
+
+### 2.1.1 contract and CI scope
+
+OpenGemini keeps the same API, compatible native client, HTTP integer checks and asynchronous visibility behavior. The shared template's exact numeric time conversion and usable continuation checks apply here too; [time-only cursor limits](https://github.com/AlanDevise/TsGate/wiki/EN-Pagination-and-Native-Queries#safe-continuation-times-in-211) remain unchanged. Strict composite cursors and FIELD sorting still fail explicitly with `UNSUPPORTED_OPERATION`.
+
+Reusable test contracts record these supported/unsupported boundaries without adding a production capability SPI. Automatic CI includes OpenGemini when its own modules, shared core/build inputs or reused InfluxDB 1.x implementation change. Routine checks run 1.4.1 and 1.5.2 single nodes. Release/full manual checks retain the four-deployment matrix; use `run-matrix.py --mode single` or `--mode cluster` for explicit subsets, or omit the selector for the full matrix. See [runner commands](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing#backend-selection-in-211).
+
+The results below belong to the recorded 2.1.0/source snapshots. This release's actual results are in [2.1.1 verification evidence](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1#verification-evidence), rather than inferred from historical passes.
 
 ### Validation and reproduction
 

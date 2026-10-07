@@ -2,6 +2,14 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing)
 
+**Current source: 2.1.1, released on GitHub only. Maven Central remains at 2.1.0.** The 2.1.1 changes require a local source installation; see [2.1.1 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1).
+
+## TsGate 2.1.1 GitHub-only release
+
+Version **2.1.1** is released through the [GitHub tag/release](https://github.com/AlanDevise/TsGate/releases/tag/v2.1.1). No Central upload or publication is performed for this version; publicly resolvable Maven Central dependencies remain **2.1.0**. Source installation with `mvn clean install` supplies aligned local 2.1.1 parent/BOM/modules, as shown in [Getting started](https://github.com/AlanDevise/TsGate/wiki/EN-Getting-Started#local-source-installation-for-211).
+
+The unchanged eleven-module layout produces nine binary, nine source and nine Javadoc JARs when the unsigned `release-artifacts` profile is used. Building/verifying those attachments and publishing a GitHub release are separate from the Central procedure documented later for future authorized publications. The [2.1.1 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1#verification-evidence) record this release's actual tests, source identity and artifact evidence; the 2.1.0 records below remain historical.
+
 ## 2.1.0 artifact set
 
 TsGate 2.1.0 adds `tsgate-opengemini` and `tsgate-opengemini-spring-boot-starter`, bringing the build to four backends and nine JAR modules. The 2.1.0 BOM manages both new modules. Central 2.0.0 contains neither module. See [OpenGemini integration](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini) for the exact verified default-engine versions and topologies. Version 2.1.0 produces 27 JAR attachments (nine binary, nine sources and nine Javadoc). Published 2.0.0 and the historical validation snapshot below retain seven JAR modules / 21 JAR attachments. Compilation and packaging do not upload or publish a release.
@@ -26,6 +34,32 @@ python3 tsgate-core/src/test/scripts/run-tests.py docker --spring-boot 2.7.18
 
 Select the JDK with `JAVA_HOME`. Use `--offline --maven-repo /path/to/cache` with a complete dependency cache, or `--pull never` to reuse existing database images. Reports are written to a fresh `.local-test/ci/` directory; `--output` can select another new directory. See [compatibility and validation](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation) for exact database versions, runtime combinations and test boundaries.
 
+### Shared adapter contract checks
+
+The ordinary unit command also executes each backend's `*SharedAdapterContractTest`, backed by the reusable core test interface and [`adapter-capabilities.csv`](https://github.com/AlanDevise/TsGate/blob/main/tsgate-core/src/test/resources/contracts/adapter-capabilities.csv). Registry tests keep backend entries and contract classes complete. Common assertions verify query/count preflight, configuration snapshots, terminal lifecycle, confirmed/unknown batch boundaries, exact timestamps and pagination lookahead. Backend-specific tests retain dialect and HTTP error distinctions; capability rejection is an assertion, not a skip. Version/configuration prerequisites are separate explicit checks, not production feature detection.
+
+### Backend selection in 2.1.1
+
+Omitting selectors preserves the representative IoTDB / InfluxDB 1.x / InfluxDB 3 scope. Select only a relevant backend when investigating a backend-local change:
+
+```bash
+python3 tsgate-core/src/test/scripts/run-tests.py docker --backend iotdb --spring-boot 2.7.18
+python3 tsgate-core/src/test/scripts/run-tests.py docker --backend influxdb1 --spring-boot 2.7.18
+python3 tsgate-core/src/test/scripts/run-tests.py docker --backend influxdb --spring-boot 2.7.18
+```
+
+`influxdb` selects InfluxDB 3. A subset run explicitly reports omitted backends; its success must not be presented as a complete matrix pass. Each runner owns only the containers it creates and records cleanup and failures. Preserve fresh report directories and source manifests when comparing results.
+
+OpenGemini's exact-version runner keeps its default full four-deployment matrix. The new mode selector permits routine single-node checks or a targeted cluster rerun:
+
+```bash
+python3 tsgate-opengemini/src/test/scripts/run-matrix.py --mode single --output .local-test/opengemini-single
+python3 tsgate-opengemini/src/test/scripts/run-matrix.py --mode cluster --output .local-test/opengemini-cluster
+python3 tsgate-opengemini/src/test/scripts/run-matrix.py --output .local-test/opengemini-full
+```
+
+Both `single` and `cluster` cover exact versions 1.4.1 and 1.5.2 in the selected topology. The default includes both topologies, with three replicas for each real three-node cluster. Image reuse retains exact-version provenance verification; selecting a smaller scope does not broaden compatibility claims.
+
 ### OpenGemini external Docker endpoints
 
 Without `--opengemini-url`, the representative Docker runner keeps its existing three-database coverage and explicitly excludes `OpenGemini*DockerIT`; the JSON report records the exclusion. This is not an openGemini regression result. Provide an existing deployment to include its portable tests:
@@ -41,7 +75,9 @@ For a single node, omit `--opengemini-urls` and use replication count 1 (the def
 
 ### GitHub Actions
 
-[The CI workflow](https://github.com/AlanDevise/TsGate/actions/workflows/ci.yml) runs JDK 17 / Boot 2.7.18, JDK 21 / Boot 3.5.14 and JDK 25 / Boot 4.1.0 unit combinations on matching source changes and pull requests. All jobs select the `temurin` distribution. The Java 17 release job verifies that the runtime reports `java.vendor = Eclipse Adoptium` and `java.specification.version = 17`, runs the artifact verifier's regression tests, and builds and inspects unsigned release artifacts, including generated third-party license materials. The workflow uses read-only repository permissions, pinned action revisions and seven-day report retention. Run representative Docker regression manually with `workflow_dispatch` and `run_docker=true`.
+[The CI workflow](https://github.com/AlanDevise/TsGate/actions/workflows/ci.yml) retains JDK 17 / Boot 2.7.18, JDK 21 / Boot 3.5.14 and JDK 25 / Boot 4.1.0 unit checks and the Java 17 unsigned archive audit. Relevant pull requests and pushes automatically select representative Docker checks by changed source paths: adapter-module changes cover the corresponding backend, core/shared build inputs and starter changes cover all backends, and InfluxDB 1.x adapter changes also cover its OpenGemini consumer. A missing or unavailable comparison diff conservatively selects full coverage. Routine OpenGemini CI covers both exact versions as single nodes; release tags and full manual runs cover single nodes and three-node/three-replica clusters for both versions.
+
+Runner scope is explicit in reports. CI retains exact-version image/dependency caching, bounded execution, cancellation of superseded runs and unconditional owned-resource cleanup/failure-log collection. Release evidence must identify the same source SHA and show no failures, unexpected skips or cleanup failures. Configuring workflow jobs does not itself make them required branch-protection checks. Final local results and any actual remote run are linked from the [2.1.1 verification record](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1#verification-evidence); do not substitute the historical run below.
 
 The final release [source commit `8cf119e`](https://github.com/AlanDevise/TsGate/commit/8cf119e0368bf15dbefd0e9bf06359ded3796c77) passed all three JDK / Spring Boot combinations in [GitHub Actions](https://github.com/AlanDevise/TsGate/actions/runs/37132403733), including the Java 17 unsigned release artifact audit. This run did not request remote Docker; the release's 290 local Docker test executions are recorded in the [compatibility guide](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation#210-release-verification).
 

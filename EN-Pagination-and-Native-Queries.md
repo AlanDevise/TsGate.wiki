@@ -2,6 +2,8 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Pagination-and-Native-Queries) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Pagination-and-Native-Queries)
 
+**Current source: 2.1.1, released on GitHub only. Maven Central remains at 2.1.0.** The 2.1.1 changes require a local source installation; see [2.1.1 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1).
+
 The validation, configuration-snapshot and startup-failure-policy fixes documented here are included in 2.1.0. See [2.1.0 change history](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration#210-fixes-and-additions).
 
 ## Time-cursor pagination
@@ -32,6 +34,14 @@ PageResult<AccrueRecord> secondPage = tgTemplate.query(AccrueRecord.class)
 ```
 
 Ascending pagination adds `time > cursorTime`; descending pagination adds `time < cursorTime`. If rows sharing one timestamp cross a page boundary, the next page skips the remaining rows with that timestamp. IoTDB / InfluxDB 3 can use `strictCursorPage()` instead. InfluxDB 1.x does not support composite cursors; use offset pagination or ensure timestamps are unique.
+
+### Safe continuation times in 2.1.1
+
+The template converts numeric result timestamps only when they are finite, exactly integral and within signed `long` range. For example, `1.0` is usable, while `1.9`, NaN, infinity and an integer above `Long.MAX_VALUE` are invalid candidates. `Instant`, Date and ISO time values retain millisecond resolution. Ordinary time pages retain the configured time-column priority and fallback through `time`, `Time`, `_time` and `timestamp` when an earlier candidate cannot be converted.
+
+When `hasNext=true`, the last returned row must supply a valid continuation time through those existing candidates. Otherwise the template throws `QUERY_ERROR` instead of returning `nextCursorTime=null` and allowing the next request to repeat the first page. A genuinely empty or final time page still needs no continuation. Strict composite pages keep their stronger rule: every returned row, including a final-page row, must contain every required physical cursor key, and an invalid physical time produces `QUERY_ERROR` without alias substitution.
+
+This checks adapter-result conversion; it does not change the public `cursorTime(Long)` API, backend-specific input validation, timestamp precision, or the equal-timestamp limitation.
 
 ## Composite-cursor pagination
 

@@ -2,6 +2,8 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Writes-and-Errors) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Writes-and-Errors)
 
+**当前源码版本为 2.1.1，仅在 GitHub 发布；Maven Central 仍为 2.1.0。** 使用 2.1.1 的修改须先从源码安装到本地 Maven 仓库，见 [2.1.1 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.1)。
+
 ## 注解 POJO
 
 ```java
@@ -41,6 +43,16 @@ public class AccrueRecord {
 - `@TGField`：声明普通 field 字段；至少需要一个非空 field 值。
 
 写入 POJO 必须声明一个 `@TGTime` 和至少一个 `@TGField`。查询承接对象可以不是写入 POJO，也可以不声明 TsGate 注解。
+
+## 2.1.1 的 IoTDB 物理列身份
+
+IoTDB 表模型非引号列名的大小写变体对应同一个物理列。批次预检和 Tablet 逐行取值现在统一使用 `Locale.ROOT` 小写身份，不修改调用方原始 `TSDBRecord`、tag map 或 field map。
+
+- 同一条记录同时含 `device` 和 `DEVICE` 属于歧义输入，即使都是 tag，或都是相同 Java 类型的 field，也会被拒绝。tag 与 field 共用该身份同样拒绝，包括 null 字段。
+- 不同记录的 `value`、`VALUE`、`VaLuE` 在角色及推断出的非 null 类型一致时合并成一个物理列。null／缺失值仍为 null，后续非 null 行可提供字段类型。
+- 任一角色／类型冲突都会在借连接前拒绝完整业务批次，即使前面的 measurement 或完整 Tablet 原本有效，也不先写入。结果为 `METADATA_ERROR`、`NOT_COMMITTED`、零确认记录／批次，且无数据库 I/O。
+
+此修复补全本地校验，不使多个 Tablet 成为事务，也不提前查询服务端 schema。写请求发起后的错误仍须按既有提交状态处理。
 
 ## 标准 API
 

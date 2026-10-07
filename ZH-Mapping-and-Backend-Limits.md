@@ -2,6 +2,8 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Mapping-and-Backend-Limits) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Mapping-and-Backend-Limits)
 
+**当前源码版本为 2.1.1，仅在 GitHub 发布；Maven Central 仍为 2.1.0。** 使用 2.1.1 的修改须先从源码安装到本地 Maven 仓库，见 [2.1.1 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.1)。
+
 ## 后端能力与边界
 
 | 能力 | IoTDB 表模型 | InfluxDB 3 Core | InfluxDB OSS 1.x | openGemini 默认引擎 |
@@ -29,6 +31,14 @@ InfluxQL 的 LIMIT/OFFSET 是每个 series 的限制，因此 tag 分组查询�
 InfluxDB 1.x 显式列选择需要注解实体，且至少包含一个 `@TGField`；仅选 tag 会明确拒绝，不返回误导性的空结果。
 原始 `TSDBQuery` 没有实体元数据时可保留空的 `selectColumns` 使用 `SELECT *`，或改用原生 InfluxQL；窗口查询不能把聚合别名 / group tag 命名为 `window_start`。
 InfluxDB 1.x 的物理时间列固定为 `time`，不支持自定义时间列；原生查询不支持返回多个语句结果，服务端返回 partial 结果时明确失败。
+
+## 共享契约检查与 IoTDB 列身份
+
+2.1.1 在测试目录复用后端契约断言，并以机器可检查的测试能力矩阵记录支持、不支持和需要配置的能力。这是验证基础设施，不是新的公开能力 API。不支持的操作必须验证 `UNSUPPORTED_OPERATION`；依赖配置的操作必须使用指定设置。上表仍受[兼容性与验证](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation)中准确服务端证据的限制。
+
+复用接口为 [`SharedAdapterContract`](https://github.com/AlanDevise/TsGate/blob/main/tsgate-core/src/test/java/com/alandevise/tsgate/contract/SharedAdapterContract.java)，后端注册及能力断言与 [`adapter-capabilities.csv`](https://github.com/AlanDevise/TsGate/blob/main/tsgate-core/src/test/resources/contracts/adapter-capabilities.csv) 核对。能力状态为 `SUPPORTED`、`UNSUPPORTED`、`CONFIG_REQUIRED`；配套的 [`adapter-conditions.csv`](https://github.com/AlanDevise/TsGate/blob/main/tsgate-core/src/test/resources/contracts/adapter-conditions.csv) 将准确服务端版本／设置关联至对应回归方法：InfluxDB 3 Core 3.0.0／3.0.3 严格游标需要 `union-all`，IoTDB 2.0.2 需要关闭 Tablet RPC 压缩。mock 契约通过不能认证未测试服务端。
+
+IoTDB 批次的列角色／类型检查和预备行值使用一致的小写物理身份。同一记录的大小写重复列在 I/O 前拒绝；不同记录的兼容变体合并并保留值和 null。跨行角色／类型冲突以 `METADATA_ERROR`／`NOT_COMMITTED` 拒绝完整批次；调用方 map 保留原键。详见[写入行为](https://github.com/AlanDevise/TsGate/wiki/ZH-Writes-and-Errors#211-的-iotdb-物理列身份)。
 
 ## 查询结果映射
 

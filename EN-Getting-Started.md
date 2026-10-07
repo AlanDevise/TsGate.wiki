@@ -2,9 +2,11 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Getting-Started) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Getting-Started)
 
+**Current source: 2.1.1, released on GitHub only. Maven Central remains at 2.1.0.** The 2.1.1 changes require a local source installation; see [2.1.1 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1).
+
 ## Maven dependencies
 
-Use the 2.1.0 dependency set below with `com.alandevise.tsgate.*` examples. Choose the starter for the required backend, or use its adapter directly. OpenGemini modules are available from 2.1.0. See [release status](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing#tsgate-210-release-status) for publication details.
+The dependency examples below use **2.1.1**. First install the `v2.1.1` source with `mvn clean install` as shown in [local source installation](#local-source-installation-for-211); 2.1.1 is not available from Maven Central. If consuming Central directly, use **2.1.0** consistently instead. Choose the starter for the required backend, or use its adapter directly. Java API examples use `com.alandevise.tsgate.*`.
 
 IoTDB starter:
 
@@ -13,7 +15,7 @@ IoTDB starter:
 <dependency>
   <groupId>io.github.alandevise</groupId>
     <artifactId>tsgate-iotdb-spring-boot-starter</artifactId>
-    <version>2.1.0</version>
+    <version>2.1.1</version>
 </dependency>
 ```
 
@@ -24,7 +26,7 @@ InfluxDB 3 Core starter, which may appear alongside the dependency above in the 
 <dependency>
   <groupId>io.github.alandevise</groupId>
     <artifactId>tsgate-influxdb3-spring-boot-starter</artifactId>
-    <version>2.1.0</version>
+    <version>2.1.1</version>
 </dependency>
 ```
 
@@ -34,7 +36,7 @@ InfluxDB OSS 1.x starter:
 <dependency>
     <groupId>io.github.alandevise</groupId>
     <artifactId>tsgate-influxdb1-spring-boot-starter</artifactId>
-    <version>2.1.0</version>
+    <version>2.1.1</version>
 </dependency>
 ```
 
@@ -48,7 +50,7 @@ OpenGemini starter dependency:
 <dependency>
     <groupId>io.github.alandevise</groupId>
     <artifactId>tsgate-opengemini-spring-boot-starter</artifactId>
-    <version>2.1.0</version>
+    <version>2.1.1</version>
 </dependency>
 ```
 
@@ -64,7 +66,7 @@ For the OpenGemini adapter, a successful write acknowledges the request; a new m
 |---|---|---|
 | Java | **JDK 17** | Compiled with `--release 17`, without preview features; the exact tested JDK combinations are listed in [Compatibility and validation](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation) |
 | Spring Boot starter | **2.7.18** | Uses auto-configuration imports introduced in 2.7; 3.x / 4.x require the client dependency alignment described below |
-| Build tooling | Maven 3.9+ | 2.1.0 has nine JAR modules, plus the parent and standalone BOM |
+| Build tooling | Maven 3.9+ | 2.1.1 has nine JAR modules, plus the parent and standalone BOM |
 | IoTDB server | **2.0.2 table model with RPC compression disabled** | Default `iotdb-session:2.0.11`; 2.0.2 requires `tsdb.iotdb.table.rpc-compression-enabled=false`. See the exact SDK/server/configuration matrix; tree model is unsupported |
 | InfluxDB 3 server | **Core 3.0.0 with `union-all`** | Pinned `influxdb3-java:1.10.0`; Core 3.0.0 / 3.0.3 require explicit `tsdb.influxdb.strict-cursor-sql=union-all` for strict cursors. Core 3.10.0 / 3.11.5 support default `or`; see the exact validation matrix |
 | InfluxDB 1 server | **1.13.1 OSS** | Pinned `org.influxdb:influxdb-java:2.25`; uses the 1.x HTTP API and InfluxQL; no compatibility claim for other 1.x releases |
@@ -93,7 +95,7 @@ As of 2026-09-25, InfluxDB 1.x version 1.13.1 was verified as the latest stable 
 
 ### Aligning client dependencies with the TsGate BOM
 
-Import `io.github.alandevise:tsgate-bom:2.1.0` once instead of copying five separate runtime BOMs. It manages all nine TsGate JAR modules, including OpenGemini, and aligns the selected IoTDB and InfluxDB 3 SDKs and verified OkHttp / Netty / gRPC / Arrow / Jackson versions. It has no project parent and does not import Spring Boot, JUnit or Mockito. Dependency management does not add unused database clients to the application classpath.
+After the local installation above, import `io.github.alandevise:tsgate-bom:2.1.1` once instead of copying five separate runtime BOMs. It manages all nine TsGate JAR modules, including OpenGemini, and aligns the selected IoTDB and InfluxDB 3 SDKs and verified OkHttp / Netty / gRPC / Arrow / Jackson versions. It has no project parent and does not import Spring Boot, JUnit or Mockito. Dependency management does not add unused database clients to the application classpath.
 
 The following example is for an application **without the Spring Boot parent**. Keep the TsGate import before the Boot BOM. Select the application's Boot version explicitly; the BOM does not raise the Java 17 baseline.
 
@@ -107,7 +109,7 @@ The following example is for an application **without the Spring Boot parent**. 
         <dependency>
             <groupId>io.github.alandevise</groupId>
             <artifactId>tsgate-bom</artifactId>
-            <version>2.1.0</version>
+            <version>2.1.1</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -130,18 +132,20 @@ To select an IoTDB SDK version, declare `org.apache.iotdb:iotdb-session` directl
 
 Do not import the TsGate root build POM as a consumer BOM: it also manages build and test dependencies. The runtime BOM does not set Java launcher options. See [Maven dependency management](https://maven.apache.org/guides/introduction/introduction-to-dependency-mechanism.html#dependency-management).
 
-### Optional local source installation
+### Local source installation for 2.1.1
 
-For local development or testing source changes, run the command below from the TsGate repository root to install the aligned 2.1.0 modules and BOM into the local Maven repository. A local installation is not a Central publication; keep module versions aligned and do not replace an existing Central release.
+**Required for 2.1.1 dependencies:** check out the GitHub `v2.1.1` release and install its aligned parent, modules and BOM into the local Maven repository. This runs ordinary unit tests; Docker regression is a separate command. A local installation does not publish to Central, whose available release remains 2.1.0.
 
 ```bash
-mvn clean install -DskipTests
+git clone --branch v2.1.1 --depth 1 https://github.com/AlanDevise/TsGate.git tsgate-2.1.1
+cd tsgate-2.1.1
+mvn clean install
 ```
 
 Windows PowerShell:
 
 ```powershell
-mvn clean install "-DskipTests"
+mvn clean install
 ```
 
 ## Runtime requirements

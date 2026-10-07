@@ -2,6 +2,8 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Writes-and-Errors) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Writes-and-Errors)
 
+**Current source: 2.1.1, released on GitHub only. Maven Central remains at 2.1.0.** The 2.1.1 changes require a local source installation; see [2.1.1 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1).
+
 ## Annotated POJOs
 
 ```java
@@ -41,6 +43,16 @@ Annotations:
 - `@TGField`: ordinary field; at least one non-null field value is required.
 
 A write POJO must declare one `@TGTime` and at least one `@TGField`. Query result objects need not be write POJOs and may omit TsGate annotations.
+
+## IoTDB physical column identity in 2.1.1
+
+IoTDB table-model unquoted column names identify the same physical column regardless of case. Batch preflight and Tablet row values now consistently use that lowercase identity with `Locale.ROOT`, without modifying the caller's `TSDBRecord`, tag map or field map.
+
+- A single record containing both `device` and `DEVICE` is ambiguous and rejected, even if both are tags or both fields with the same Java type. A tag and field sharing that identity are also rejected, including a null-valued field.
+- Across different records, `value`, `VALUE` and `VaLuE` merge into one physical column when their roles and inferred non-null types agree. A null or absent value remains null, and a later non-null row can supply its field type.
+- Any role/type conflict rejects the complete application batch before borrowing a session, including when an earlier measurement or full Tablet would otherwise be valid. It returns `METADATA_ERROR`, `NOT_COMMITTED`, zero committed records/batches and no database I/O.
+
+This closes a local validation gap; it does not make multiple Tablets transactional or discover the server schema in advance. Preserve the existing commit-state handling for errors occurring after a write request begins.
 
 ## Standard API
 

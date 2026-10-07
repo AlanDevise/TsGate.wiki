@@ -2,6 +2,8 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Pagination-and-Native-Queries) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Pagination-and-Native-Queries)
 
+**当前源码版本为 2.1.1，仅在 GitHub 发布；Maven Central 仍为 2.1.0。** 使用 2.1.1 的修改须先从源码安装到本地 Maven 仓库，见 [2.1.1 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.1)。
+
 本页涉及的输入校验、配置快照和初始化失败策略修复纳入 2.1.0；详见 [2.1.0 变更记录](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration#210-修复与新增能力)。
 
 ## 时间游标分页
@@ -33,6 +35,14 @@ PageResult<AccrueRecord> secondPage = tgTemplate.query(AccrueRecord.class)
 
 升序分页底层追加 `time > cursorTime`，降序分页底层追加 `time < cursorTime`。如果同一时间戳下有多条记录跨越页边界，下一页会跳过该时间戳剩余的记录。
 IoTDB / InfluxDB 3 可使用 `strictCursorPage()`；InfluxDB 1.x 不支持复合游标，应使用 offset 分页或保证时间戳唯一。
+
+### 2.1.1 的有效续页时间
+
+模板仅转换有限、精确为整数且处于有符号 `long` 范围的数值结果时间。例如 `1.0` 可用，`1.9`、NaN、无穷及大于 `Long.MAX_VALUE` 的整数均为无效候选。`Instant`、Date 和 ISO 时间保留毫秒分辨率。普通时间页保留配置时间列优先，再尝试 `time`、`Time`、`_time`、`timestamp` 的既有规则；前一个候选无法转换时继续回退。
+
+`hasNext=true` 时，最后一个返回行必须通过上述既有候选提供有效续页时间；否则抛 `QUERY_ERROR`，避免返回 `nextCursorTime=null` 后下一次请求重复第一页。真实空页或普通时间分页的最后一页不需要续页边界。严格复合页保留更严格的规则：包括最后一页在内，每个返回行都必须具备全部物理游标键，物理时间无效时直接报 `QUERY_ERROR`，不会改用别名。
+
+此处校验 adapter 返回结果的转换，不改变公开 `cursorTime(Long)` API、后端输入校验、时间戳精度或同时间多行限制。
 
 ## 复合游标分页
 

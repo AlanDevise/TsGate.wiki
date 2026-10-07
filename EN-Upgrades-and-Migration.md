@@ -2,6 +2,8 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration)
 
+**Current source: 2.1.1, released on GitHub only. Maven Central remains at 2.1.0.** The 2.1.1 changes require a local source installation; see [2.1.1 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1).
+
 ## Explicit backend activation
 
 All four backends are disabled by default. Configure the chosen backend directly in `application.yml` and explicitly set its `enable` flag to `true`. No `spring.profiles.active` option or `enable: false` entries for other backends are required. Missing or false flags keep a backend inactive even when connection settings are present. Spring profiles are optional application configuration tools, not a TsGate requirement.
@@ -131,6 +133,14 @@ The default `tsdb.influxdb.strict-cursor-sql: or` retains existing SQL. For Core
 Before changing strategies or upgrading a server, regress both first and subsequent pages with equal timestamps, multiple tags, FIELD-first ordering, mixed directions, explicit projections, business filters and cursor/time-range boundaries. Check page contents and termination, not merely HTTP success. Retain row-limit, response-byte and invalid-cursor checks. Strict cursors combined with aggregation are rejected in `union-all` mode; ordinary aggregation retains its existing behavior.
 
 UNION branches use the same business filters and mutually exclusive lexicographic comparisons, followed by one outer sort and page limit. Branches proven empty by the cursor time and explicit `timeRange` / `startTime` / `endTime` bounds are omitted; this does not analyze arbitrary filter expressions or rewrite native SQL. Up to one branch per completed cursor key can increase scans and sorting; assess realistic data volumes and time ranges before selecting this mode for newer servers that already support `or`. A client dependency upgrade is not required to select the SQL strategy. Passing one server/strategy combination does not certify other releases, other products such as Enterprise, or all native SQL.
+
+## 2.1.1 fixes and verification
+
+Version 2.1.1 keeps the public API and architecture, adding exact result-time conversion, rejection of unusable time-page continuation, and IoTDB complete-batch physical-column preflight/value mapping. Fractional/non-finite/overflow result times cannot silently define a cursor; ambiguous IoTDB case variants cannot reach a database write. Existing valid inputs, lifecycle/configuration snapshots and backend commit-error distinctions remain.
+
+Reusable test contracts and capability assertions precede new backend additions. Automatic CI selects affected Docker backends, with full OpenGemini 1.4.1/1.5.2 single-node and three-node/three-replica coverage for release tags/full manual runs. See [Testing and publishing](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing) for selectors and gates.
+
+**Distribution:** 2.1.1 is released only on GitHub. Install `v2.1.1` source locally before declaring aligned 2.1.1 modules/BOM; do not expect this version from Maven Central, which remains at 2.1.0. Exact changes and final evidence are in [2.1.1 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1).
 
 ## 2.1.0 fixes and additions
 

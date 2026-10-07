@@ -2,6 +2,14 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation)
 
+**Current source: 2.1.1, released on GitHub only. Maven Central remains at 2.1.0.** The 2.1.1 changes require a local source installation; see [2.1.1 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1).
+
+## 2.1.1 release verification
+
+Version 2.1.1 retains Java 17, the existing clients and the documented database baselines. Its final unit, real-Docker read/write, OpenGemini four-deployment and artifact results are recorded together in [2.1.1 verification evidence](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1#verification-evidence), including the exact source identity and cleanup scope. The previous 2.1.0 and earlier tables below are historical evidence, not results rerun automatically for 2.1.1.
+
+The new IoTDB regression includes 12 mixed-case TAG/FIELD rows in one actual Tablet, verifies nulls and readback, and complements zero-I/O conflict tests. Cursor regressions cover invalid numeric timestamps, alias fallback, usable next cursors and ascending/descending real-database continuation. Shared contract tests distinguish unsupported capabilities from supported or configuration-required ones; a selected configuration omitted by a runner is explicitly excluded, not counted as a successful test.
+
 ## 2.1.0 release verification
 
 Release source [8cf119e](https://github.com/AlanDevise/TsGate/commit/8cf119e0368bf15dbefd0e9bf06359ded3796c77) includes the shared SPI `count(null)` argument error and bounded validation of extreme OpenGemini integer-valued decimal predicates. Final reports are under `.local-test/release-2.1.0-20261003/`.

@@ -2,6 +2,8 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Mapping-and-Backend-Limits) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Mapping-and-Backend-Limits)
 
+**Current source: 2.1.1, released on GitHub only. Maven Central remains at 2.1.0.** The 2.1.1 changes require a local source installation; see [2.1.1 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.1).
+
 ## Backend capabilities and boundaries
 
 | Capability | IoTDB table model | InfluxDB 3 Core | InfluxDB OSS 1.x | openGemini default engine |
@@ -28,6 +30,14 @@ InfluxDB 1.x maps the shared `AVG` operation to `MEAN` and translates `IN/BETWEE
 InfluxQL applies LIMIT/OFFSET per series. Tag-grouped queries therefore read the bounded set of grouped results before applying global sorting and pagination. They fail when the grouped result exceeds `max-query-rows` or the response byte limit, even if the requested page is small. Ordinary counts scan rows without retaining the full result, avoiding incorrect total-row counts caused by `COUNT(*)` counting non-null values per field.
 
 Explicit projections in InfluxDB 1.x require an annotated entity and at least one `@TGField`. Tag-only projections are rejected instead of returning misleading empty results. A raw `TSDBQuery` without entity metadata may leave `selectColumns` empty to use `SELECT *`, or use native InfluxQL instead. Window queries must not use `window_start` as an aggregate alias or group tag. The InfluxDB 1.x physical time column is always `time`; custom time columns are unsupported. Native queries cannot return multiple statement results, and partial server results are rejected explicitly.
+
+## Shared contract checks and IoTDB column identity
+
+Version 2.1.1 reuses test-only backend contract assertions and records supported, unsupported and configuration-required capabilities in a machine-readable test matrix. This matrix is validation infrastructure, not a new public capability API. Unsupported operations must assert `UNSUPPORTED_OPERATION`; configuration-dependent operations must use the stated setting. The human-readable table above remains bounded by the exact server evidence in [Compatibility and validation](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation).
+
+The reusable interface is [`SharedAdapterContract`](https://github.com/AlanDevise/TsGate/blob/main/tsgate-core/src/test/java/com/alandevise/tsgate/contract/SharedAdapterContract.java). Backend registrations and capability assertions are checked against [`adapter-capabilities.csv`](https://github.com/AlanDevise/TsGate/blob/main/tsgate-core/src/test/resources/contracts/adapter-capabilities.csv). The capability states are `SUPPORTED`, `UNSUPPORTED` and `CONFIG_REQUIRED`. The companion [`adapter-conditions.csv`](https://github.com/AlanDevise/TsGate/blob/main/tsgate-core/src/test/resources/contracts/adapter-conditions.csv) links exact server versions/settings to their regression methods: InfluxDB 3 Core 3.0.0/3.0.3 strict cursors require `union-all`, and IoTDB 2.0.2 requires Tablet RPC compression disabled. A mock contract pass does not certify an untested server.
+
+IoTDB batch column role/type checks and prepared row values use one lowercase physical identity. Duplicate case variants within one record are rejected before I/O; compatible variants across records merge without losing values or nulls. Cross-row role/type conflicts reject the complete batch as `METADATA_ERROR` / `NOT_COMMITTED`. Caller maps keep their original keys. See [write behavior](https://github.com/AlanDevise/TsGate/wiki/EN-Writes-and-Errors#iotdb-physical-column-identity-in-211).
 
 ## Result mapping
 
