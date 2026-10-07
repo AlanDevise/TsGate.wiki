@@ -2,11 +2,9 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Getting-Started) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Getting-Started)
 
-> **TsGate 2.1.0:** This guide uses `com.alandevise.tsgate.*`. Upgrading from 2.0.0 requires updating imports, reflection names and package scanning, then recompiling. Central 2.0.0 retains `com.alandevise.tsdb.*`. See [migration steps](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration#java-package-migration-in-210) and [release status](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing#tsgate-210-release-status).
-
 ## Maven dependencies
 
-Use the 2.1.0 dependency set below with `com.alandevise.tsgate.*` examples. Choose the starter for the required backend, or use its adapter directly. Consumers upgrading from 2.0.0 must [migrate imports and recompile](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration#java-package-migration-in-210); Central 2.0.0 has the old namespace and no OpenGemini modules. Confirm [release status](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing#tsgate-210-release-status) before resolving the new version.
+Use the 2.1.0 dependency set below with `com.alandevise.tsgate.*` examples. Choose the starter for the required backend, or use its adapter directly. OpenGemini modules are available from 2.1.0. See [release status](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing#tsgate-210-release-status) for publication details.
 
 IoTDB starter:
 
@@ -134,7 +132,7 @@ Do not import the TsGate root build POM as a consumer BOM: it also manages build
 
 ### Optional local source installation
 
-For local development or testing source changes, run the command below from the TsGate repository root to install the aligned 2.1.0 modules and BOM into the local Maven repository. A local installation is not a Central publication; do not build the migrated source with 2.0.0 coordinates or replace an existing Central release.
+For local development or testing source changes, run the command below from the TsGate repository root to install the aligned 2.1.0 modules and BOM into the local Maven repository. A local installation is not a Central publication; keep module versions aligned and do not replace an existing Central release.
 
 ```bash
 mvn clean install -DskipTests
@@ -175,4 +173,4 @@ This does not certify JPMS/module-path execution, which may require named-module
 
 ## OpenGemini in 2.1.0
 
-TsGate 2.1.0 includes the independent OpenGemini adapter and starter. See [OpenGemini integration](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini) for configuration, default-engine limits and exact-version testing, and [2.1.0 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.0) for migration requirements.
+TsGate 2.1.0 includes the independent OpenGemini adapter and starter. See [OpenGemini integration](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini) for configuration, default-engine limits and exact-version testing, and [2.1.0 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.0) for release changes.

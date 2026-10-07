@@ -2,11 +2,9 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Getting-Started) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Getting-Started)
 
-> **TsGate 2.1.0：** 本页使用 `com.alandevise.tsgate.*`。从 2.0.0 升级时须更新 import、反射类名和包扫描配置，并重新编译。Central 2.0.0 保留 `com.alandevise.tsdb.*`。详见[迁移步骤](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration#210-java-包名迁移)与[发布状态](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing#tsgate-210-发布状态)。
-
 ## Maven 引入
 
-下面的依赖集合使用 2.1.0，与 `com.alandevise.tsgate.*` 示例一致。按所需后端选择 starter，也可直接使用 adapter。从 2.0.0 升级时须[迁移 import 并重新编译](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration#210-java-包名迁移)；Central 2.0.0 使用旧包名，且没有 OpenGemini 模块。解析新版本前请核对[发布状态](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing#tsgate-210-发布状态)。
+下面的依赖集合使用 2.1.0，与 `com.alandevise.tsgate.*` 示例一致。按所需后端选择 starter，也可直接使用 adapter。Central 2.0.0 没有 OpenGemini 模块；升级流程见[升级指南](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration)。解析新版本前请核对[发布状态](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing#tsgate-210-发布状态)。
 
 IoTDB starter：
 
@@ -139,7 +137,7 @@ Spring Boot 2.7.18 是兼容目标，并不代表它仍处于上游开源维护�
 
 ### 可选的本地源码安装
 
-本地开发或验证源码修改时，可安装版本统一为 2.1.0 的模块与 BOM。本地安装不代表 Central 已发布；不要以 2.0.0 坐标构建迁包后的源码，也不要替换已发布的 Central 制品。
+本地开发或验证源码修改时，可安装版本统一为 2.1.0 的模块与 BOM。本地安装不代表 Central 已发布；保持构建版本一致，也不要替换已发布的 Central 制品。
 
 本地开发或测试源码修改时，可在 TsGate 源码仓库根目录执行以下命令，将模块安装到本地 Maven 仓库：
 
@@ -182,4 +180,4 @@ IDE 中填入 **VM options**，不是程序参数。容器中将参数追加到�
 
 ## 2.1.0 中的 OpenGemini
 
-TsGate 2.1.0 包含独立的 OpenGemini adapter 与 starter。配置、默认引擎边界及准确版本测试见 [OpenGemini 接入指南](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)，迁移要求见 [2.1.0 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.0)。
+TsGate 2.1.0 包含独立的 OpenGemini adapter 与 starter。配置、默认引擎边界及准确版本测试见 [OpenGemini 接入指南](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)，发行说明见 [2.1.0 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.0)。

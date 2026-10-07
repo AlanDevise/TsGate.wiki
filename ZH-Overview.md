@@ -2,8 +2,6 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Overview) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Overview)
 
-> **TsGate 2.1.0：** 本页使用 `com.alandevise.tsgate.*`。从 2.0.0 升级时须更新 import、反射类名和包扫描配置，并重新编译。Central 2.0.0 保留 `com.alandevise.tsdb.*`。详见[迁移步骤](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration#210-java-包名迁移)与[发布状态](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing#tsgate-210-发布状态)。
-
 ## TsGate
 
 <p align="center"><img src="https://github.com/AlanDevise/TsGate/raw/refs/heads/main/assets/tsgate-logo.png" alt="TsGate logo" width="640"></p>

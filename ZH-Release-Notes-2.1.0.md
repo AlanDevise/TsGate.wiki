@@ -4,19 +4,15 @@
 
 ## TsGate 2.1.0
 
-2.1.0 新增 OpenGemini 支持，纳入复审后的适配层修复，并保留 Template → adapter SPI → 后端架构。同时迁移 Java 命名空间。**消费者必须迁移并重新编译：**虽然本次选择 2.1.0 版本号，包名变更实际不兼容旧二进制。
+2.1.0 新增 OpenGemini 支持，纳入复审后的适配层修复，并保留 Template → adapter SPI → 后端架构。Java API 使用 `com.alandevise.tsgate.*` 包。
 
 TsGate **2.1.0 已正式发布到 Maven Central**。Portal 状态为 `PUBLISHED`，全部 38 份公开 POM/JAR 下载内容均与签名上传包一致。详见[发布证据](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing#tsgate-210-发布状态)与[最终发行验证](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation#210-发行验证)。
 
-## 从 2.0.0 升级
+## 依赖版本
 
-1. Maven groupId 保持 `io.github.alandevise`，将 TsGate 父 POM/BOM 与所选模块版本统一为 **2.1.0**。
-2. 将 `com.alandevise.tsdb.*` 的 import 与全限定引用改为 `com.alandevise.tsgate.*`，涵盖注解、模板、SPI、模型、配置及异常类型。
-3. 更新反射类名、包扫描、显式 Spring 配置导入、业务资源条目与日志分类；adapter SQL 日志包为 `com.alandevise.tsgate.adapter.impl`。
-4. 使用同一组 2.1.0 依赖重新编译应用与依赖库；不保留旧包类或转发别名。
-5. 保留 `tsdb.*` YAML 键、artifactId、`TG*`/`TSDB*` 类型名及 `tgTemplate` Bean 名，只启用所选后端，并执行业务代表性回归。
+Maven groupId 为 `io.github.alandevise`。将 TsGate 父 POM/BOM 与所选模块版本统一为 **2.1.0**，只启用所选后端，并执行业务代表性回归。配置使用 `tsdb.*` YAML 键，默认模板 Bean 名为 `tgTemplate`。
 
-Central 2.0.0 制品保持原样，使用 `com.alandevise.tsdb.*`，且不含 OpenGemini 模块。完整步骤见[升级指南](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration#210-java-包名迁移)。[纯包名迁移提交 `2cecd41`](https://github.com/AlanDevise/TsGate/commit/2cecd41e302df2bc2b4198c064bd1ae2a0441c25) 与功能变更分开记录；91 个既有 Java 文件均被识别为改名，并通过 Git 历史跟踪检查，旧历史可继续查询。
+Central 2.0.0 制品保持原样，且不含 OpenGemini 模块。依赖与后端升级流程见[升级指南](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration)。
 
 ## OpenGemini adapter 与 starter
 
@@ -41,4 +37,4 @@ Central 2.0.0 制品保持原样，使用 `com.alandevise.tsdb.*`，且不含 Op
 
 最低仍为无预览特性的 Java **17**，已说明的 Spring Boot 与客户端基线不变。数据库支持仅覆盖[兼容指南](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation)列明的能力及准确组合。
 
-此前包名迁移快照在 JDK 17/Boot 2.7.18、JDK 21/Boot 3.5.14、JDK 25/Boot 4.1.0 下各通过 888 项单元测试，另通过 290 次 Docker 集成测试、27 份无签名归档检查及 34 项 Python 运行器测试。历史结果保留于 `.local-test/package-migration-20261003/`，不作为最终 2.1.0 重跑结果。最终计数、构建输入及制品/发布校验另记录于上面的验证和发布页面。
+此前源码回归快照在 JDK 17/Boot 2.7.18、JDK 21/Boot 3.5.14、JDK 25/Boot 4.1.0 下各通过 888 项单元测试，另通过 290 次 Docker 集成测试、27 份无签名归档检查及 34 项 Python 运行器测试。这些历史结果不作为最终 2.1.0 重跑结果。最终计数、构建输入及制品/发布校验另记录于上面的验证和发布页面。

@@ -2,11 +2,9 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)
 
-> **TsGate 2.1.0：** 本页使用 `com.alandevise.tsgate.*`。从 2.0.0 升级时须更新 import、反射类名和包扫描配置，并重新编译。Central 2.0.0 保留 `com.alandevise.tsdb.*`。详见[迁移步骤](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration#210-java-包名迁移)与[发布状态](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing#tsgate-210-发布状态)。
-
 ## OpenGemini 接入
 
-TsGate 2.1.0 新增独立的 OpenGemini adapter 与 starter，并在 2.1.0 BOM 中管理。Central 2.0.0 不包含这两个模块。接入时统一使用 2.1.0 依赖；既有应用升级须完成[包名迁移](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration#210-java-包名迁移)。[发布状态](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing#tsgate-210-发布状态)与兼容性验证分别记录。
+TsGate 2.1.0 新增独立的 OpenGemini adapter 与 starter，并在 2.1.0 BOM 中管理。Central 2.0.0 不包含这两个模块。接入时统一使用 2.1.0 依赖，依赖升级流程见[升级指南](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration)。[发布状态](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing#tsgate-210-发布状态)与兼容性验证分别记录。
 
 目标版本为 openGemini **1.5.2** 和 **1.4.1**，使用默认存储引擎的 InfluxQL 接口。适配器实现既有 `TSDBAdapter`，业务仍使用相同的 `TGTemplate`、`TGQueryBuilder`、`TG*` 注解及异常、结果类型。切换后端只涉及依赖、配置和原生查询方言；共享 SPI、业务 POJO 映射和查询模型不变。
 
@@ -111,7 +109,7 @@ PageResult<Reading> page = tgTemplate.query(Reading.class)
 
 ### 验证与复现
 
-2026-10-03 的包名迁移回归使用 `com.alandevise.tsgate.*` 重跑四种部署，每种均通过 44 项 adapter/starter 测试，失败、错误、跳过均为零。源码摘要与清理记录位于 `.local-test/package-migration-20261003/opengemini-matrix/`。这是已记录的发行前源码快照；最终 2.1.0 发行验证另见[兼容性与验证](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation#210-发行验证)。较早证据保留原快照。
+2026-10-03 的源码回归快照覆盖四种部署，每种均通过 44 项 adapter/starter 测试，失败、错误、跳过均为零，并保留源码摘要与清理记录。这是已记录的发行前源码快照；最终 2.1.0 发行验证另见[兼容性与验证](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation#210-发行验证)。较早证据保留原快照。
 
 2026-10-03 在本地 ARM64 Docker、Temurin 17、Spring Boot 2.7.18 下完成以下矩阵。每种环境均运行真实适配层和自动发现 starter 的集成测试；兼容声明限定为这些默认引擎的精确版本与配置。
 
@@ -133,7 +131,7 @@ python3 tsgate-opengemini/src/test/scripts/run-matrix.py \
 
 fixture 校验官方归档摘要并记录二进制/源码来源，即便镜像已缓存也可能下载归档。运行器将本次 Failsafe XML 报告和源码摘要保存在输出目录。1.4.1 官方二进制的 build commit 为 `42678b4a23e0c7921548f6ceacb812659591d0bf`，正式 tag 指向 `5ff486d020cf52df11d8de73aa4664fd843a4e53`；分别记录，避免误认为附件就是 tag commit 的构建。
 
-已记录的包名迁移快照在 17/2.7.18、21/3.5.14、25/4.1.0 三组 JDK/Boot 下各通过 888 项单元测试，另通过既有后端 114 项 Docker 测试、四种 OpenGemini 环境合计 176 项 Docker 测试、九个 JAR 模块的 27 份无签名 binary/source/Javadoc 归档检查，以及 34 项 Python 运行器测试。这些是历史源码回归结果，不代表最终 2.1.0 发布证据。本地拓扑矩阵未覆盖 TLS、启用认证的部署、入口故障切换或节点故障恢复。
+已记录的源码回归快照在 17/2.7.18、21/3.5.14、25/4.1.0 三组 JDK/Boot 下各通过 888 项单元测试，另通过既有后端 114 项 Docker 测试、四种 OpenGemini 环境合计 176 项 Docker 测试、九个 JAR 模块的 27 份无签名 binary/source/Javadoc 归档检查，以及 34 项 Python 运行器测试。这些是历史源码回归结果，不代表最终 2.1.0 发布证据。本地拓扑矩阵未覆盖 TLS、启用认证的部署、入口故障切换或节点故障恢复。
 
 1.4.1 使用官方全量二进制发行包。1.5.2 Release 没有二进制附件，夹具严格构建官方 tag commit `19ba0e2d9b428579004eb53d37d0c9b23034e2a9`，不用 main 或候选版替代。
 

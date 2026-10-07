@@ -2,30 +2,6 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration)
 
-> **TsGate 2.1.0:** This guide uses `com.alandevise.tsgate.*`. Upgrading from 2.0.0 requires updating imports, reflection names and package scanning, then recompiling. Central 2.0.0 retains `com.alandevise.tsdb.*`. See [migration steps](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration#java-package-migration-in-210) and [release status](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing#tsgate-210-release-status).
-
-## Java package migration in 2.1.0
-
-TsGate 2.1.0 moves all Java packages from `com.alandevise.tsdb.*` to `com.alandevise.tsgate.*`. Matching source and test directories move from `com/alandevise/tsdb/` to `com/alandevise/tsgate/`. The published 2.0.0 artifacts retain the old packages. This release uses the maintainer-selected version **2.1.0**, although the package rename is binary incompatible; the minor version number does not remove the migration requirement.
-
-| 2.0.0 | 2.1.0 |
-|---|---|
-| `com.alandevise.tsdb.annotation.TGMeasurement` | `com.alandevise.tsgate.annotation.TGMeasurement` |
-| `com.alandevise.tsdb.core.TGTemplate` | `com.alandevise.tsgate.core.TGTemplate` |
-| `com.alandevise.tsdb.adapter.TSDBAdapter` | `com.alandevise.tsgate.adapter.TSDBAdapter` |
-| `src/main/java/com/alandevise/tsdb/` | `src/main/java/com/alandevise/tsgate/` |
-| `src/test/java/com/alandevise/tsdb/` | `src/test/java/com/alandevise/tsgate/` |
-
-Update imports and fully qualified references in consuming applications and libraries, including annotations, templates, adapter interfaces, models, configuration and exception types. Update reflection class names, `@ComponentScan` / package-scan settings, explicit Spring configuration imports and any application-owned resource entries that refer to old classes. SQL logging now uses `com.alandevise.tsgate.adapter.impl`; update an explicitly configured old logger category. Recompile applications and dependent libraries against the complete 2.1.0 artifact set.
-
-This is a binary-incompatible package change: old-package classes and forwarding aliases are not retained. An application or library compiled against `com.alandevise.tsdb.*` cannot link to the migrated JARs without updating its references and recompiling. Align the TsGate dependency set so applications and their dependent libraries use the same namespace. The [namespace-only rename commit `2cecd41`](https://github.com/AlanDevise/TsGate/commit/2cecd41e302df2bc2b4198c064bd1ae2a0441c25) is separate from feature changes. All 91 existing Java files were detected as renames and passed Git history-follow checks; their prior history remains traceable.
-
-Use `git log --follow -- path/to/File.java` to follow a renamed file into its previous path. The root `.git-blame-ignore-revs` lists only this mechanical migration commit so GitHub blame can skip it and retain earlier line attribution. For a local file, run `git blame --ignore-revs-file .git-blame-ignore-revs -- path/to/File.java`; no user Git configuration change is required. See [GitHub blame documentation](https://docs.github.com/en/repositories/working-with-files/using-files/viewing-and-understanding-files#ignore-commits-in-the-blame-view).
-
-The Maven groupId remains `io.github.alandevise`; artifactIds, YAML keys under `tsdb.*`, the `tgTemplate` bean name, `TG*` / `TSDB*` type names and the Template → adapter SPI → backend design remain unchanged. Do not rename YAML configuration to `tsgate.*`. Align parent/BOM/module dependencies at 2.1.0; do not replace or republish Central 2.0.0. Version 2.1.0 also includes the documented behavioral fixes and OpenGemini support below.
-
-Existing JSON/XML reports, logs, source manifests and immutable source links retain the snapshots actually tested. The post-migration regression is recorded separately under `.local-test/package-migration-20261003/`; it verifies the new namespace without rewriting historical evidence. Final 2.1.0 release-build verification and publication are tracked separately in [Testing and publishing](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing).
-
 ## Explicit backend activation
 
 All four backends are disabled by default. Configure the chosen backend directly in `application.yml` and explicitly set its `enable` flag to `true`. No `spring.profiles.active` option or `enable: false` entries for other backends are required. Missing or false flags keep a backend inactive even when connection settings are present. Spring profiles are optional application configuration tools, not a TsGate requirement.
@@ -46,11 +22,11 @@ Database servers, official Java clients and TsGate have independent versions. Do
 | MINOR `2.x.0` | Backward-compatible features, optional settings, additional supported servers or a lower Java baseline | Adding configurable query protection |
 | MAJOR `3.0.0` | Incompatible public API/behavior changes, backend removal or a higher minimum Java / Boot / server version | Requiring Java 21 or dropping IoTDB 2.0.10 |
 
-The current release is explicitly numbered 2.1.0; its namespace change remains binary incompatible and requires the migration above. For future releases, even an upstream client PATCH release can affect SQL, memory or runtime dependencies. Select the TsGate version according to actual compatibility rather than mechanically copying upstream versioning.
+Even an upstream client PATCH release can affect SQL, memory or runtime dependencies. Select the TsGate version according to actual compatibility rather than mechanically copying upstream versioning.
 
 ## Maven coordinates
 
-TsGate artifacts use Maven groupId `io.github.alandevise`, associated with the maintainer’s `AlanDevise` GitHub identity. Version 2.1.0 aligns the parent, standalone `tsgate-bom` and nine JAR modules, including the new OpenGemini adapter/starter. Java packages are `com.alandevise.tsgate.*`. The historical 2.0.0 release contains seven JAR modules and uses `com.alandevise.tsdb.*`; it remains available unchanged. Maven coordinates and Java package names serve different purposes.
+TsGate artifacts use Maven groupId `io.github.alandevise`, associated with the maintainer’s `AlanDevise` GitHub identity. Version 2.1.0 aligns the parent, standalone `tsgate-bom` and nine JAR modules, including the new OpenGemini adapter/starter. Java packages are `com.alandevise.tsgate.*`. The historical 2.0.0 release contains seven JAR modules and remains available unchanged. Maven coordinates and Java package names serve different purposes.
 
 ## Query and lifecycle contracts
 
@@ -158,16 +134,15 @@ UNION branches use the same business filters and mutually exclusive lexicographi
 
 ## 2.1.0 fixes and additions
 
-Version 2.1.0 incorporates the following fixes after 2.0.0 and adds OpenGemini support. Java 17, the documented Spring Boot/client baselines, and the Template → adapter SPI → backend design are retained. See [2.1.0 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.0) for the package migration, exact backend scope and validation status.
+Version 2.1.0 incorporates the following fixes after 2.0.0 and adds OpenGemini support. Java 17, the documented Spring Boot/client baselines, and the Template → adapter SPI → backend design are retained. See [2.1.0 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.0) for the exact backend scope and validation status.
 
 - Strict cursor input is preserved until validation, so null-valued, blank, additional or normalized-duplicate keys fail with `ARGUMENT_ERROR` instead of being discarded. Null/empty maps still mean the first page.
 - InfluxDB 3 and IoTDB starters now honor `fail-fast=false` for resource initialization failures with unavailable optional native clients, matching InfluxDB 1.x. Manual initialization retry does not automatically recreate an unavailable Spring native-client bean.
 - All adapters capture complete configuration snapshots at construction. Move any Properties mutation before construction; create a new instance for configuration changes or corrections. Transient initialization retry and IoTDB recovery keep the original snapshot.
 - Direct structured query calls consistently reject null queries, nonpositive limits, negative offsets and reversed time ranges before I/O. Count still ignores pagination/cursors; the shared default count implementation also classifies a null query as `ARGUMENT_ERROR`.
 - OpenGemini adapter/starter and BOM integration target 1.4.1/1.5.2 default-engine single nodes and three-node/three-replica clusters. Complete-batch measurement/integer checks, exact missing-measurement handling, compatible native health/version, lifecycle and bounded queries are documented in [OpenGemini integration](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini).
-- All Java packages, Spring auto-configuration metadata, reflection names, portable runner class names and generated-documentation checks move to `com.alandevise.tsgate.*`.
 
-See [Configuration](https://github.com/AlanDevise/TsGate/wiki/EN-Configuration), [Pagination](https://github.com/AlanDevise/TsGate/wiki/EN-Pagination-and-Native-Queries) and [validation evidence](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation) for optional injection, migration details and the exact tested source combinations.
+See [Configuration](https://github.com/AlanDevise/TsGate/wiki/EN-Configuration), [Pagination](https://github.com/AlanDevise/TsGate/wiki/EN-Pagination-and-Native-Queries) and [validation evidence](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation) for optional injection, configuration guidance and the exact tested source combinations.
 
 ## 2.0.0 initial release
 
@@ -197,4 +172,4 @@ Documentation maintenance covers both repository overview READMEs and both Wiki 
 
 ## OpenGemini in 2.1.0
 
-TsGate 2.1.0 includes the independent OpenGemini adapter and starter. See [OpenGemini integration](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini) for configuration, default-engine limits and exact-version testing, and [2.1.0 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.0) for migration requirements.
+TsGate 2.1.0 includes the independent OpenGemini adapter and starter. See [OpenGemini integration](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini) for configuration, default-engine limits and exact-version testing, and [2.1.0 release notes](https://github.com/AlanDevise/TsGate/wiki/EN-Release-Notes-2.1.0) for release changes.

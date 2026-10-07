@@ -2,15 +2,13 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing)
 
-> **TsGate 2.1.0：** 本页使用 `com.alandevise.tsgate.*`。从 2.0.0 升级时须更新 import、反射类名和包扫描配置，并重新编译。Central 2.0.0 保留 `com.alandevise.tsdb.*`。详见[迁移步骤](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration#210-java-包名迁移)与[发布状态](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing#tsgate-210-发布状态)。
-
 ## 2.1.0 制品集合
 
 TsGate 2.1.0 新增 `tsgate-opengemini` 与 `tsgate-opengemini-spring-boot-starter`，构建包含四个后端、九个 JAR 模块，2.1.0 BOM 管理这两个新模块。Central 2.0.0 不包含它们。准确的默认引擎版本与拓扑验证范围见 [OpenGemini 接入指南](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)。 2.1.0 生成 27 个 JAR 附件（二进制、源码、Javadoc 各九个）；已发布 2.0.0 与下方历史验证快照仍为七个 JAR 模块 / 21 个 JAR 附件。编译和打包不代表已经上传或发布发行版本。
 
 ## TsGate 2.1.0 发布状态
 
-TsGate **2.1.0 已正式发布到 Maven Central**。部署 `10fe41e4-7cf7-45a6-bab1-f2b1e6098430` 于 2026-10-03（Asia/Shanghai）进入 **`PUBLISHED`** 状态。发行对应 [源码提交 `8cf119e`](https://github.com/AlanDevise/TsGate/commit/8cf119e0368bf15dbefd0e9bf06359ded3796c77) 与标签 `v2.1.0`；独立的 [纯包名迁移提交 `2cecd41`](https://github.com/AlanDevise/TsGate/commit/2cecd41e302df2bc2b4198c064bd1ae2a0441c25) 保留全部 91 个既有 Java 文件的历史。
+TsGate **2.1.0 已正式发布到 Maven Central**。部署 `10fe41e4-7cf7-45a6-bab1-f2b1e6098430` 于 2026-10-03（Asia/Shanghai）进入 **`PUBLISHED`** 状态。发行对应 [源码提交 `8cf119e`](https://github.com/AlanDevise/TsGate/commit/8cf119e0368bf15dbefd0e9bf06359ded3796c77) 与标签 `v2.1.0`。
 
 本次发行包含十一个 Maven 模块：父 POM、独立 BOM 和九个 JAR 模块。全部 **38 份主体制品**（十一个 POM、27 份 binary/source/Javadoc 归档）均已从 Maven 公共仓库下载，SHA-256 全部与签名上传包一致。上传前已验证全部 **38 份 PGP 签名**及四种校验和。最终源码的 JDK 17/21/25 [GitHub CI](https://github.com/AlanDevise/TsGate/actions/runs/37132403733) 也全部通过；准确的本地单测与 Docker 结果见[兼容性与验证](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation#210-发行验证)。
 
@@ -101,4 +99,4 @@ TsGate **2.0.0 已正式发布到 Maven Central**。部署 `8e8970f0-14c9-4e5c-9
 
 ## 2.1.0 中的 OpenGemini
 
-TsGate 2.1.0 包含独立的 OpenGemini adapter 与 starter。配置、默认引擎边界及准确版本测试见 [OpenGemini 接入指南](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)，迁移要求见 [2.1.0 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.0)。
+TsGate 2.1.0 包含独立的 OpenGemini adapter 与 starter。配置、默认引擎边界及准确版本测试见 [OpenGemini 接入指南](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)，发行说明见 [2.1.0 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.0)。

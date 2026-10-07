@@ -4,19 +4,15 @@
 
 ## TsGate 2.1.0
 
-Version 2.1.0 adds OpenGemini support and incorporates the reviewed adapter fixes while retaining the Template → adapter SPI → backend architecture. It also renames the Java namespace. **Consumers must migrate and recompile:** this package change is binary incompatible despite the selected 2.1.0 version number.
+Version 2.1.0 adds OpenGemini support and incorporates the reviewed adapter fixes while retaining the Template → adapter SPI → backend architecture. Java APIs use `com.alandevise.tsgate.*`.
 
 TsGate **2.1.0 is published to Maven Central**. Portal state is `PUBLISHED`, and all 38 public POM/JAR downloads match the signed upload. See [publication evidence](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing#tsgate-210-release-status) and [final release verification](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation#210-release-verification).
 
-## Upgrade from 2.0.0
+## Dependency versions
 
-1. Align the TsGate parent/BOM and selected modules at **2.1.0** under `io.github.alandevise`.
-2. Replace `com.alandevise.tsdb.*` imports and fully qualified references with `com.alandevise.tsgate.*`, including annotations, templates, SPI, models, properties and exceptions.
-3. Update reflection names, package scanning, explicit Spring configuration imports, application resource entries and logger categories. The adapter SQL logger package is `com.alandevise.tsgate.adapter.impl`.
-4. Recompile the application and any dependent libraries against the same 2.1.0 dependency set. Old-package classes and forwarding aliases are not retained.
-5. Keep `tsdb.*` YAML keys, artifactIds, `TG*`/`TSDB*` type names and the `tgTemplate` bean name. Enable only the selected backend and run representative application checks.
+The Maven groupId is `io.github.alandevise`. Align the TsGate parent/BOM and selected modules at **2.1.0**, enable only the selected backend, and run representative application checks. Configuration uses `tsdb.*` YAML keys, and the default template bean name is `tgTemplate`.
 
-Central 2.0.0 remains unchanged, uses `com.alandevise.tsdb.*`, and does not contain OpenGemini modules. See the complete [migration guide](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration#java-package-migration-in-210). The [namespace-only rename commit `2cecd41`](https://github.com/AlanDevise/TsGate/commit/2cecd41e302df2bc2b4198c064bd1ae2a0441c25) is separate from feature changes. All 91 existing Java files were detected as renames and passed Git history-follow checks; their prior history remains traceable.
+Central 2.0.0 remains available unchanged and does not contain OpenGemini modules. See the [upgrade guide](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration) for dependency and configuration guidance.
 
 ## OpenGemini adapter and starter
 
@@ -41,4 +37,4 @@ Write confirmation can precede visibility of a newly indexed series. Application
 
 Java **17** without preview features remains the minimum. The documented Spring Boot and client baselines remain unchanged. Database support is limited to the exact capabilities and verified combinations in the [compatibility guide](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation).
 
-The earlier namespace-migration snapshot passed 888 unit tests on each of JDK 17/Boot 2.7.18, JDK 21/Boot 3.5.14 and JDK 25/Boot 4.1.0; it also passed 290 Docker integration executions, 27 unsigned archive checks and 34 Python runner tests. These historical results remain in `.local-test/package-migration-20261003/` and are not substituted for the final 2.1.0 run. Final counts, build inputs and artifact/publication checks are recorded on the linked validation and publishing pages.
+The earlier source regression snapshot passed 888 unit tests on each of JDK 17/Boot 2.7.18, JDK 21/Boot 3.5.14 and JDK 25/Boot 4.1.0; it also passed 290 Docker integration executions, 27 unsigned archive checks and 34 Python runner tests. These historical results are retained separately and are not substituted for the final 2.1.0 run. Final counts, build inputs and artifact/publication checks are recorded on the linked validation and publishing pages.

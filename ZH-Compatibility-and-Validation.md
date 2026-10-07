@@ -2,11 +2,9 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-Compatibility-and-Validation)
 
-> **TsGate 2.1.0：** 本页使用 `com.alandevise.tsgate.*`。从 2.0.0 升级时须更新 import、反射类名和包扫描配置，并重新编译。Central 2.0.0 保留 `com.alandevise.tsdb.*`。详见[迁移步骤](https://github.com/AlanDevise/TsGate/wiki/ZH-Upgrades-and-Migration#210-java-包名迁移)与[发布状态](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing#tsgate-210-发布状态)。
-
 ## 2.1.0 发行验证
 
-发行源码 [8cf119e](https://github.com/AlanDevise/TsGate/commit/8cf119e0368bf15dbefd0e9bf06359ded3796c77) 包含公共 SPI `count(null)` 的参数错误语义修复，以及 OpenGemini 极大整数型十进制过滤值的有界校验。纯包名迁移单独记录为 [2cecd41](https://github.com/AlanDevise/TsGate/commit/2cecd41e302df2bc2b4198c064bd1ae2a0441c25)，91 个原有 Java 文件均被识别为重命名，并保留可追溯历史。最终报告位于 `.local-test/release-2.1.0-20261003/`。
+发行源码 [8cf119e](https://github.com/AlanDevise/TsGate/commit/8cf119e0368bf15dbefd0e9bf06359ded3796c77) 包含公共 SPI `count(null)` 的参数错误语义修复，以及 OpenGemini 极大整数型十进制过滤值的有界校验。最终报告位于 `.local-test/release-2.1.0-20261003/`。
 
 | 运行时 / 范围 | 结果 | 报告 |
 |---|---|---|
@@ -24,21 +22,17 @@
 
 下方 888 项单测 / 290 项 Docker 的旧快照保留为历史证据；Central 发布状态另见[测试与发布](https://github.com/AlanDevise/TsGate/wiki/ZH-Testing-and-Publishing#tsgate-210-发布状态)。
 
-## 包名迁移回归快照（2026-10-03）
+## 源码回归快照（2026-10-03）
 
-已记录的迁移快照使用 `com.alandevise.tsgate.*`，迁移了 103 个 Java 文件及 18 个 main/test 包目录。SHA-256 核对确认包名迁移本身保留既有 Java 实现；Spring 自动装配资源、反射类名、运行器全限定类名、Javadoc 检查路径与示例同步更新。随后 2.1.0 复审修复及统一版本的发行构建另行验证。
+这一历史源码快照在 17/2.7.18、21/3.5.14、25/4.1.0 三组 JDK/Boot 下各通过 888 项单元测试；既有后端 Docker 回归通过 114 项；openGemini 1.4.1 与 1.5.2 的单节点、三节点三副本四种部署各通过 44 项适配器/starter 测试。失败、错误、跳过均为零，测试 Docker 资源均已清理。九个 JAR 模块的 27 份无签名 binary/source/Javadoc 归档检查通过，34 项 Python 运行器回归测试也通过。各次 Java 验证使用相同构建输入摘要。
 
-迁移后源码在 17/2.7.18、21/3.5.14、25/4.1.0 三组 JDK/Boot 下各通过 888 项单元测试；既有后端 Docker 回归通过 114 项；openGemini 1.4.1 与 1.5.2 的单节点、三节点三副本四种部署各通过 44 项适配器/starter 测试。失败、错误、跳过均为零，测试 Docker 资源均已清理。九个 JAR 模块的 27 份无签名 binary/source/Javadoc 归档检查通过，34 项 Python 运行器回归测试也通过。各次 Java 验证使用相同构建输入摘要。报告位于 `.local-test/package-migration-20261003/`；较早的报告仍保留实际测试时的包名和源码快照。
-
-## 包名迁移的验证范围
-
-下方较早记录（包括迁包前 OpenGemini 的 888 项单元测试及每环境 44 项集成测试）保留原源码快照、清单、JSON/XML 报告、日志与不可变源码链接。新命名空间由上方单独的迁移回归验证；两类快照都不能代替最终 2.1.0 发行构建的验证。
+历史记录保留原源码快照、清单、JSON/XML 报告、日志与不可变源码链接，不能代替最终 2.1.0 发行构建的验证。最终结果见上方的“2.1.0 发行验证”。
 
 ## 2.1.0 的 OpenGemini 范围
 
-TsGate 2.1.0 新增 `tsgate-opengemini` 与 `tsgate-opengemini-spring-boot-starter`，构建包含四个后端、九个 JAR 模块，2.1.0 BOM 管理这两个新模块。Central 2.0.0 不包含它们。准确的默认引擎版本与拓扑验证范围见 [OpenGemini 接入指南](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)。 历史记录保留原源码快照、运行时、用例数及七模块制品检查；包名迁移前的 OpenGemini 源码验证在下方单独记录。
+TsGate 2.1.0 新增 `tsgate-opengemini` 与 `tsgate-opengemini-spring-boot-starter`，构建包含四个后端、九个 JAR 模块，2.1.0 BOM 管理这两个新模块。Central 2.0.0 不包含它们。准确的默认引擎版本与拓扑验证范围见 [OpenGemini 接入指南](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)。 历史记录保留原源码快照、运行时、用例数及七模块制品检查；此前 OpenGemini 的源码验证在下方单独记录。
 
-### 2026-10-03 包名迁移前的源码验证
+### 2026-10-03 OpenGemini 源码验证快照
 
 扩展后的源码在三组已声明 JDK/Boot 下各通过 888 项单元测试。原有三个后端的代表性 Docker 回归通过 114 项集成测试；后续 OpenGemini 专属修复没有改变这三个后端的生产实现。九个 JAR 模块的 27 份无签名 binary/source/Javadoc 制品检查通过。以下每种环境均通过适配器和 starter 两组测试，失败、错误、跳过均为零，测试容器和网络均清理完毕。这是本地结果，不代表 GitHub CI 运行或 Maven 发布。
 
@@ -87,7 +81,7 @@ Docker 运行同时复验了 638 项单测。全程复用缓存镜像，测试�
 
 ## 已确认修复的历史验证（2026-09-29）
 
-正确性修复与 Maven 坐标已按生产源码和 POM 验证。当时验证的快照使用 `com.alandevise.tsdb.*` Java 包和 `io.github.alandevise` Maven 制品。
+正确性修复与 Maven 坐标已按生产源码和 POM 验证。当时验证的快照使用 `io.github.alandevise` Maven 制品。
 
 | 运行组合 | 实际范围 | 结果 |
 |---|---|---|
@@ -200,4 +194,4 @@ IoTDB 表模型 2.0.2 现已作为更早的明确目标完成验证，条件为 
 
 ## 2.1.0 中的 OpenGemini
 
-TsGate 2.1.0 包含独立的 OpenGemini adapter 与 starter。配置、默认引擎边界及准确版本测试见 [OpenGemini 接入指南](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)，迁移要求见 [2.1.0 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.0)。
+TsGate 2.1.0 包含独立的 OpenGemini adapter 与 starter。配置、默认引擎边界及准确版本测试见 [OpenGemini 接入指南](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)，发行说明见 [2.1.0 发布说明](https://github.com/AlanDevise/TsGate/wiki/ZH-Release-Notes-2.1.0)。

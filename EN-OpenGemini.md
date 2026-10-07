@@ -2,11 +2,9 @@
 
 [English](https://github.com/AlanDevise/TsGate/wiki/EN-OpenGemini) | [简体中文](https://github.com/AlanDevise/TsGate/wiki/ZH-OpenGemini)
 
-> **TsGate 2.1.0:** This guide uses `com.alandevise.tsgate.*`. Upgrading from 2.0.0 requires updating imports, reflection names and package scanning, then recompiling. Central 2.0.0 retains `com.alandevise.tsdb.*`. See [migration steps](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration#java-package-migration-in-210) and [release status](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing#tsgate-210-release-status).
-
 ## OpenGemini integration
 
-TsGate 2.1.0 adds independent OpenGemini adapter and starter modules and manages them in the 2.1.0 BOM. The existing Central 2.0.0 artifacts do not contain these modules. Use aligned 2.1.0 dependencies and follow the [package migration](https://github.com/AlanDevise/TsGate/wiki/EN-Upgrades-and-Migration#java-package-migration-in-210) when upgrading an existing application. [Release status](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing#tsgate-210-release-status) is separate from compatibility validation.
+TsGate 2.1.0 adds independent OpenGemini adapter and starter modules and manages them in the 2.1.0 BOM. The existing Central 2.0.0 artifacts do not contain these modules. Use aligned 2.1.0 dependencies when adding OpenGemini to an application. [Release status](https://github.com/AlanDevise/TsGate/wiki/EN-Testing-and-Publishing#tsgate-210-release-status) is separate from compatibility validation.
 
 The adapter targets openGemini **1.5.2** and **1.4.1**, using the default storage engine's InfluxQL interface. It implements the existing `TSDBAdapter` contract and exposes the same `TGTemplate`, `TGQueryBuilder`, `TG*` annotations and error/result types as the other backends. The backend changes only the dependency, configuration and native query dialect. The shared SPI, business POJO mapping and query model are unchanged.
 
@@ -111,7 +109,7 @@ Writes report confirmed request boundaries. A preflight rejection is `NOT_COMMIT
 
 ### Validation and reproduction
 
-The namespace-migration regression on 2026-10-03 reran all four deployments against `com.alandevise.tsgate.*`: each passed 44 adapter/starter tests, with zero failures/errors/skips. Source hashes and cleanup records are under `.local-test/package-migration-20261003/opengemini-matrix/`. This is a recorded pre-release source snapshot; final 2.1.0 release verification is tracked separately in [Compatibility and validation](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation#210-release-verification). Earlier evidence retains its original snapshot.
+A source regression on 2026-10-03 reran all four deployments: each passed 44 adapter/starter tests, with zero failures/errors/skips. Source hashes and cleanup records were retained for that pre-release snapshot. Final 2.1.0 release verification is tracked separately in [Compatibility and validation](https://github.com/AlanDevise/TsGate/wiki/EN-Compatibility-and-Validation#210-release-verification). Earlier evidence retains its original snapshot.
 
 Local Docker validation on 2026-10-03 used ARM64, Temurin 17 and Spring Boot 2.7.18. Each environment ran the actual adapter and auto-discovered starter tests. Compatibility covers these exact default-engine releases and settings.
 
@@ -133,7 +131,7 @@ python3 tsgate-opengemini/src/test/scripts/run-matrix.py \
 
 The fixture verifies official archive checksums, records binary/source provenance, and may download archives even when a matching image is cached. The runner saves fresh Failsafe XML reports and source hashes under its output directory. The 1.4.1 official binary reports build commit `42678b4a23e0c7921548f6ceacb812659591d0bf`; its release tag points to `5ff486d020cf52df11d8de73aa4664fd843a4e53`. Those are recorded separately rather than treating the attachment as a build of the tag commit.
 
-The recorded namespace-migration snapshot passed 888 unit tests on each documented JDK/Boot combination (17/2.7.18, 21/3.5.14 and 25/4.1.0), 114 representative existing-backend Docker tests, 176 OpenGemini Docker tests across four environments, 27 unsigned binary/source/Javadoc archive checks in nine JAR modules, and 34 Python runner tests. These are historical source-regression results, not final 2.1.0 publication evidence. TLS, authenticated deployments, ingress failover and node-failure recovery were not exercised by the local topology matrix.
+The recorded source regression snapshot passed 888 unit tests on each documented JDK/Boot combination (17/2.7.18, 21/3.5.14 and 25/4.1.0), 114 representative existing-backend Docker tests, 176 OpenGemini Docker tests across four environments, 27 unsigned binary/source/Javadoc archive checks in nine JAR modules, and 34 Python runner tests. These are historical source-regression results, not final 2.1.0 publication evidence. TLS, authenticated deployments, ingress failover and node-failure recovery were not exercised by the local topology matrix.
 
 The 1.4.1 fixture uses the official complete binary distribution. The 1.5.2 release has no binary attachments, so its fixture builds the exact official tag commit `19ba0e2d9b428579004eb53d37d0c9b23034e2a9`; it does not substitute main or a release candidate.
 
